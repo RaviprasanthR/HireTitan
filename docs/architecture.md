@@ -404,6 +404,14 @@ Later screens, each added by its feature: Search rules · Companies · Jobs (mat
 - **Conversations** live in the local database (`assistant_*` tables, cascade delete); `DELETE /assistant/conversations[/{id}]` and Delete all remove them.
 - **Evaluation**: `backend/evals/mikasa/` runs the real loop and catalogue over a synthetic in-memory world (`python -m evals.run mikasa --models fast,strong --yes`).
 
+## 10b. Application tracking (feature 004)
+
+- **Confirmation emails** go through the mail check (W5): senders with purpose `application_update` (built-in list in `seed/mail_senders.yaml`, `confirmations:`) are classified (`mail/domain/confirmations/classify.py`: confirmation, alert or other), cut before any personal field (`cut.py`), then read by a fixed reader (LinkedIn, Wellfound, Workable) or, for an unknown format, by the quarantined AI prompt `read_application_email` (answers confirmation, alert or unsure; unsure never marks applied). The person's own application data is never stored or sent to the AI.
+- **Recording** goes through `search/application/applications.py` (`record_application`, `resolve_application`, `undo_application`) behind the `ApplicationsPort` wired in `mail_wiring.py`: match by link or platform id, then company and a similar title; two candidates are left for the person; otherwise a new job goes straight into In pipeline. Each change is an `application_readings` row with a 7-day Undo.
+- **Sent drafts**: `drafts/application/sent.py` records what the person sent themselves (`outreach_records`, Undo), used by "Mark as sent", the job page history, the "Did you send it?" questions and Mikasa's `record_sent_draft`. An email is an application or a question; LinkedIn outreach is an inquiry with a contact. Nothing is ever sent.
+- **Pasted links**: `search/infra/link_reader.py` checks the link (`search/domain/link_safety.py`: web links only, no credentials, no forbidden job sites), then a vendor's public job API, then the careers-page fetcher (private addresses refused, every redirect re-checked, robots.txt, 2 MB, 10 s) and its JSON-LD. Anything else asks the person to paste the description. `POST /jobs/from-link` and Mikasa's `read_job_link` share it; the job is only shown for the person to add.
+- **Source tags** (`search/domain/source_tag.py`) give each job card a coloured tag for where it came from.
+
 ## 11. Testing strategy (constitution V)
 
 | Level | What | Tools |
