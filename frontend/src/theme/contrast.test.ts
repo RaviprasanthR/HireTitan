@@ -101,7 +101,8 @@ describe('theme', () => {
   })
 
   it('FR007 status colours meet contrast', () => {
-    // Each pill tone is a token, tinted over the panel: the text must still read at 4.5:1.
+    // Every chip colour (tones, sources, stages) is painted by one shared rule: its text, a mix of
+    // the colour and white, over a tint of the colour on the panel, must still read at 4.5:1.
     const css = readFileSync(resolve(process.cwd(), 'src/theme/theme.css'), 'utf8')
     const camel = (name: string) => name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
     const rgbOf = (hex: string) => {
@@ -109,19 +110,31 @@ describe('theme', () => {
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
     }
     const hexOf = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
-    const seen: string[] = []
-    for (const [, tone, text, tint, pct] of css.matchAll(
-      /\.ht-pill-(\w+)\s*\{\s*color:\s*var\(--ht-([a-z-]+)\);\s*background:\s*color-mix\(in srgb, var\(--ht-([a-z-]+)\) ([\d.]+)%/g,
-    )) {
-      const fg = tokens[camel(text as string) as HexKey]
-      const over = rgbOf(tokens[camel(tint as string) as HexKey])
-      const base = rgbOf(tokens.surface)
-      const a = Number(pct) / 100
-      const background = hexOf(over.map((c, i) => c * a + (base[i] ?? 0) * (1 - a)))
-      expect(contrastRatio(fg, background), `pill ${tone}`).toBeGreaterThanOrEqual(4.5)
-      seen.push(tone as string)
+    const mix = (a: number[], b: number[], p: number) => a.map((v, i) => v * p + (b[i] ?? 0) * (1 - p))
+    const shared = css.match(
+      /\.ht-pill,\s*\.ht-stage-chip\s*\{[^}]*color: color-mix\(in srgb, var\(--chip\) ([\d.]+)%, white\);\s*background: color-mix\(in srgb, var\(--chip\) ([\d.]+)%, transparent\);/,
+    )
+    expect(shared, 'the shared chip rule').not.toBeNull()
+    const [, textPct, fillPct] = shared as RegExpMatchArray
+    const colours = [
+      ...css.matchAll(/\.ht-(?:pill|source)-[\w-]+\s*\{\s*--chip:\s*var\(--ht-([a-z-]+)\);/g),
+      ...css.matchAll(/\.ht-stage-chip\[data-stage="\w+"\]\s*\{\s*--stage:\s*var\(--ht-([a-z-]+)\);/g),
+    ].map((m) => m[1] as string)
+    // chips sit on the page, on panels and on raised rows, so every ground is checked
+    for (const ground of grounds) {
+      const base = rgbOf(tokens[ground])
+      for (const name of colours) {
+        const declared = css.match(new RegExp(`--ht-${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1]
+        const hex = tokens[camel(name) as HexKey] ?? declared
+        expect(hex, name).toBeDefined()
+        const colour = rgbOf(hex as string)
+        const text = hexOf(mix(colour, [255, 255, 255], Number(textPct) / 100))
+        const fill = hexOf(mix(colour, base, Number(fillPct) / 100))
+        expect(contrastRatio(text, fill), `${name} on ${ground}`).toBeGreaterThanOrEqual(4.5)
+      }
     }
-    for (const tone of ['green', 'yellow', 'red', 'purple', 'grey']) expect(seen).toContain(tone)
+    for (const name of ['success', 'warning', 'danger', 'accent', 'source-email', 'stage-applied'])
+      expect(colours).toContain(name)
   })
 
   it('contrast_ratio_matches_known_values', () => {

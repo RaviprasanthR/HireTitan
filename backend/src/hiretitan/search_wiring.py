@@ -43,8 +43,10 @@ from hiretitan.search.domain.tech_names import TechTable
 from hiretitan.search.domain.work_areas import WorkAreaTable
 from hiretitan.search.infra.careerops.adapter import CareerOpsAdapter
 from hiretitan.search.infra.careerops.fake import FileCareerOps
+from hiretitan.search.infra.careers_page.fetcher import CareersPageFetcher
 from hiretitan.search.infra.descriptions.fake import FileDescriptions
 from hiretitan.search.infra.descriptions.reader import DescriptionReader
+from hiretitan.search.infra.link_reader import LinkReader
 from hiretitan.search.infra.repos import CompaniesRepo, RuleSetsRepo
 from hiretitan.setup.infra.settings_repo import SettingsRepo
 
@@ -62,6 +64,17 @@ def build_descriptions(settings: Settings, pages: PageFetcherPort) -> Descriptio
     if settings.career_ops == "fake":
         return FileDescriptions(settings.fake_career_ops_dir)
     return DescriptionReader(pages)
+
+
+LINK_TIMEOUT_SECONDS = 10.0  # 004 FR-028b
+
+
+def build_link_reader(settings: Settings) -> LinkReader:
+    """The pasted-link reader (004 US5): its own fetcher, with the 10 second limit."""
+    pages = CareersPageFetcher(
+        settings.data_dir / "cache" / "pasted_links", timeout_seconds=LINK_TIMEOUT_SECONDS
+    )
+    return LinkReader(pages, DescriptionReader(pages), total_seconds=LINK_TIMEOUT_SECONDS)
 
 
 async def seed_companies(

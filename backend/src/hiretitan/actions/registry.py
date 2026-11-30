@@ -11,7 +11,9 @@ from hiretitan.actions import (
     interviews,
     job_changes,
     jobs,
+    links,
     mail,
+    outreach,
     profile,
     risky_companies,
     risky_jobs,
@@ -32,6 +34,7 @@ def build_catalogue() -> Catalogue:
         *contacts.READS,
         *interviews.READS,
         *drafts.READS,
+        *links.READS,
         *profile.READS,
         *settings.READS,
         *job_changes.CHANGES,
@@ -41,6 +44,7 @@ def build_catalogue() -> Catalogue:
         *risky_companies.CHANGES,
         *risky_profile.CHANGES,
         *drafts.CHANGES,
+        *outreach.CHANGES,
     ):
         catalogue.register(spec)
     return catalogue

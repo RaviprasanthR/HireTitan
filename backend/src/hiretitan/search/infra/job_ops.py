@@ -33,6 +33,12 @@ class PairDecidedError(ValueError):
     pass
 
 
+def _clear_pipeline(row: JobRow) -> None:
+    """Drop the pipeline dates and their channels together (a via needs its date)."""
+    row.applied_on = row.applied_via = None
+    row.inquired_on = row.inquired_via = None
+
+
 async def delete_job(
     session: AsyncSession, job_id: UUID, cleanups: Sequence[JobCleanup] = ()
 ) -> None:
@@ -47,8 +53,7 @@ async def delete_job(
     transition(JobState(row.state), JobState.deleted)
     # The date of the old state goes with it (the table requires it).
     row.state = JobState.deleted.value
-    row.applied_on = None
-    row.inquired_on = None
+    _clear_pipeline(row)
     await InterviewsRepo(session).delete_for_job(job_id)
     for cleanup in cleanups:
         await cleanup(session, job_id)
@@ -85,12 +90,12 @@ async def merge_pair(session: AsyncSession, pair_id: UUID, now: datetime) -> Pos
     assert keep_row is not None
     if STRENGTH.get(loser_row.state, 0) > STRENGTH.get(keep_row.state, 0):
         keep_row.state = loser_row.state
-        keep_row.applied_on = loser_row.applied_on
-        keep_row.inquired_on = loser_row.inquired_on
+        # each date travels with its channel (the table requires a via only beside its date)
+        keep_row.applied_on, keep_row.applied_via = loser_row.applied_on, loser_row.applied_via
+        keep_row.inquired_on, keep_row.inquired_via = loser_row.inquired_on, loser_row.inquired_via
     # a deleted job carries no date (the table allows one only on applied or inquired)
     loser_row.state = JobState.deleted.value
-    loser_row.applied_on = None
-    loser_row.inquired_on = None
+    _clear_pipeline(loser_row)
     await InterviewsRepo(session).merge_details(keep, loser)
     pair.status = "merged"
     pair.decided_at = now

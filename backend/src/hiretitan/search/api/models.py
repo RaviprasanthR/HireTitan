@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from hiretitan.search.domain.resume_choice import ResumeChoice
 from hiretitan.search.domain.role import short_role
+from hiretitan.search.domain.source_tag import source_tag
 from hiretitan.search.infra.interviews_repo import InterviewsRepo
 from hiretitan.search.infra.models import (
     AlertSightingRow,
@@ -83,6 +84,9 @@ class JobCardOut(BaseModel):
     listed: bool
     applied_on: date | None
     inquired_on: date | None
+    applied_via: str | None = None  # how the person applied (004 FR-017)
+    inquired_via: str | None = None
+    source_tag: str = "search"  # one colour-coded tag per row (004 FR-017a)
     interview: InterviewSummaryOut | None = None  # filled for the pipeline list only
     # the pipeline list, a job's page, a mark and a possible duplicate (feature 002f)
     resume: ResumeChoiceOut = Field(default_factory=ResumeChoiceOut)
@@ -147,6 +151,13 @@ async def job_cards(session: AsyncSession, rows: Sequence[JobRow]) -> list[JobCa
             listed=row.listed,
             applied_on=row.applied_on,
             inquired_on=row.inquired_on,
+            applied_via=row.applied_via,
+            inquired_via=row.inquired_via,
+            source_tag=source_tag(
+                row.applied_via,
+                row.inquired_via,
+                [source.kind for source in sources.get(row.id, [])],
+            ),
         )
         for row in rows
     ]

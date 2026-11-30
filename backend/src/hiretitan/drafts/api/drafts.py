@@ -6,13 +6,15 @@ Drafts are text for the person to copy. Nothing here, or anywhere in the app, se
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
 from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hiretitan.drafts.application.ports import (
@@ -21,6 +23,14 @@ from hiretitan.drafts.application.ports import (
     JobInfo,
     JobSource,
     ProfileFactsSource,
+)
+from hiretitan.drafts.application.sent import (
+    NewContact,
+    Purpose,
+    SentError,
+    SentStore,
+    record_sent,
+    undo_sent,
 )
 from hiretitan.drafts.domain.facts import drafting_facts
 from hiretitan.drafts.domain.recipient import (
@@ -31,9 +41,10 @@ from hiretitan.drafts.domain.recipient import (
     recipient_key,
 )
 from hiretitan.drafts.domain.resume_doc import strip_control
-from hiretitan.drafts.infra.models import OutreachDraftRow
+from hiretitan.drafts.infra.models import OutreachDraftRow, OutreachRecordRow
 from hiretitan.drafts.infra.repos import DraftsRepo, KeywordsRepo, lock_job_drafts
 from hiretitan.drafts.workflow.outreach import OUTREACH_WORKFLOW
+from hiretitan.platform.clock import ClockPort, SystemClock
 from hiretitan.platform.llm.infra.provider_status_repo import ProviderStatusRepo
 from hiretitan.platform.llm.provider_status import MESSAGES
 from hiretitan.platform.runtime.domain.run_state import RunStatus
@@ -59,6 +70,9 @@ class DraftsApiDeps:
     profile: ProfileFactsSource
     contacts: ContactLookup
     provider: str = "openai"
+    # 004: recording a draft the person sent; wired at the composition root
+    sent: Callable[[AsyncSession], SentStore] | None = None
+    clock: ClockPort = field(default_factory=SystemClock)
 
 
 class RecipientContactOut(BaseModel):
@@ -105,11 +119,78 @@ class DraftOut(BaseModel):
     chars: int
     over_limit: bool
     updated_at: datetime
+    sent_on: date | None = None  # the person said they sent it (004 FR-026)
+    ask_sent: bool = False  # show the one-time "Did you send it?" card (004 FR-020)
 
 
 class DraftsOut(BaseModel):
     drafts: list[DraftOut]
     injection_signals: list[SignalOut]
+
+
+class NewContactIn(BaseModel):
+    name: str = Field(max_length=400)
+    role: str | None = Field(default=None, max_length=400)
+    linkedin_url: str | None = Field(default=None, max_length=1000)
+
+
+class SentIn(BaseModel):
+    purpose: Purpose | None = None  # an email: an application or a question (004 FR-022)
+    contact_id: UUID | None = None
+    new_contact: NewContactIn | None = None  # someone not yet a contact (004 FR-024)
+    add_company: bool = False  # the person agreed to add the job's company to the list
+    sent_on: date | None = None
+
+
+class SentOut(BaseModel):
+    record_id: UUID
+    job_state: str
+    undo_until: datetime
+
+
+class OutreachOut(BaseModel):
+    id: UUID
+    channel: str
+    purpose: str | None
+    sent_on: date
+    contact_id: UUID | None
+    draft_id: UUID | None
+    undone: bool
+
+
+class OutreachList(BaseModel):
+    items: list[OutreachOut]
+
+
+ASK_AFTER = timedelta(minutes=10)  # the same wait as the draft page's card
+ASK_MAX = 3
+
+
+class ToAskOut(BaseModel):
+    draft_id: UUID
+    job_id: UUID
+    job_title: str
+    company_name: str
+    kind: str
+    recipient_name: str | None
+    recipient_contact_id: UUID | None  # recorded with the yes, so the person is not asked again
+
+
+class ToAskList(BaseModel):
+    items: list[ToAskOut]
+
+
+_SENT_STATUS = {
+    "not_found": 404,
+    "undo_expired": 409,
+    "changed_since": 409,
+    "company_not_listed": 409,
+    "already_recorded": 409,
+}
+
+
+def _sent_problem(error: SentError) -> ProblemError:
+    return ProblemError(_SENT_STATUS.get(error.reason, 422), str(error), reason=error.reason)
 
 
 class RecipientIn(BaseModel):
@@ -268,6 +349,8 @@ def create_drafts_router(deps: DraftsApiDeps) -> APIRouter:
             chars=len(text) if text else 0,
             over_limit=row.kind == "connection_request" and len(text or "") > CONNECTION_LIMIT,
             updated_at=row.updated_at,
+            sent_on=row.sent_on,
+            ask_sent=row.status == "ready" and row.sent_on is None and row.sent_asked_at is None,
         )
 
     @router.get("/jobs/{job_id}/recipients", response_model=RecipientsOut)
@@ -340,5 +423,116 @@ def create_drafts_router(deps: DraftsApiDeps) -> APIRouter:
             await DraftsRepo(session).remove(draft_id)
             await session.commit()
         return Response(status_code=204)
+
+    def sent_store(session: AsyncSession) -> SentStore:
+        if deps.sent is None:
+            raise ProblemError(404, "Recording sent drafts is not available.", reason="not_found")
+        return deps.sent(session)
+
+    @router.post("/drafts/{draft_id}/sent", status_code=201)
+    async def mark_sent(draft_id: UUID, body: SentIn) -> SentOut:
+        """The person sent this draft themselves; HireTitan only records it (004 FR-021)."""
+        now = deps.clock.now()
+        async with deps.sessions() as session:
+            try:
+                done = await record_sent(
+                    sent_store(session),
+                    draft_id,
+                    purpose=body.purpose,
+                    contact_id=body.contact_id,
+                    sent_on=body.sent_on,
+                    today=now.date(),
+                    now=now,
+                    recorded_by="draft_page",
+                    new_contact=NewContact(**body.new_contact.model_dump())
+                    if body.new_contact
+                    else None,
+                    add_company=body.add_company,
+                )
+            except SentError as error:
+                raise _sent_problem(error) from error
+            await session.commit()
+        return SentOut(
+            record_id=done.record_id, job_state=done.job_state, undo_until=done.undo_until
+        )
+
+    @router.post("/drafts/{draft_id}/sent/ask-dismissed", status_code=204)
+    async def dismiss_sent_question(draft_id: UUID) -> Response:
+        """ "Not yet" on the "Did you send it?" card: it is never asked again (004 FR-020)."""
+        async with deps.sessions() as session:
+            row = await load_draft(session, draft_id)
+            row.sent_asked_at = row.sent_asked_at or deps.clock.now()
+            await session.commit()
+        return Response(status_code=204)
+
+    @router.get("/outreach/to-ask")
+    async def outreach_to_ask() -> ToAskList:
+        """Drafts to ask "Did you send it?" about in a new Mikasa conversation (004 FR-020): ready,
+        not marked, never asked, written at least ten minutes ago. Newest first, at most three."""
+        settled = deps.clock.now() - ASK_AFTER
+        async with deps.sessions() as session:
+            rows = list(
+                await session.scalars(
+                    select(OutreachDraftRow)
+                    .where(
+                        OutreachDraftRow.status == "ready",
+                        OutreachDraftRow.sent_on.is_(None),
+                        OutreachDraftRow.sent_asked_at.is_(None),
+                        OutreachDraftRow.updated_at <= settled,
+                    )
+                    .order_by(OutreachDraftRow.updated_at.desc())
+                    .limit(ASK_MAX)
+                )
+            )
+        items = []
+        for row in rows:
+            job = await deps.jobs.get(row.job_id)
+            if job is not None:
+                items.append(
+                    ToAskOut(
+                        draft_id=row.id,
+                        job_id=job.id,
+                        job_title=job.title,
+                        company_name=job.company_name,
+                        kind=row.kind,
+                        recipient_name=row.recipient_name,
+                        recipient_contact_id=row.recipient_contact_id,
+                    )
+                )
+        return ToAskList(items=items)
+
+    @router.post("/outreach/{record_id}/undo")
+    async def undo_outreach(record_id: UUID) -> Response:
+        async with deps.sessions() as session:
+            try:
+                await undo_sent(sent_store(session), record_id, deps.clock.now())
+            except SentError as error:
+                raise _sent_problem(error) from error
+            await session.commit()
+        return Response(status_code=204)
+
+    @router.get("/jobs/{job_id}/outreach")
+    async def job_outreach(job_id: UUID) -> OutreachList:
+        await load_job(job_id)
+        async with deps.sessions() as session:
+            rows = await session.scalars(
+                select(OutreachRecordRow)
+                .where(OutreachRecordRow.job_id == job_id)
+                .order_by(OutreachRecordRow.sent_on.desc(), OutreachRecordRow.created_at.desc())
+            )
+            return OutreachList(
+                items=[
+                    OutreachOut(
+                        id=r.id,
+                        channel=r.channel,
+                        purpose=r.purpose,
+                        sent_on=r.sent_on,
+                        contact_id=r.contact_id,
+                        draft_id=r.draft_id,
+                        undone=r.undone_at is not None,
+                    )
+                    for r in rows
+                ]
+            )
 
     return router

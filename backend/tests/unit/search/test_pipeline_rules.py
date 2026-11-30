@@ -27,6 +27,7 @@ TODAY = date(2026, 11, 24)
 class Store:
     states: dict[UUID, JobState] = field(default_factory=dict)
     restored: set[UUID] = field(default_factory=set)
+    via: dict[UUID, str | None] = field(default_factory=dict)
 
     async def state_of(self, job_id: UUID) -> JobState | None:
         return self.states.get(job_id)
@@ -37,8 +38,10 @@ class Store:
         state: JobState,
         applied_on: date | None,
         inquired_on: date | None = None,
+        via: str | None = None,
     ) -> None:
         self.states[job_id] = state
+        self.via[job_id] = via
 
     async def mark_restored(self, job_id: UUID) -> None:
         self.states[job_id] = JobState.explore
@@ -111,3 +114,18 @@ def test_recheck_only_a_job_the_ai_has_not_checked() -> None:
         with pytest.raises(PipelineRuleError) as caught:
             check_recheckable(state, decided_by)
         assert caught.value.reason == "not_recheckable"
+
+
+async def test_FR017_FR022_marks_carry_the_channel() -> None:
+    store = Store()
+    applied = job(store, JobState.explore)
+    inquired = job(store, JobState.explore)
+
+    await mark_applied(store, applied, today=TODAY, via="linkedin")
+    await mark_inquired(store, inquired, today=TODAY, via="connection_request")
+    assert store.via == {applied: "linkedin", inquired: "connection_request"}
+
+    await undo_applied(store, applied)
+    assert store.via[applied] is None  # the channel goes with the mark
+    await mark_applied(store, applied, today=TODAY)
+    assert store.via[applied] is None  # a mark made by hand has no channel

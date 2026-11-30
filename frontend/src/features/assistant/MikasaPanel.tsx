@@ -12,6 +12,7 @@ import {
   useMessages,
   useStaged,
   useStartConversation,
+  type DraftKindName,
   type QuickAction,
   type StoredMessage,
 } from './api'
@@ -23,6 +24,7 @@ import { ConversationList } from './ConversationList'
 import { PasteForm } from './PasteForm'
 import { MikasaAvatar } from './MikasaAvatar'
 import { QuickActions, StatusForm } from './QuickActions'
+import { SentQuestions } from './SentQuestions'
 import { StagedFlow } from './StagedFlow'
 import { TypingDots } from './TypingDots'
 import { ReplyText } from './ReplyText'
@@ -151,6 +153,7 @@ export function MikasaPanel({ onClose }: { onClose: () => void }) {
   const [pasting, setPasting] = useState(false)
   const [typing, setTyping] = useState(false) // the text box opens only when asked for (FR-029)
   const [form, setForm] = useState<QuickAction | null>(null) // the status form, when it is open
+  const [asking, setAsking] = useState(false) // a "Did you send it?" question waits for its answer
   const abort = useRef<AbortController | null>(null)
   const bottom = useRef<HTMLDivElement | null>(null)
   const heading = useRef<HTMLHeadingElement | null>(null)
@@ -256,6 +259,22 @@ export function MikasaPanel({ onClose }: { onClose: () => void }) {
     await acts.staged.post(await ensureConversation(), text)
   }
 
+  /** The post-to-draft flow's steps, shared by its chat part and its text-box part. */
+  function stagedSteps(view: NonNullable<typeof staged.data>, id: string) {
+    return {
+      view,
+      onPost: (text: string) => acts.staged.post(id, text),
+      onDetails: (title: string, company: string) => acts.staged.details(id, title, company),
+      onChoose: (kind: DraftKindName) => acts.staged.choose(id, kind),
+      onSave: () => acts.staged.save(id),
+      onDiscard: () => acts.staged.discard(id),
+      onAgain: (draftRef: string) => acts.staged.again(id, draftRef),
+      onEdit: (draftRef: string, text: string) => acts.staged.edit(draftRef, text),
+      onSent: (sent: boolean, purpose?: 'application' | 'question') =>
+        acts.staged.sent(id, sent, purpose),
+    }
+  }
+
   function openConversation(id: string) {
     abort.current?.abort()
     setConversationId(id)
@@ -278,6 +297,7 @@ export function MikasaPanel({ onClose }: { onClose: () => void }) {
 
   function newConversation() {
     setHistory(false)
+    setTyping(false)
     abort.current?.abort()
     setConversationId(null)
     saveConversation(null)
@@ -301,7 +321,11 @@ export function MikasaPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-center gap-2.5">
           <MikasaAvatar className="size-9" />
           <div>
-            <h2 ref={heading} tabIndex={-1} className="text-sm font-semibold leading-tight outline-none">
+            <h2
+              ref={heading}
+              tabIndex={-1}
+              className="text-sm font-semibold leading-tight outline-none"
+            >
               Mikasa
             </h2>
             <p className="text-xs leading-tight text-muted-small">Your job-search assistant</p>
@@ -333,6 +357,7 @@ export function MikasaPanel({ onClose }: { onClose: () => void }) {
             variant="ghost"
             size="icon-sm"
             aria-label="Close Mikasa"
+            className="ht-close-button"
             onClick={onClose}
           >
             <X aria-hidden />
@@ -348,130 +373,144 @@ export function MikasaPanel({ onClose }: { onClose: () => void }) {
         />
       )}
       <div className={history ? 'hidden' : 'contents'}>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3" aria-busy={live !== null}>
-        {/* one short announcement instead of every streamed word (WCAG 4.1.3) */}
-        <p role="status" className="sr-only">
-          {live ? 'Mikasa is replying' : ''}
-        </p>
-        {status.data && !available && (
-          <div role="alert" className="rounded-md border border-divider p-3 text-sm">
-            <p>{UNAVAILABLE[reason ?? ''] ?? 'Mikasa cannot answer right now.'}</p>
-            {status.data.provider_message && (
-              <p className="text-xs text-muted-small">{status.data.provider_message}</p>
-            )}
-            <Link to="/settings" className="text-link text-sm">
-              Open Settings
-            </Link>
-          </div>
-        )}
-        {(messages.data ?? []).length === 0 && !live && available && (
-          <div className="mikasa-rise flex flex-col items-center gap-2 px-4 py-6 text-center">
-            <MikasaAvatar className="size-14" />
-            <p className="text-sm font-medium">Hi, I'm Mikasa.</p>
-            <p className="text-sm text-muted-small">
-              Ask me about your jobs, companies, searches or interviews.
-            </p>
-          </div>
-        )}
-        {messages.data?.map((message) => (
-          <Message key={message.id} message={message} acts={acts} />
-        ))}
-        {live && (
-          <>
-            <div className="mikasa-rise ml-10 self-end whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-3 py-2 text-sm text-primary-foreground">
-              {live.person}
+        <div
+          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3"
+          aria-busy={live !== null}
+        >
+          {/* one short announcement instead of every streamed word (WCAG 4.1.3) */}
+          <p role="status" className="sr-only">
+            {live ? 'Mikasa is replying' : ''}
+          </p>
+          {status.data && !available && (
+            <div role="alert" className="rounded-md border border-divider p-3 text-sm">
+              <p>{UNAVAILABLE[reason ?? ''] ?? 'Mikasa cannot answer right now.'}</p>
+              {status.data.provider_message && (
+                <p className="text-xs text-muted-small">{status.data.provider_message}</p>
+              )}
+              <Link to="/settings" className="text-link text-sm">
+                Open Settings
+              </Link>
             </div>
-            <div className="mikasa-rise flex items-end gap-2">
-              <MikasaAvatar />
-              <div
-                className="min-w-0 max-w-[85%] rounded-2xl rounded-bl-md border border-hairline bg-background px-3 py-2 text-sm"
-                data-testid="live-reply"
-              >
-                {live.text ? (
-                  <div>
-                    <ReplyText text={live.text} />
-                    {!live.done && (
-                      <span
-                        aria-hidden
-                        className="mikasa-caret ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 bg-current"
-                      />
-                    )}
-                  </div>
-                ) : (
-                  !live.error && <TypingDots />
-                )}
-                {live.notices.map((notice, index) => (
-                  <p key={index} className="text-xs text-muted-small">
-                    {notice}
-                  </p>
-                ))}
-                {live.error && <p className="text-xs text-danger">{live.error}</p>}
+          )}
+          {(messages.data ?? []).length === 0 && !live && available && (
+            <div className="mikasa-rise flex flex-col items-center gap-2 px-4 py-6 text-center">
+              <MikasaAvatar className="size-14" />
+              <p className="text-sm font-medium">Hi, I'm Mikasa.</p>
+              <p className="text-sm text-muted-small">
+                Ask me about your jobs, companies, searches or interviews.
+              </p>
+            </div>
+          )}
+          {(conversationId === null || messages.isSuccess) &&
+            (messages.data ?? []).length === 0 &&
+            !live && <SentQuestions onAsking={setAsking} />}
+          {messages.data?.map((message) => (
+            <Message key={message.id} message={message} acts={acts} />
+          ))}
+          {live && (
+            <>
+              <div className="mikasa-rise ml-10 self-end whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-3 py-2 text-sm text-primary-foreground">
+                {live.person}
               </div>
+              <div className="mikasa-rise flex items-end gap-2">
+                <MikasaAvatar />
+                <div
+                  className="min-w-0 max-w-[85%] rounded-2xl rounded-bl-md border border-hairline bg-background px-3 py-2 text-sm"
+                  data-testid="live-reply"
+                >
+                  {live.text ? (
+                    <div>
+                      <ReplyText text={live.text} />
+                      {!live.done && (
+                        <span
+                          aria-hidden
+                          className="mikasa-caret ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 bg-current"
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    !live.error && <TypingDots />
+                  )}
+                  {live.notices.map((notice, index) => (
+                    <p key={index} className="text-xs text-muted-small">
+                      {notice}
+                    </p>
+                  ))}
+                  {live.error && <p className="text-xs text-danger">{live.error}</p>}
+                </div>
+              </div>
+              <Outcomes cards={live.cards} changes={live.changes} acts={acts} />
+            </>
+          )}
+          {staged.data && conversationId && (
+            <StagedFlow part="chat" {...stagedSteps(staged.data, conversationId)} />
+          )}
+          {!pasting && !form && !staged.data && !typing && !asking && !live && (
+            <QuickActions onPick={pick} onTypeInstead={() => setTyping(true)} />
+          )}
+          {refusal && (
+            <div role="alert" className="text-sm text-danger">
+              <p>{refusal}</p>
+              {postingRefused !== null && (
+                <Button type="button" size="sm" variant="outline" onClick={() => setPasting(true)}>
+                  Paste it as a job description
+                </Button>
+              )}
             </div>
-            <Outcomes cards={live.cards} changes={live.changes} acts={acts} />
-          </>
-        )}
-        {refusal && (
-          <div role="alert" className="text-sm text-danger">
-            <p>{refusal}</p>
-            {postingRefused !== null && (
-              <Button type="button" size="sm" variant="outline" onClick={() => setPasting(true)}>
-                Paste it as a job description
+          )}
+          <div ref={bottom} />
+        </div>
+        {pasting ? (
+          <PasteForm
+            initialDescription={postingRefused ?? ''}
+            onClose={() => {
+              setPasting(false)
+              setPostingRefused(null)
+              setRefusal(null)
+            }}
+            onPaste={async (fields) => {
+              const id = await ensureConversation()
+              setDraft('')
+              return acts.paste(id, fields)
+            }}
+          />
+        ) : form?.form === 'status' ? (
+          <StatusForm
+            onBack={() => setForm(null)}
+            onRun={async (job, status) => acts.status(await ensureConversation(), job, status)}
+          />
+        ) : staged.data && conversationId ? (
+          <StagedFlow part="box" {...stagedSteps(staged.data, conversationId)} />
+        ) : (
+          typing &&
+          !asking && (
+            <>
+              <Button
+                type="button"
+                variant="link"
+                size="xs"
+                className="self-start px-3 text-link"
+                disabled={live !== null}
+                onClick={() => setTyping(false)}
+              >
+                Show the options
               </Button>
-            )}
-          </div>
+              <Composer
+                disabled={!available}
+                unavailable={
+                  status.data
+                    ? (UNAVAILABLE[reason ?? ''] ?? 'Mikasa cannot answer right now.')
+                    : undefined
+                }
+                streaming={live !== null}
+                draft={draft}
+                onDraftChange={setDraft}
+                onSend={(text) => void send(text)}
+                onStop={() => abort.current?.abort()}
+              />
+            </>
+          )
         )}
-        <div ref={bottom} />
-      </div>
-      {pasting ? (
-        <PasteForm
-          initialDescription={postingRefused ?? ''}
-          onClose={() => {
-            setPasting(false)
-            setPostingRefused(null)
-            setRefusal(null)
-          }}
-          onPaste={async (fields) => {
-            const id = await ensureConversation()
-            setDraft('')
-            return acts.paste(id, fields)
-          }}
-        />
-      ) : form?.form === 'status' ? (
-        <StatusForm
-          onBack={() => setForm(null)}
-          onRun={async (job, status) => acts.status(await ensureConversation(), job, status)}
-        />
-      ) : staged.data && conversationId ? (
-        <StagedFlow
-          view={staged.data}
-          onPost={(text) => acts.staged.post(conversationId, text)}
-          onDetails={(title, company) => acts.staged.details(conversationId, title, company)}
-          onChoose={(kind) => acts.staged.choose(conversationId, kind)}
-          onSave={() => acts.staged.save(conversationId)}
-          onDiscard={() => acts.staged.discard(conversationId)}
-        />
-      ) : (
-        <QuickActions
-          disabled={live !== null}
-          onPick={pick}
-          onTypeInstead={() => setTyping(true)}
-          typing={typing}
-        />
-      )}
-      {typing && (
-        <Composer
-          disabled={!available}
-          unavailable={
-            status.data ? (UNAVAILABLE[reason ?? ''] ?? 'Mikasa cannot answer right now.') : undefined
-          }
-          streaming={live !== null}
-          draft={draft}
-          onDraftChange={setDraft}
-          onSend={(text) => void send(text)}
-          onStop={() => abort.current?.abort()}
-        />
-      )}
       </div>
     </aside>
   )

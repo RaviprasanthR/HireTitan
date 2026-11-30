@@ -70,6 +70,7 @@ class JobStatusStore(Protocol):
         state: JobState,
         applied_on: date | None,
         inquired_on: date | None = None,
+        via: str | None = None,
     ) -> None: ...
 
 
@@ -81,16 +82,22 @@ async def _current(store: JobStatusStore, job_id: UUID) -> JobState:
 
 
 async def mark_applied(
-    store: JobStatusStore, job_id: UUID, *, today: date, applied_on: date | None = None
+    store: JobStatusStore,
+    job_id: UUID,
+    *,
+    today: date,
+    applied_on: date | None = None,
+    via: str | None = None,
 ) -> JobStatus:
-    """From Explore, skipped (the person found it themselves) or inquired. Does not commit."""
+    """From Explore, skipped (the person found it themselves) or inquired. ``via`` says how the
+    person applied (004 FR-017); a mark made by hand has none. Does not commit."""
     current = await _current(store, job_id)
     if current is JobState.applied:
         raise PipelineRuleError("already_applied", "You already marked this job as applied.")
     chosen = applied_on or today
     check_pipeline_date(chosen, today)
     status = transition(current, JobState.applied, applied_on=chosen)
-    await store.set_status(job_id, status.state, status.applied_on)
+    await store.set_status(job_id, status.state, status.applied_on, via=via)
     return status
 
 
@@ -105,7 +112,12 @@ async def undo_applied(store: JobStatusStore, job_id: UUID) -> JobStatus:
 
 
 async def mark_inquired(
-    store: JobStatusStore, job_id: UUID, *, today: date, inquired_on: date | None = None
+    store: JobStatusStore,
+    job_id: UUID,
+    *,
+    today: date,
+    inquired_on: date | None = None,
+    via: str | None = None,
 ) -> JobStatus:
     """From Explore or skipped. An applied job cannot be inquired. Does not commit."""
     current = await _current(store, job_id)
@@ -119,7 +131,7 @@ async def mark_inquired(
     chosen = inquired_on or today
     check_pipeline_date(chosen, today)
     status = transition(current, JobState.inquired, inquired_on=chosen)
-    await store.set_status(job_id, status.state, None, status.inquired_on)
+    await store.set_status(job_id, status.state, None, status.inquired_on, via=via)
     return status
 
 

@@ -25,11 +25,23 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from hiretitan.mail.application.alert_prompt import render_alert_prompt, shown_links
 from hiretitan.mail.domain.alert_checks import Proposed, accept
 from hiretitan.mail.domain.alerts import AlertJob
+from hiretitan.mail.domain.confirmations.classify import Kind
+from hiretitan.mail.domain.confirmations.cut import cut
+from hiretitan.mail.domain.confirmations.email import subject_of
+from hiretitan.mail.domain.confirmations.readers import (
+    COMPANY_MAX,
+    PLACE_MAX,
+    TITLE_MAX,
+    VIA_OF_PLATFORM,
+    ConfirmationJob,
+)
 from hiretitan.mail.domain.mime import Flat
 from hiretitan.platform.llm.infra.calls_repo import CallsRepo, LlmCallRecord
 from hiretitan.platform.llm.port import AiUnavailable, LlmPort, LlmRequest, RetryableLlmError
 from hiretitan.platform.llm.prompts import PromptRegistry
 from hiretitan.platform.llm.validation import TaskSpec, ValidatedLlm
+from hiretitan.platform.untrusted.delimit import delimit
+from hiretitan.prompts.read_application_email.v1.checks import rule_errors as confirmation_rules
 from hiretitan.prompts.read_job_alert.v1.checks import rule_errors
 
 PROMPT_NAME: Final = "read_job_alert"
@@ -104,6 +116,82 @@ async def read_with_ai(
             flat,
             site=site,
             alert_date=alert_date,
+            run_id=run_id,
+            provider=deps.provider,
+        )
+    except (AiUnavailable, RetryableLlmError) as error:
+        raise MailAiUnavailableError(str(error)) from error
+
+
+CONFIRMATION_PROMPT: Final = "read_application_email"
+
+
+async def ask_confirmation_ai(
+    llm: LlmPort,
+    record: Callable[[LlmCallRecord], Awaitable[None]],
+    prompts: PromptRegistry,
+    raw: bytes,
+    flat: Flat,
+    *,
+    site: str,
+    received: datetime,
+    run_id: UUID | None = None,
+    provider: str = "openai",
+    tier: str = "fast",
+) -> tuple[Kind | str, ConfirmationJob | None]:
+    """Is this email a confirmation, and of which job (004 FR-007, research R4)? Only the subject
+    and the cut opening lines are sent (FR-011). No usable answer counts as ``unsure``."""
+    prompt = prompts.load(CONFIRMATION_PROMPT)
+    schema: type[BaseModel] = prompt.output_schema
+    text = "\n".join([subject_of(raw), *cut([line.text for line in flat.lines])])
+    request = LlmRequest(
+        task=CONFIRMATION_PROMPT,
+        prompt=prompt.render(email_block=delimit("email_text", text).text),
+        output_schema=schema,
+        tier=tier,  # type: ignore[arg-type]
+        max_output_tokens=prompt.version.max_output_tokens,
+    )
+    chain = ValidatedLlm(llm, record, provider=provider)
+    answered = await chain.run(
+        request,
+        TaskSpec(
+            fallback=lambda: schema.model_validate({"kind": "unsure"}),
+            rules=confirmation_rules(text),
+        ),
+        run_id=run_id,
+    )
+    out: Any = answered.value
+    if answered.outcome == "fallback" or out.kind != "confirmation" or not out.company:
+        return ("unsure" if answered.outcome == "fallback" else out.kind), None
+    job = ConfirmationJob(
+        company=out.company[:COMPANY_MAX],
+        title=(out.title or None) and out.title[:TITLE_MAX],
+        place=(out.place or None) and out.place[:PLACE_MAX],
+        applied_on=out.applied_on or received.date(),
+        platform=site,
+        applied_via=VIA_OF_PLATFORM.get(site, "other_site"),
+        read_by="ai",
+    )
+    return "confirmation", job
+
+
+async def read_confirmation_with_ai(
+    deps: MailAiDeps, raw: bytes, flat: Flat, *, site: str, received: datetime, run_id: UUID
+) -> tuple[Kind | str, ConfirmationJob | None]:
+    async def record(call: LlmCallRecord) -> None:
+        async with deps.sessions() as session:
+            await CallsRepo(session).record(call)
+            await session.commit()
+
+    try:
+        return await ask_confirmation_ai(
+            deps.llm,
+            record,
+            deps.prompts,
+            raw,
+            flat,
+            site=site,
+            received=received,
             run_id=run_id,
             provider=deps.provider,
         )

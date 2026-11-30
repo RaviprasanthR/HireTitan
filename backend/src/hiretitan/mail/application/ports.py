@@ -11,6 +11,7 @@ from typing import Any, Protocol
 from uuid import UUID
 
 from hiretitan.mail.domain.alerts import AlertJob
+from hiretitan.mail.domain.confirmations.readers import ConfirmationJob
 
 
 class MailAccessEndedError(Exception):
@@ -72,6 +73,7 @@ class SinkCounts:
     already_in_pipeline: int = 0
     possible_duplicates: int = 0
     in_pipeline_titles: tuple[str, ...] = ()
+    applications_changed: int = 0  # jobs created or moved to applied by confirmations (004)
 
     @property
     def found(self) -> int:
@@ -89,6 +91,9 @@ class ReadEmail:
     reader: str | None
     jobs: list[AlertJob]
     injection_signals: list[dict[str, Any]]
+    # an application confirmation a fixed reader read (004); its job goes to In pipeline
+    confirmation: ConfirmationJob | None = None
+    application_kind: str | None = None  # "unsure": maybe an application, never marked (FR-008)
 
 
 class AlertBatchSink(Protocol):
@@ -241,3 +246,32 @@ class MailStore(Protocol):
     async def erase_all(self) -> None:
         """Remove the connection and the records of email read and of checks (Disconnect)."""
         ...
+
+
+class ReadingNotFoundError(Exception):
+    """No application reading with that id."""
+
+
+class UndoExpiredError(Exception):
+    """The 7 days to undo a change a mail check made are over (004 FR-016)."""
+
+
+class ReadingChangedSinceError(Exception):
+    """The job changed after the confirmation was read; Undo would lose the person's change."""
+
+
+class AlreadyResolvedError(Exception):
+    """The reading is not waiting for the person to choose a job."""
+
+
+class NotACandidateError(Exception):
+    """The job chosen is not one of the jobs the confirmation could match."""
+
+
+class ApplicationsPort(Protocol):
+    """Undo or resolve what a confirmation did to a job (004 T012, T018). The search module does
+    the job side; this is how the mail module reaches it. Each call commits."""
+
+    async def undo(self, reading_id: UUID, now: datetime) -> UUID | None: ...
+
+    async def resolve(self, reading_id: UUID, job_id: UUID | None, now: datetime) -> UUID: ...

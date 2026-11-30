@@ -272,9 +272,7 @@ function CompanyRow({ company }: { company: Company }) {
         <PipelineChip company={company} />
         <span
           className={`${CHIP} w-fit ${
-            company.contact_count > 0
-              ? 'bg-raised text-subtle'
-              : 'text-muted-small'
+            company.contact_count > 0 ? 'ht-pill ht-pill-purple' : 'text-muted-small'
           }`}
         >
           <Users aria-hidden className="size-3" />

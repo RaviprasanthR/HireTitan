@@ -299,3 +299,19 @@ async def test_explore_list_has_no_interview(env: Env) -> None:
     response = await env.client.get("/api/v1/jobs?list=explore")
 
     assert [i["interview"] for i in response.json()["items"]] == [None]
+
+
+async def test_004_FR017_rows_carry_the_channel_and_source_tag(env: Env) -> None:
+    from hiretitan.search.domain.job_state import JobState
+
+    job_id = await add_job(env, "Applied on LinkedIn", state="applied")
+    await add_job(env, "Found by a search", state="inquired")
+    async with env.sessions() as session:
+        await JobsRepo(session).set_status(job_id, JobState.applied, TODAY, via="linkedin")
+        await session.commit()
+
+    items = {j["title"]: j for j in (await _pipeline(env))["items"]}
+
+    assert items["Applied on LinkedIn"]["applied_via"] == "linkedin"
+    assert items["Applied on LinkedIn"]["source_tag"] == "linkedin"
+    assert items["Found by a search"]["source_tag"] == "search"

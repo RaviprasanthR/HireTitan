@@ -42,6 +42,7 @@ from hiretitan.mail.application.ports import (
     ReadEmail,
 )
 from hiretitan.mail.domain.alert_checks import merge
+from hiretitan.mail.domain.confirmations.email import confirmation_in
 from hiretitan.mail.domain.mime import Flat, UnreadableMessageError, flatten_message
 from hiretitan.mail.domain.readers import READERS, read_alert
 from hiretitan.mail.domain.senders import build_query, domains_of, site_for_address
@@ -55,6 +56,7 @@ from hiretitan.mail.workflow.ai_read import (
     AI_EMAILS_MAX,
     MailAiDeps,
     MailAiUnavailableError,
+    read_confirmation_with_ai,
     read_with_ai,
 )
 from hiretitan.platform.clock import ClockPort
@@ -106,6 +108,7 @@ class _Totals:
     ai_asked: int = 0  # emails sent to the AI in this check
     ai_down: bool = False  # the AI could not be asked: do not try again in this check
     sites: frozenset[str] = frozenset()  # built-in sites switched on: their domains count too
+    confirmation_senders: frozenset[str] = frozenset()  # addresses of confirmation senders (004)
 
 
 class _Nothing(Exception):
@@ -136,7 +139,13 @@ def _signals(flat: Flat) -> list[dict[str, Any]]:
 
 
 def read_email_flat(
-    message_id: str, sender: str, received_at: Any, raw: bytes, site: str, listed: bool = True
+    message_id: str,
+    sender: str,
+    received_at: Any,
+    raw: bytes,
+    site: str,
+    listed: bool = True,
+    confirmation_sender: bool = False,
 ) -> tuple[ReadEmail, Flat | None]:
     """One email in, what the fixed readers made of it, and the flattened email whenever the AI may
     read it too (FR-013b): an email from a listed sender, or site-domain mail in which a reader
@@ -149,8 +158,16 @@ def read_email_flat(
         flat = flatten_message(raw)
     except UnreadableMessageError:
         return ReadEmail(message_id, sender, received_at, "unreadable", None, [], []), None
-    jobs = read_alert(site, flat, received_at)
     signals = _signals(flat)
+    _kind, confirmation = confirmation_in(raw, flat, site, received_at)
+    if confirmation is not None:  # an application, read with no AI (004 FR-004)
+        reader = f"confirmation:{confirmation.platform}"
+        email = ReadEmail(message_id, sender, received_at, "read", reader, [], signals)
+        return replace(email, confirmation=confirmation), None
+    if confirmation_sender and _kind != "alert":
+        # a confirmation sender's email no fixed reader knows: the AI says what it is (FR-007)
+        return ReadEmail(message_id, sender, received_at, "needs_ai", PENDING, [], signals), flat
+    jobs = read_alert(site, flat, received_at)
     if jobs:
         return ReadEmail(message_id, sender, received_at, "read", site, jobs, signals), flat
     if not listed:
@@ -205,6 +222,39 @@ async def _ask_ai(
     merged = merge(jobs, fixed)
     reader = "ai" if len(merged) == len(jobs) else f"ai+{email.reader}"
     return replace(email, outcome="read", reader=reader, jobs=merged)
+
+
+PENDING: Final = "confirmation_pending"
+
+
+async def _ask_confirmation_ai(
+    deps: CheckDeps, totals: _Totals, email: ReadEmail, raw: bytes, flat: Flat, site: str
+) -> ReadEmail:
+    """A confirmation sender's email no fixed reader knows (004 FR-007..FR-009). Only the cut
+    opening lines go to the AI. A confirmation becomes an application; an alert goes on to the
+    alert readers; unsure or no usable answer never marks a job applied; with no AI, or an AI that
+    cannot be asked, the email waits for the next check."""
+    waiting = replace(email, outcome="needs_ai", reader=None)
+    if deps.ai is None or totals.run_id is None:
+        return waiting
+    if totals.ai_down or totals.ai_asked >= AI_EMAILS_MAX:
+        return waiting
+    totals.ai_asked += 1
+    try:
+        kind, job = await read_confirmation_with_ai(
+            deps.ai, raw, flat, site=site, received=email.received_at, run_id=totals.run_id
+        )
+    except MailAiUnavailableError:
+        totals.ai_down = True
+        return waiting
+    except Exception as error:
+        _log.warning("The AI could not read one email (%s).", type(error).__name__)
+        return waiting
+    if kind == "confirmation" and job is not None:
+        return replace(email, outcome="read", reader="confirmation:ai", confirmation=job)
+    if kind == "alert":
+        return await _ask_ai(deps, totals, replace(email, reader=None), flat, site)
+    return replace(email, outcome="read", reader="confirmation:ai", application_kind="unsure")
 
 
 async def _publish(deps: CheckDeps, name: str, data: dict[str, Any]) -> None:
@@ -299,9 +349,18 @@ async def _read_one(
     try:
         # parsing up to 2 MB must not hold the worker's event loop
         email, flat = await asyncio.to_thread(
-            read_email_flat, message_id, raw.sender, raw.received_at, raw.raw, site, listed
+            read_email_flat,
+            message_id,
+            raw.sender,
+            raw.received_at,
+            raw.raw,
+            site,
+            listed,
+            raw.sender in totals.confirmation_senders,
         )
-        if flat is not None:
+        if flat is not None and email.reader == PENDING:
+            email = await _ask_confirmation_ai(deps, totals, email, raw.raw, flat, site)
+        elif flat is not None:
             email = await _ask_ai(deps, totals, email, flat, site)
     except Exception as error:
         _log.warning("One email could not be read (%s).", _where(error))
@@ -357,6 +416,9 @@ async def run_check(deps: CheckDeps, state: CheckState) -> CheckState:
         async with deps.sessions() as session:
             senders = [s for s in await SendersRepo(session).list_all() if s.enabled]
             site_of = {s.address: s.site for s in senders}
+            totals.confirmation_senders = frozenset(
+                s.address for s in senders if s.purpose == "application_update"
+            )
             totals.sites = frozenset(s.site for s in senders if s.built_in)
             await ConnectionRepo(session).mark_check_started(now)
             await session.commit()

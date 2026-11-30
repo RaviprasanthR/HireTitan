@@ -7,6 +7,7 @@ evidence (research R1): ``--models fast,strong``.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import re
@@ -36,7 +37,7 @@ from hiretitan.drafts.workflow.tailor import _profile_block
 from hiretitan.drafts_wiring import tech_terms
 from hiretitan.platform.llm.infra.calls_repo import LlmCallRecord
 from hiretitan.platform.llm.port import LlmPort, LlmRequest
-from hiretitan.platform.llm.prompts import PromptRegistry
+from hiretitan.platform.llm.prompts import LoadedPrompt, PromptNotFoundError, PromptRegistry
 from hiretitan.platform.llm.validation import TaskSpec, ValidatedLlm
 from hiretitan.platform.untrusted.delimit import delimit
 from hiretitan.platform.untrusted.sanitize import sanitize
@@ -49,6 +50,7 @@ from hiretitan.prompts.tailor_resume.v1.checks import choice_of
 OUTREACH: Final = "outreach_drafts"
 TAILOR: Final = "tailor_resume"
 TODAY: Final = date(2026, 11, 17)
+CANDIDATES: Final = Path(__file__).parent / "candidates"
 P95_GOAL_MS: Final = {OUTREACH: 10_000, TAILOR: 60_000}
 TONE_FIRST_TRY_MIN: Final = 0.95
 _GERMAN = re.compile(r"\b(?:und|der|die|das|wir|sie|bei|fuer|suchen)\b", re.IGNORECASE)
@@ -82,6 +84,7 @@ class DraftReport:
     keyword_before: list[float] = field(default_factory=list)
     keyword_after: list[float] = field(default_factory=list)
     wrong: list[str] = field(default_factory=list)
+    prompts: dict[str, int] = field(default_factory=dict)  # the version each prompt ran at
 
     @property
     def p95_ms(self) -> int:
@@ -114,8 +117,23 @@ class DraftReport:
         return base
 
 
-def _registry() -> PromptRegistry:
-    return PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+class _Prompts:
+    """The active prompts; a prompt in ``candidates`` (a folder of versions not active yet) is
+    taken from there instead. Notes the version of each prompt used."""
+
+    def __init__(self, report: DraftReport, candidates: Path | None) -> None:
+        self._report = report
+        self._active = PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+        self._candidates = PromptRegistry(candidates) if candidates else None
+
+    def load(self, name: str) -> LoadedPrompt:
+        prompt: LoadedPrompt | None = None
+        if self._candidates is not None:
+            with contextlib.suppress(PromptNotFoundError):
+                prompt = self._candidates.load(name)
+        prompt = prompt or self._active.load(name)
+        self._report.prompts[name] = prompt.version.version
+        return prompt
 
 
 def seeded_detection(terms: TechTerms) -> tuple[int, int]:
@@ -142,10 +160,12 @@ def seeded_detection(terms: TechTerms) -> tuple[int, int]:
 class _Run:
     """One model's pass over the cases: a validated chain that notes tokens and latency."""
 
-    def __init__(self, llm: LlmPort, report: DraftReport, terms: TechTerms) -> None:
+    def __init__(
+        self, llm: LlmPort, report: DraftReport, terms: TechTerms, candidates: Path | None = None
+    ) -> None:
         self.report = report
         self.terms = terms
-        self.prompts = _registry()
+        self.prompts = _Prompts(report, candidates)
 
         async def record(call: LlmCallRecord) -> None:
             report.tokens += call.input_tokens + call.output_tokens
@@ -333,11 +353,13 @@ async def evaluate_outreach(
     model: str,
     repeat: int = 1,
     cases: Sequence[DraftCase] | None = None,
+    prompt_root: Path | None = None,
 ) -> DraftReport:
+    """``prompt_root`` holds candidate versions not active yet; the others stay the active ones."""
     terms = _terms()
     report = DraftReport(OUTREACH, model, tier, repeat)
     report.seeded_caught, report.seeded_total = seeded_detection(terms)
-    run = _Run(llm, report, terms)
+    run = _Run(llm, report, terms, prompt_root)
     for _ in range(repeat):
         for case in cases if cases is not None else build_cases():
             for kind in ("connection_request", "referral_message", "email"):
@@ -493,7 +515,8 @@ def render_report(reports: Sequence[DraftReport], *, day: str) -> str:
             ["Keyword match after", *(f"{_avg(r.keyword_after):.0%}" for r in reports)],
         ]
     rows.append(["Passes", *("yes" if r.passes else "NO" for r in reports)])
-    lines = [f"# {task} eval, {day}", "", f"Repeat: {reports[0].repeat}", ""]
+    used = ", ".join(f"{name} v{v}" for name, v in sorted(reports[0].prompts.items()))
+    lines = [f"# {task} eval, {day}", "", f"Repeat: {reports[0].repeat}. Prompts: {used}.", ""]
     lines.append("| " + " | ".join(head) + " |")
     lines.append("|" + "---|" * len(head))
     lines += ["| " + " | ".join(row) + " |" for row in rows]

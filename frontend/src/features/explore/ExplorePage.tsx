@@ -10,12 +10,14 @@ import { Section } from '@/features/jobs/Section'
 import { PasteJobDialog } from '@/features/jobs/PasteJobDialog'
 import { firstMissingStep, setupIsDone } from '@/features/home/setup'
 import { DuplicatesPanel } from './DuplicatesPanel'
+import { ApplicationsNotice } from '@/features/home/ApplicationsNotice'
 import { ReviewNotice } from '@/features/home/ReviewNotice'
 import { HomeTabs } from './HomeTabs'
 import { Pill } from './Pill'
 import { SearchOverview, SearchPanel } from './SearchPanel'
 import { OpenPosting } from '@/components/OpenPosting'
 import { OverviewLayout } from '@/components/OverviewLayout'
+import { SourceTag } from '@/components/SourceTag'
 import {
   type JobCard,
   type JobFilters,
@@ -26,7 +28,6 @@ import {
   reasonOf,
   recheckJob,
   siteLabel,
-  sourceLabel,
   useJobs,
   useRefreshing,
 } from './api'
@@ -183,7 +184,7 @@ export function JobCardItem({ job }: { job: JobCard }) {
         <td role="cell" data-label="Source" className="px-3 py-2">
           {source ? (
             <>
-              <Pill tone="grey">{sourceLabel(source.kind)}</Pill>
+              <SourceTag tag={job.source_tag} />
               {source.kind === 'email_alert' && source.site && (
                 <span className="block text-xs text-muted-small">{siteLabel(source.site)}</span>
               )}
@@ -392,13 +393,14 @@ export function ExplorePage() {
         )}
       </div>
       <ReviewNotice />
+      <ApplicationsNotice />
       <HomeTabs />
       {adding && <PasteJobDialog onClose={() => setAdding(false)} />}
       {setupDone && <SearchPanel />}
       {setupDone && <DuplicatesPanel />}
       {company_id && (
         <p className="flex items-center gap-2 text-sm">
-          <span className="rounded-full bg-surface px-3 py-1">
+          <span className="ht-pill ht-pill-purple">
             Company: {items[0]?.company_name ?? 'this company'}
           </span>
           <Button

@@ -25,6 +25,19 @@ class Excluded:
 
 
 EXCLUDED: Final[Mapping[str, Excluded]] = {
+    # 004: what a mail check or a recording did is undone or settled where it is listed
+    "POST /mail/applications/{reading_id}/undo": Excluded(
+        "/", "Applications read from email are undone from the notice on Home."
+    ),
+    "POST /mail/applications/{reading_id}/resolve": Excluded(
+        "/", "Which job an application was is chosen from the notice on Home."
+    ),
+    "POST /mail/applications/seen": Excluded("/", "The notice on Home is opened there."),
+    "POST /outreach/{record_id}/undo": Excluded("/", "A recorded message is undone on its job."),
+    "GET /outreach/to-ask": Excluded("/", "The app asks about sent drafts itself."),
+    "POST /drafts/{draft_id}/sent/ask-dismissed": Excluded(
+        "/", "The question under a draft is answered there."
+    ),
     "POST /data/delete-all": Excluded("/settings", "Delete all my data is yours to do."),
     "PUT /settings/ai-key": Excluded("/settings", "The AI key is set in Settings."),
     "DELETE /settings/ai-key": Excluded("/settings", "The AI key is removed in Settings."),

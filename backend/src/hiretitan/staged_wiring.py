@@ -14,8 +14,9 @@ from __future__ import annotations
 import re
 from collections.abc import Awaitable, Callable
 from datetime import datetime
+from hashlib import sha256
 from typing import Any, Final
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -32,12 +33,13 @@ from hiretitan.assistant.domain.quick import DRAFT_LABEL
 from hiretitan.assistant.infra.models import StagedRow
 from hiretitan.assistant.infra.repos import MessagesRepo
 from hiretitan.drafts.api.drafts import DraftIn, DraftsApiDeps, RecipientIn, start_draft
+from hiretitan.drafts.application.sent import SentError, record_sent
 from hiretitan.drafts.domain.recipient import HIRING_TEAM
 from hiretitan.drafts.infra.repos import DraftsRepo
-from hiretitan.drafts_wiring import SqlContacts, SqlJobs, SqlProfileFacts
+from hiretitan.drafts_wiring import SqlContacts, SqlJobs, SqlProfileFacts, SqlSentStore
 from hiretitan.platform.llm.infra.calls_repo import CallsRepo, LlmCallRecord
 from hiretitan.platform.llm.port import AiUnavailable, LlmPort, LlmRequest, RetryableLlmError
-from hiretitan.platform.llm.prompts import PromptRegistry
+from hiretitan.platform.llm.prompts import LoadedPrompt, PromptRegistry
 from hiretitan.platform.runtime.runner import RunQueue
 from hiretitan.platform.untrusted.delimit import delimit
 from hiretitan.platform.untrusted.sanitize import sanitize
@@ -53,6 +55,8 @@ from hiretitan.search.infra.paste_store import SqlPasteStore
 
 STAGED: Final = "staged"
 _URL: Final = re.compile(r"https?://[^\s<>\"')\]]+")
+_UNNAMED: Final = "(not named)"  # a held post's missing title or company
+_PASTED: Final = "https://hiretitan.invalid/pasted/"
 _POSTING_MAX: Final = 12_000  # what the AI reads of a post; the whole text is kept on the job
 PASTE_HINT: Final = "Paste the job post, or a link to it, and I will write it."
 Publish = Callable[[list[list[str]]], Awaitable[None]]
@@ -96,6 +100,26 @@ def draft_starter(
     return start
 
 
+def identity_request(prompt: LoadedPrompt, description: str) -> LlmRequest[Any]:
+    """The AI call that reads a pasted post's title and company (the eval sends the same one)."""
+    return LlmRequest(
+        task="extract_posting_identity",
+        prompt=prompt.render(),
+        output_schema=prompt.output_schema,
+        tier=prompt.version.tier,
+        max_output_tokens=prompt.version.max_output_tokens,
+        untrusted_blocks=[delimit("job_posting", sanitize(description[:_POSTING_MAX]).text)],
+    )
+
+
+def identity_of(value: Any) -> tuple[str, str]:
+    """The title and company from the AI's answer, cleaned like any outside text."""
+    return (
+        " ".join(sanitize(value.title).text.split()),
+        " ".join(sanitize(value.company).text.split()),
+    )
+
+
 def _what(kind: str) -> str:
     label = DRAFT_LABEL[kind]
     return label if label.startswith("LinkedIn") else label.lower()
@@ -137,7 +161,8 @@ class StagedFlowImpl:
             ref = f"job:{job.id}"
             saved = job.state != STAGED
             if row.needs_details:
-                return StagedView("need_details", row.kind, label, ref, None, saved)
+                named = [None if v == _UNNAMED else v for v in (job.title, job.company_name)]
+                return StagedView("need_details", row.kind, label, ref, None, saved, *named)
             drafts = await DraftsRepo(session).list_for_job(job.id)
             found = next((d for d in drafts if d.kind == row.kind), None) if row.kind else None
             if found is None:
@@ -145,7 +170,7 @@ class StagedFlowImpl:
             draft_ref = f"draft:{found.id}"
             if found.status == "writing":
                 return StagedView("drafting", row.kind, label, ref, draft_ref, saved)
-            step: StagedStep = "done" if saved else "ask_save"
+            step: StagedStep = "ask_sent" if saved else "ask_save"
             return StagedView(step, row.kind, label, ref, draft_ref, saved)
 
     # --- steps -------------------------------------------------------------------------------
@@ -222,12 +247,73 @@ class StagedFlowImpl:
             if fresh:
                 job.state = "explore"
             said = f"Saved {label} to your list." if fresh else "Okay, all done."
-            await session.delete(row)
+            drafts = await DraftsRepo(session).list_for_job(job.id)
+            if not any(d.kind == row.kind for d in drafts):
+                await session.delete(row)  # no draft to ask "Did you send it?" about
             await MessagesRepo(session).append(
                 conversation_id, author="mikasa", text=said, now=at, refs=[f"job:{job.id}"]
             )
             await session.commit()
         await self._publish([["jobs"]])
+        return said
+
+    async def again(self, conversation_id: UUID) -> StagedView:
+        """Write another version of the draft; the held post stays held."""
+        async with self._sessions() as session:
+            row = await session.get(StagedRow, conversation_id)
+            job = await session.get(JobRow, row.job_id) if row and row.job_id else None
+            if row is None or job is None or row.kind is None:
+                raise StagedRefusedError("There is no draft to write again.")
+            kind, job_id, label = row.kind, job.id, f"{job.title} at {job.company_name}"
+            await MessagesRepo(session).append(
+                conversation_id, author="person", text="Write another", now=self._now()
+            )
+            await session.commit()
+        await self._write(conversation_id, job_id, kind, label)
+        view = await self.view(conversation_id)
+        assert view is not None
+        return view
+
+    async def sent(self, conversation_id: UUID, *, sent: bool, purpose: str | None) -> str:
+        """The answer to "Did you send it?" (004 FR-021, FR-022). Yes records what the person sent
+        themselves; Not yet leaves the draft to be asked about once later (FR-020)."""
+        at = self._now()
+        async with self._sessions() as session:
+            row = await session.get(StagedRow, conversation_id)
+            job = await session.get(JobRow, row.job_id) if row and row.job_id else None
+            drafts = await DraftsRepo(session).list_for_job(job.id) if job else []
+            draft = next((d for d in drafts if row and d.kind == row.kind), None)
+            if row is None or job is None or draft is None:
+                raise StagedRefusedError("There is no draft to ask about.")
+            label = f"{job.title} at {job.company_name}"
+            if sent:
+                try:
+                    done = await record_sent(
+                        SqlSentStore(session),
+                        draft.id,
+                        purpose=purpose,  # type: ignore[arg-type]
+                        contact_id=draft.recipient_contact_id,
+                        sent_on=None,
+                        today=at.date(),
+                        now=at,
+                        recorded_by="mikasa",
+                    )
+                except SentError as error:
+                    raise StagedRefusedError(str(error)) from error
+                answer = {"application": "Yes, my application", "question": "Yes, a question"}
+                said_person = answer.get(purpose or "", "Yes")
+                said = f"Noted: {label} is now {done.job_state}. You can undo it on the job."
+            else:
+                said_person = "Not yet"
+                said = "Okay. I'll ask you once more later whether you sent it."
+            messages = MessagesRepo(session)
+            await messages.append(conversation_id, author="person", text=said_person, now=at)
+            await messages.append(
+                conversation_id, author="mikasa", text=said, now=at, refs=[f"job:{job.id}"]
+            )
+            await session.delete(row)
+            await session.commit()
+        await self._publish([["jobs"], ["drafts"]])
         return said
 
     async def discard(self, conversation_id: UUID) -> None:
@@ -259,16 +345,8 @@ class StagedFlowImpl:
     async def _identity(self, description: str) -> tuple[str, str]:
         """The title and company the post names; empty strings when it does not say, or when the
         AI cannot be asked (the person is asked instead)."""
-        request = LlmRequest(
-            task="extract_posting_identity",
-            prompt=self._prompt.render(),
-            output_schema=self._prompt.output_schema,
-            tier=self._prompt.version.tier,
-            max_output_tokens=self._prompt.version.max_output_tokens,
-            untrusted_blocks=[delimit("job_posting", sanitize(description[:_POSTING_MAX]).text)],
-        )
         try:
-            result = await self._llm.generate(request)
+            result = await self._llm.generate(identity_request(self._prompt, description))
         except (AiUnavailable, RetryableLlmError):
             return "", ""
         async with self._sessions() as session:
@@ -287,10 +365,7 @@ class StagedFlowImpl:
                 )
             )
             await session.commit()
-        value: Any = result.value
-        title = " ".join(sanitize(value.title).text.split())
-        company = " ".join(sanitize(value.company).text.split())
-        return title, company
+        return identity_of(result.value)
 
     async def _stage(
         self,
@@ -309,15 +384,15 @@ class StagedFlowImpl:
             row = await session.get(StagedRow, conversation_id)
             kind = row.kind if row else None
             await self._drop_held(session, conversation_id)
-            host = "post"
             try:
                 result = await paste_job(
                     SqlPasteStore(session),
                     PasteInput(
-                        url=link or f"https://hiretitan.invalid/pasted/{uuid4()}",
+                        # the same pasted text is the same job, so pasting it again finds it
+                        url=link or f"{_PASTED}{sha256(description.encode()).hexdigest()[:32]}",
                         description=description,
-                        title=title or ("Job post" if link_only else None),
-                        company=company or (host if link_only else None),
+                        title=title or _UNNAMED,
+                        company=company or _UNNAMED,
                         link_only=link_only,
                     ),
                     now=at,
@@ -345,7 +420,11 @@ class StagedFlowImpl:
                     text=f"Pasted a job post: {label}" if known or already else "Pasted a job post",
                     now=at,
                 )
-            if needs:
+            if needs and title:
+                ask = "The post does not name the company. Which company is it?"
+            elif needs and company:
+                ask = "The post does not say the job title. What is it?"
+            elif needs:
                 ask = "I could not read the job title and company from that. What are they?"
             elif kind is None:
                 ask = f"Got it: {label}. What would you like me to write?"

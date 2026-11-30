@@ -42,10 +42,21 @@ def test_seed_keys_are_unique_slugs(rows: list[dict[str, object]]) -> None:
 
 
 def test_seed_has_the_whole_sheet(rows: list[dict[str, object]]) -> None:
-    # 62 companies on the main tab and two more, with no links yet, on the second tab
-    assert len(rows) == 64
+    # the 2026-11-29 sheet (84 companies; Gallabox was listed twice) and the two companies of the
+    # first sheet's second tab, which the new sheet does not list
+    assert len(rows) == 86
     names = {str(row["name"]) for row in rows}
-    assert {"Quivly AI", "Drivetrain"} <= names
+    assert {"Quivly AI", "Drivetrain", "Oracle", "IBM", "Kathaipetti"} <= names
+    by_key = {str(row["key"]): row for row in rows}
+    assert by_key["metropolis"]["ats_vendor"] == "greenhouse"
+    assert by_key["contentstack"]["resolution"] == "careers_page"
+
+
+def test_seed_links_carry_no_tracking(rows: list[dict[str, object]]) -> None:
+    for row in rows:
+        for name in ("website", "careers_url"):
+            query = urlsplit(str(row.get(name) or "")).query
+            assert not re.search(r"(^|&)(gclid|gbraid|_gl|utm_[a-z]+)=", query), row["key"]
 
 
 def test_seed_boards_use_only_enabled_providers(rows: list[dict[str, object]]) -> None:

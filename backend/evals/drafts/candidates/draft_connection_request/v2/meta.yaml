@@ -1,0 +1,6 @@
+version: 2
+tier: fast
+max_output_tokens: 400
+changelog:
+  - "v1: first version. A LinkedIn connection note from the person's own profile facts, within a character budget; names are placeholders filled in by the app."
+  - "v2 (004, Ravi 2026-11-29): picks only facts that fit (one, or none with no experience claimed, instead of forcing two or three), prefers concrete work over skill lists, says why it fits in its own words, skips stock phrases, and never takes a technology from the job as the person's."

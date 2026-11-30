@@ -14,6 +14,16 @@ export type PasteFields = {
   link_only?: boolean // 002m: only the link, title and company; the description later
 }
 
+export type LinkRead = components['schemas']['FromLinkOut']
+
+/** Read a pasted link (004 US5): the job to review and add, or why to paste the description. */
+export function useReadLink() {
+  return useMutation({
+    mutationFn: (url: string) =>
+      apiFetch<LinkRead>('/jobs/from-link', { method: 'POST', json: { url } }),
+  })
+}
+
 export function usePasteJob() {
   const refresh = useRefreshing()
   return useMutation({

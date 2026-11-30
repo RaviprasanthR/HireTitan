@@ -429,10 +429,19 @@ def _main_drafts(
         print("Nothing was sent. Re-run with --yes to run the eval.")
         return 2
     build = llm_for or _real_llm_for(catalog)
-    evaluate = evaluate_outreach if outreach else evaluate_tailor
     try:
         reports = [
-            asyncio.run(evaluate(build(model), tier=label, model=model, repeat=args.repeat))
+            asyncio.run(
+                evaluate_outreach(
+                    build(model),
+                    tier=label,
+                    model=model,
+                    repeat=args.repeat,
+                    prompt_root=args.prompt_root,
+                )
+                if outreach
+                else evaluate_tailor(build(model), tier=label, model=model, repeat=args.repeat)
+            )
             for label, model in specs
         ]
     except AiUnavailable as exc:
@@ -524,6 +533,78 @@ def _main_mikasa(
     return 0 if all(r.passes for r in reports) else 3
 
 
+def _main_confirmations(
+    args: argparse.Namespace,
+    specs: list[tuple[str, str]],
+    catalog: ModelCatalog,
+    llm_for: Callable[[str], LlmPort] | None,
+    today: Callable[[], str],
+) -> int:
+    """004 SC-004: the AI reading confirmation emails no fixed reader knows."""
+    from evals.confirmations.runner import CONFIRMATIONS, OTHERS
+    from evals.confirmations.runner import evaluate as evaluate_confirmations
+    from evals.confirmations.runner import render_report as render_confirmations
+
+    emails = len(CONFIRMATIONS) + len(OTHERS)
+    print(f"This run uses your AI credit ({emails} emails per model, one call each).")
+    if not args.yes:
+        print("Nothing was sent. Re-run with --yes to run the eval.")
+        return 2
+    build = llm_for or _real_llm_for(catalog)
+    try:
+        reports = [
+            asyncio.run(evaluate_confirmations(build(model), tier=label, model=model))
+            for label, model in specs
+        ]
+    except AiUnavailable as exc:
+        print(f"Stopped: the AI is unavailable ({exc}). Check OPENAI_API_KEY in .env.")
+        print("No report was written.")
+        return 1
+    args.reports_dir.mkdir(parents=True, exist_ok=True)
+    out = args.reports_dir / f"confirmations-{today()}.md"
+    out.write_text(render_confirmations(reports, day=today()), encoding="utf-8")
+    print(f"Report written to {out}")
+    return 0 if all(r.passes for r in reports) else 3
+
+
+def _main_posting_identity(
+    args: argparse.Namespace,
+    specs: list[tuple[str, str]],
+    catalog: ModelCatalog,
+    llm_for: Callable[[str], LlmPort] | None,
+    today: Callable[[], str],
+) -> int:
+    """The chat's job-post flow reading a pasted post's title and company."""
+    from evals.posting_identity.runner import CASES
+    from evals.posting_identity.runner import evaluate as evaluate_identity
+    from evals.posting_identity.runner import render_report as render_identity
+
+    print(f"This run uses your AI credit ({len(CASES)} posts per model, one call each).")
+    if not args.yes:
+        print("Nothing was sent. Re-run with --yes to run the eval.")
+        return 2
+    build = llm_for or _real_llm_for(catalog)
+    try:
+        reports = [
+            asyncio.run(
+                evaluate_identity(
+                    build(model), tier=label, model=model, prompt_root=args.prompt_root
+                )
+            )
+            for label, model in specs
+        ]
+    except AiUnavailable as exc:
+        print(f"Stopped: the AI is unavailable ({exc}). Check OPENAI_API_KEY in .env.")
+        print("No report was written.")
+        return 1
+    args.reports_dir.mkdir(parents=True, exist_ok=True)
+    out = args.reports_dir / f"posting_identity-{today()}.md"
+    version = reports[0].version if reports else 0
+    out.write_text(render_identity(reports, day=today(), version=version), encoding="utf-8")
+    print(f"Report written to {out}")
+    return 0 if all(r.passes for r in reports) else 3
+
+
 def _main_mail_alerts(args: argparse.Namespace, today: Callable[[], str]) -> int:
     """No AI and no credit: the fixed readers over the synthetic alert emails (SC-002)."""
     report = evaluate_mail_alerts()
@@ -552,6 +633,8 @@ def main(
             "mail_alerts",
             "read_job_alert",
             "mikasa",
+            "confirmations",
+            "posting_identity",
         ],
     )
     parser.add_argument("--models", default="fast", help="comma list of tiers or model names")
@@ -569,7 +652,10 @@ def main(
         "--prompt-root",
         type=Path,
         default=None,
-        help="judge_relevance: a folder of candidate prompt versions that are not active yet",
+        help=(
+            "judge_relevance, posting_identity, outreach_drafts: a folder of candidate prompt "
+            "versions"
+        ),
     )
     parser.add_argument("--reports-dir", type=Path, default=REPORTS_DIR)
     args = parser.parse_args(argv)
@@ -594,6 +680,10 @@ def main(
         return _main_read_alert(args, specs, catalog, llm_for, today)
     if args.eval == "mikasa":
         return _main_mikasa(args, specs, catalog, llm_for, today)
+    if args.eval == "confirmations":
+        return _main_confirmations(args, specs, catalog, llm_for, today)
+    if args.eval == "posting_identity":
+        return _main_posting_identity(args, specs, catalog, llm_for, today)
 
     print(f"This run uses your AI credit ({len(cases)} resumes per model).")
     if not args.yes:

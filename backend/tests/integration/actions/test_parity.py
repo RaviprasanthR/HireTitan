@@ -187,6 +187,26 @@ async def test_US2_AS1_mark_applied_at_once_with_undo(world: World) -> None:
     assert await world.fields(job_id) == ("inquired", None, date(2026, 11, 20), False)
 
 
+async def test_FR014_undo_of_unmark_keeps_how_the_person_applied(world: World) -> None:
+    job_id = await world.job("applied")
+    async with world.sessions() as session:
+        row = await session.get(JobRow, job_id)
+        assert row is not None
+        row.applied_via = "linkedin"
+        await session.commit()
+
+    outcome = await world.call("unmark_applied", job=f"job:{job_id}")
+    assert outcome.change is not None
+    await undo_change(
+        undo_units(build_catalogue(), world.sessions, lambda: NOW), outcome.change.change_id, NOW
+    )
+
+    async with world.sessions() as session:
+        row = await session.get(JobRow, job_id)
+        assert row is not None
+        assert (row.state, row.applied_via) == ("applied", "linkedin")
+
+
 async def test_US2_AS2_link_added_once_and_marked(world: World) -> None:
     link = "https://jobs.example.com/acme/123"
 

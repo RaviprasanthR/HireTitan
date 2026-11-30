@@ -1,4 +1,4 @@
-import { safeHttpUrl } from '@/lib/safeUrl'
+import { linkDomain, safeHttpUrl } from '@/lib/safeUrl'
 import { ExternalLink } from 'lucide-react'
 
 /**
@@ -16,7 +16,8 @@ export function OpenPosting({
   iconOnly?: boolean
 }) {
   const name = title ? `Open posting for ${title}` : 'Open posting'
-  return (
+  const domain = iconOnly ? undefined : linkDomain(href)
+  const link = (
     <a
       href={safeHttpUrl(href)}
       target="_blank"
@@ -32,5 +33,13 @@ export function OpenPosting({
       {!iconOnly && 'Open posting'}
       <ExternalLink aria-hidden className="size-4" />
     </a>
+  )
+  if (!domain) return link
+  // the real domain beside the link, so a look-alike address shows itself (004 FR-028c)
+  return (
+    <span className="inline-flex items-center gap-2">
+      {link}
+      <span className="text-sm text-muted-small">{domain}</span>
+    </span>
   )
 }

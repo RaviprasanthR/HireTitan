@@ -147,6 +147,8 @@ test('SC001_mikasa_journey', async ({ page, request }) => {
   await expect(panel.getByText(/I can only help with your own job search/).last()).toBeVisible({
     timeout: 30_000,
   })
+  // typing hid the quick actions; one tap brings them back (FR-029)
+  await panel.getByRole('button', { name: 'Show the options' }).click()
   await expect(panel.getByRole('button', { name: 'LinkedIn connection message' })).toBeVisible()
 
   // 7. The post-to-draft flow: pick a draft, paste a post, get the draft, then say yes to saving.
@@ -157,7 +159,9 @@ test('SC001_mikasa_journey', async ({ page, request }) => {
       'Platform Engineer at Initech. We build the platform that runs our payment services, in Python and PostgreSQL. You will own it end to end with a small team. https://jobs.example.com/initech/platform-1',
     )
   await panel.getByRole('button', { name: 'Continue' }).click()
-  await expect(panel.getByText('Would you like me to save')).toBeVisible({ timeout: 60_000 })
+  // the draft comes first; the save question waits for "Looks good"
+  await panel.getByRole('button', { name: 'Looks good' }).click({ timeout: 60_000 })
+  await expect(panel.getByText('Would you like me to save')).toBeVisible()
   // nothing is saved yet: the post is not in Explore
   const before = await request.get('/api/v1/jobs?list=explore')
   expect(JSON.stringify(await before.json())).not.toContain('Initech')

@@ -27,6 +27,8 @@ class StagedOut(BaseModel):
     job_ref: str | None
     draft_ref: str | None
     already_saved: bool
+    title: str | None = None  # need_details: what the post named, to fill the form
+    company: str | None = None
 
 
 class BeginIn(BaseModel):
@@ -46,6 +48,13 @@ class SavedOut(BaseModel):
     summary: str
 
 
+class SentIn(BaseModel):
+    """The answer to "Did you send it?"; an email's yes also says what it was (004 FR-022)."""
+
+    sent: bool
+    purpose: Literal["application", "question"] | None = None
+
+
 def _out(view: StagedView) -> StagedOut:
     kind: DraftKind | None = view.kind  # type: ignore[assignment]
     return StagedOut(
@@ -55,6 +64,8 @@ def _out(view: StagedView) -> StagedOut:
         job_ref=view.job_ref,
         draft_ref=view.draft_ref,
         already_saved=view.already_saved,
+        title=view.title,
+        company=view.company,
     )
 
 
@@ -115,10 +126,23 @@ def create_staged_router(deps: AssistantApiDeps) -> APIRouter:
         except StagedRefusedError as error:
             raise ProblemError(422, error.message, reason="staged_refused") from error
 
+    @router.post("/again", response_model=StagedOut)
+    async def again(conversation_id: UUID) -> StagedOut:
+        await known(conversation_id)
+        return await run(flow().again(conversation_id))
+
+    @router.post("/sent", response_model=SavedOut)
+    async def sent(conversation_id: UUID, body: SentIn) -> SavedOut:
+        await known(conversation_id)
+        try:
+            said = await flow().sent(conversation_id, sent=body.sent, purpose=body.purpose)
+        except StagedRefusedError as error:
+            raise ProblemError(422, error.message, reason="staged_refused") from error
+        return SavedOut(summary=said)
+
     @router.post("/discard", status_code=204)
     async def discard(conversation_id: UUID) -> None:
         await known(conversation_id)
         await flow().discard(conversation_id)
 
-    _ = Literal  # the step names are typed in the ports
     return router

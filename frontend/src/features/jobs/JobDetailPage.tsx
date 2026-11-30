@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { BackButton } from '@/components/BackButton'
 import { StageChip } from '@/components/StageChip'
+import { OutreachHistory } from '@/features/drafts/OutreachHistory'
 import { formatDate, newWorkMode, useJob } from '@/features/explore/api'
 import { JobDetails } from './JobDetails'
 import { LeaveGuard } from './interview/LeaveGuard'
@@ -22,6 +23,8 @@ export function JobDetailPage() {
     location,
     newWorkMode(location, data.work_mode),
     data.posted_at ? `Posted ${formatDate(data.posted_at)}` : null,
+    // salary text exactly as a confirmation email gave it (004 FR-018)
+    data.pay_text ? `Pay ${data.pay_text}` : null,
   ].filter((fact): fact is string => Boolean(fact))
   const stage = data.state === 'applied' || data.state === 'inquired' ? data.state : null
 
@@ -38,6 +41,7 @@ export function JobDetailPage() {
         </p>
         {stage && <StageChip stage={stage} />}
       </header>
+      <OutreachHistory jobId={id} />
       <JobDetails id={id} registry={registry} />
     </section>
   )

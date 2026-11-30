@@ -1,0 +1,5 @@
+version: 1
+tier: fast
+max_output_tokens: 400
+changelog:
+  - "v1: first version (004). Says whether an email confirms that the person applied, invites them to apply, or is unclear, and gives the job's company, title, place and applied date in the email's own words."

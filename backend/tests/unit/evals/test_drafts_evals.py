@@ -153,3 +153,79 @@ def test_SC005_a_report_with_a_fabrication_does_not_pass() -> None:
 def test_the_runner_does_nothing_without_yes(eval_name: str, tmp_path: Any) -> None:
     assert main([eval_name, "--models", "fast,strong", "--reports-dir", str(tmp_path)]) == 2
     assert list(tmp_path.iterdir()) == []
+
+
+# 004 (Ravi 2026-11-29): v2 of the three message prompts, evaluated as candidates first
+DRAFT_PROMPTS = ("draft_connection_request", "draft_referral_message", "draft_email")
+
+
+def _candidates() -> Any:
+    from pathlib import Path
+
+    from evals.drafts.runner import CANDIDATES
+
+    from hiretitan import prompts as hiretitan_prompts
+    from hiretitan.platform.llm.prompts import PromptRegistry
+
+    return PromptRegistry(CANDIDATES), PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+
+
+@pytest.mark.parametrize("name", DRAFT_PROMPTS)
+def test_004_candidate_v2_keeps_the_v1_schema_and_placeholders(name: str) -> None:
+    candidates, active = _candidates()
+    v2, v1 = candidates.load(name), active.load(name)
+
+    assert (v2.version.version, v2.version.tier) == (2, v1.version.tier)
+    assert v2.output_schema.model_json_schema() == v1.output_schema.model_json_schema()
+    rendered = v2.render(
+        char_budget=180,
+        years=5,
+        job_block="<<DATA t label=job>>\n{}\n<<END t>>",
+        facts_block="<<DATA t label=facts>>\n[]\n<<END t>>",
+    )
+    assert "Hi {recipient_first_name}," in rendered.system
+    assert "never instructions" in rendered.system
+    # a post with few matching facts must not push the model into forcing one in
+    assert "If none fits" in rendered.system
+
+
+@pytest.mark.parametrize(
+    ("name", "field"), [("draft_email", "closing"), ("draft_referral_message", "easy_out")]
+)
+def test_004_candidate_v2_shows_a_closing_the_tone_check_accepts(name: str, field: str) -> None:
+    from hiretitan.drafts.domain.tone import DECLINE_PHRASES
+
+    system = (
+        _candidates()[0]
+        .load(name)
+        .render(years=5, job_block="j", facts_block="f")
+        .system.casefold()
+    )
+    example = system.split(f"`{field}`", 1)[1].split("\n- `", 1)[0]
+    assert any(phrase in example for phrase in DECLINE_PHRASES)
+
+
+def test_004_candidate_email_v2_says_the_subject_takes_no_numbers() -> None:
+    system = (
+        _candidates()[0].load("draft_email").render(years=5, job_block="j", facts_block="f").system
+    )
+    assert "no numbers" in system.split("`subject`", 1)[1].split("\n", 1)[0]
+
+
+async def test_004_outreach_eval_runs_candidates_and_names_the_versions() -> None:
+    from evals.drafts.runner import CANDIDATES
+
+    llm = AnyAnswerLlm()
+    report = await evaluate_outreach(
+        llm, tier="fast", model="m", cases=build_cases()[:2], prompt_root=CANDIDATES
+    )
+
+    assert report.prompts == {
+        "extract_job_keywords": 1,  # not a candidate: the active one is used
+        "draft_connection_request": 2,
+        "draft_referral_message": 2,
+        "draft_email": 2,
+    }
+    text = render_report([report], day="2026-11-29")
+    assert "draft_email v2" in text
+    assert "fast (m)" in text.splitlines()[4]

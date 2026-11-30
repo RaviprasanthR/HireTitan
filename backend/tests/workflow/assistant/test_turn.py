@@ -203,8 +203,8 @@ async def test_FR023_each_round_logged(sessions: async_sessionmaker[AsyncSession
     async with sessions() as session:
         rows = list(await session.scalars(select(LlmCallRow).order_by(LlmCallRow.created_at)))
     assert [(r.task, r.prompt_name, r.prompt_version, r.outcome) for r in rows] == [
-        ("mikasa_turn", "mikasa_chat", "1", "ok"),
-        ("mikasa_turn", "mikasa_chat", "1", "ok"),
+        ("mikasa_turn", "mikasa_chat", "2", "ok"),
+        ("mikasa_turn", "mikasa_chat", "2", "ok"),
     ]
 
 

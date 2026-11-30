@@ -9,6 +9,7 @@ import {
   useRecipients,
   useRemoveDraft,
 } from './api'
+import { SentControl } from './SentControl'
 
 const input = 'rounded-md border border-muted-foreground bg-background px-3 py-1.5 text-sm'
 const LIMIT = 200
@@ -178,6 +179,7 @@ function DraftCard({ jobId, draft, kind }: { jobId: string; draft: Draft; kind: 
       <p className="text-xs text-muted-small">
         HireTitan never sends this. Copy it and send it yourself.
       </p>
+      <SentControl jobId={jobId} draft={draft} />
     </div>
   )
 }

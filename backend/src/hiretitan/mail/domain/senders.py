@@ -14,7 +14,17 @@ from datetime import datetime, timedelta
 from email.utils import parseaddr
 from typing import Any, Final
 
-SITES: Final = ("linkedin", "naukri", "indeed", "foundit", "instahyre", "cutshort", "other")
+SITES: Final = (
+    "linkedin",
+    "naukri",
+    "indeed",
+    "foundit",
+    "instahyre",
+    "cutshort",
+    "wellfound",  # 004: application confirmations
+    "workable",  # 004: application confirmations from career sites run on Workable
+    "other",
+)
 ADDRESS_MAX: Final = 320
 ADDRESS_MIN: Final = 3
 # The first character is a letter, digit, dot, underscore or percent: a leading ``-`` negates the
@@ -30,6 +40,7 @@ class SenderError(ValueError):
 class SeedSender:
     site: str
     address: str
+    purpose: str = "job_alert"  # or "application_update" (004 FR-002)
 
 
 def normalize_address(raw: str) -> str:
@@ -41,13 +52,18 @@ def normalize_address(raw: str) -> str:
 
 
 def parse_seed(raw: Any) -> tuple[SeedSender, ...]:
-    """The shipped list: ``senders`` maps a built-in site to its addresses."""
+    """The shipped list: ``senders`` maps a built-in site to its job-alert addresses, and
+    ``confirmations`` (004) maps a site to the addresses that send application confirmations."""
     senders = raw.get("senders") if isinstance(raw, dict) else None
     if not isinstance(senders, dict) or not senders:
         raise SenderError("The sender list must map each site to its addresses.")
+    confirmations = raw.get("confirmations") or {}
+    if not isinstance(confirmations, dict):
+        raise SenderError("confirmations must map each site to its addresses.")
     found: list[SeedSender] = []
     seen: set[str] = set()
-    for site, addresses in senders.items():
+    groups = [("job_alert", senders), ("application_update", confirmations)]
+    for purpose, site, addresses in ((p, s, a) for p, g in groups for s, a in g.items()):
         if site not in SITES or site == "other":
             raise SenderError(f"{site!r} is not a built-in site.")
         if not isinstance(addresses, list) or not addresses:
@@ -59,7 +75,7 @@ def parse_seed(raw: Any) -> tuple[SeedSender, ...]:
             if address in seen:
                 raise SenderError(f"{address} is listed twice.")
             seen.add(address)
-            found.append(SeedSender(site, address))
+            found.append(SeedSender(site, address, purpose))
     return tuple(found)
 
 

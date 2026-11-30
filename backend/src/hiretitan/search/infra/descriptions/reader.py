@@ -63,6 +63,12 @@ class DescriptionReader:
 
     # ---- the vendor's public API ----------------------------------------------------------
 
+    async def from_vendor(self, url: str) -> str | None:
+        """The posting's text from its vendor's public API; None when it is not a vendor link
+        or the API gave nothing (004 FR-027a: no AI, no page request)."""
+        call = plan(url)
+        return await self._from_vendor(call) if call is not None else None
+
     async def _from_vendor(self, call: VendorCall) -> str | None:
         if not is_allowed(call.vendor, "GET", call.url):
             return None

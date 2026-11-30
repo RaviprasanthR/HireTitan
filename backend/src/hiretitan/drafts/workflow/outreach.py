@@ -11,6 +11,7 @@ stored for the person to copy.
 from __future__ import annotations
 
 import json
+import logging
 from functools import partial
 from typing import Any, Final, TypedDict, cast
 from uuid import UUID
@@ -46,6 +47,8 @@ from hiretitan.prompts.draft_connection_request.v1.checks import rule_errors as 
 from hiretitan.prompts.draft_email.v1.checks import assemble as assemble_email
 from hiretitan.prompts.draft_email.v1.checks import rule_errors as email_rules
 from hiretitan.prompts.draft_referral_message.v1.checks import rule_errors as referral_rules
+
+_log = logging.getLogger(__name__)
 
 OUTREACH_WORKFLOW: Final = "outreach_draft"
 REFERRAL_LIMIT: Final = 2000
@@ -89,6 +92,7 @@ def _truth_problems(
     job: JobInfo,
     deps: DraftDeps,
     years: int | None,
+    asks: str,
 ) -> list[Problem]:
     return check_text(
         text,
@@ -97,8 +101,19 @@ def _truth_problems(
         tech_terms=deps.tech_terms,
         allowed_names=allowed_names(profile.view, job.company_name, job.title),
         years=years,
-        context=f"{job.title} {job.company_name}",
+        # what the job asks for may be named (never claimed), so the draft can speak to it
+        context=f"{job.title} {job.company_name}\n{asks}",
     )
+
+
+def _rejected(kind: str, prompt_errors: list[str], found: list[Problem]) -> list[str]:
+    """Log why a draft was rejected by rule code only (never the text), then return the notes."""
+    if prompt_errors:
+        _log.info("draft rejected: kind=%s prompt_rules=%d", kind, len(prompt_errors))
+        return prompt_errors
+    if found:
+        _log.info("draft rejected: kind=%s codes=%s", kind, sorted({p.code for p in found}))
+    return [p.message for p in found]
 
 
 async def _fail(deps: DraftDeps, draft_id: UUID, job_id: UUID, reason: str) -> None:
@@ -129,6 +144,7 @@ async def write_draft(deps: DraftDeps, state: dict[str, Any]) -> dict[str, Any]:
     all_facts = drafting_facts(profile.view)
     years = years_of_experience(profile.view, deps.clock.now().date())
     chosen = select_facts(all_facts, [*keywords.must_have, *keywords.keywords], 12)
+    asks = "\n".join((keywords.role_summary, *keywords.must_have, *keywords.keywords))
     first = greeting_name(snapshot.recipient_name)
     me = profile.view.contact.name
 
@@ -149,11 +165,11 @@ async def write_draft(deps: DraftDeps, state: dict[str, Any]) -> dict[str, Any]:
         def rules(output: Any) -> list[str]:
             errors = prompt_rules(output)
             if errors:
-                return errors
+                return _rejected(snapshot.kind, errors, [])
             found = _truth_problems(
-                output.body, list(output.cited_fact_ids), all_facts, profile, job, deps, years
+                output.body, list(output.cited_fact_ids), all_facts, profile, job, deps, years, asks
             )
-            return [p.message for p in found]
+            return _rejected(snapshot.kind, [], found)
 
         spec = TaskSpec(
             fallback=lambda: schema.model_validate(
@@ -171,14 +187,14 @@ async def write_draft(deps: DraftDeps, state: dict[str, Any]) -> dict[str, Any]:
         def rules(output: Any) -> list[str]:
             errors = prompt_rules_e(output)
             if errors:
-                return errors
+                return _rejected(snapshot.kind, errors, [])
             # the subject has its own rules (no numbers, links or placeholders); its capitalised
             # words would be read as names
             whole = "\n".join((output.greeting, output.body, output.closing))
             found = _truth_problems(
-                whole, list(output.cited_fact_ids), all_facts, profile, job, deps, years
+                whole, list(output.cited_fact_ids), all_facts, profile, job, deps, years, asks
             )
-            return [p.message for p in found]
+            return _rejected(snapshot.kind, [], found)
 
         mail = email_fallback(job.title, job.company_name, chosen)
         spec = TaskSpec(
@@ -200,12 +216,12 @@ async def write_draft(deps: DraftDeps, state: dict[str, Any]) -> dict[str, Any]:
         def rules(output: Any) -> list[str]:
             errors = prompt_rules_r(output)
             if errors:
-                return errors
+                return _rejected(snapshot.kind, errors, [])
             assembled = _assemble(output.greeting, output.body, output.easy_out, output.sign_off)
             found = _truth_problems(
-                assembled, list(output.cited_fact_ids), all_facts, profile, job, deps, years
+                assembled, list(output.cited_fact_ids), all_facts, profile, job, deps, years, asks
             )
-            return [p.message for p in found]
+            return _rejected(snapshot.kind, [], found)
 
         parts = referral_fallback(job.title, job.company_name, chosen)
         spec = TaskSpec(

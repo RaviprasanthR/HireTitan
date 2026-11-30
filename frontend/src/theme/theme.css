@@ -39,6 +39,18 @@
   --ht-warning: #d6b25e;
   --ht-danger: #e2837a;
 
+  /* Job source tags (004 FR-017a) */
+  --ht-source-linkedin: #6aa9f5;
+  --ht-source-wellfound: #ee8fb6;
+  --ht-source-indeed: #7fd4e6;
+  --ht-source-naukri: #e0c46c;
+  --ht-source-other-site: #b9a0f0;
+  --ht-source-company-site: #7ccb95;
+  --ht-source-email-alert: #d9a3e6;
+  --ht-source-email: #e8a0a0;
+  --ht-source-pasted: #a8aeb8;
+  --ht-source-search: #9ab0c8;
+
   /* Shape and motion */
   --ht-radius-control: 8px;
   --ht-radius-card: 12px;
@@ -347,7 +359,9 @@ h1 {
   background: var(--ht-raised);
 }
 .ht-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   padding: 0.125rem 0.6rem;
   border-radius: 9999px;
   border: 1px solid;
@@ -355,12 +369,32 @@ h1 {
   font-weight: 600;
   white-space: nowrap;
 }
-.ht-pill-green { color: var(--ht-success); background: color-mix(in srgb, var(--ht-success) 18%, transparent); border-color: color-mix(in srgb, var(--ht-success) 60%, transparent); }
-.ht-pill-yellow { color: var(--ht-warning); background: color-mix(in srgb, var(--ht-warning) 18%, transparent); border-color: color-mix(in srgb, var(--ht-warning) 60%, transparent); }
-.ht-pill-orange { color: var(--ht-warning); background: color-mix(in srgb, var(--ht-warning) 18%, transparent); border-color: color-mix(in srgb, var(--ht-warning) 60%, transparent); }
-.ht-pill-red { color: var(--ht-danger); background: color-mix(in srgb, var(--ht-danger) 18%, transparent); border-color: color-mix(in srgb, var(--ht-danger) 60%, transparent); }
-.ht-pill-purple { color: var(--ht-accent); background: color-mix(in srgb, var(--ht-accent) 18%, transparent); border-color: color-mix(in srgb, var(--ht-accent) 60%, transparent); }
-.ht-pill-grey { color: var(--ht-text-secondary); background: color-mix(in srgb, var(--ht-text-muted) 18%, transparent); border-color: color-mix(in srgb, var(--ht-text-muted) 50%, transparent); }
+/* Every chip (tags, sources, stages, counts): a punchy fill and a full-colour edge in its own
+   colour (Ravi, 2026-11-29). The words are always written, so colour is never alone. */
+.ht-pill,
+.ht-stage-chip {
+  --chip: var(--ht-accent);
+  color: color-mix(in srgb, var(--chip) 70%, white);
+  background: color-mix(in srgb, var(--chip) 30%, transparent);
+  border-color: var(--chip);
+}
+.ht-pill-green { --chip: var(--ht-success); }
+.ht-pill-yellow { --chip: var(--ht-warning); }
+.ht-pill-orange { --chip: var(--ht-warning); }
+.ht-pill-red { --chip: var(--ht-danger); }
+.ht-pill-purple { --chip: var(--ht-accent); }
+.ht-pill-grey { --chip: var(--ht-text-secondary); }
+/* Job source tags: one colour per source, the name always written (004 FR-017a) */
+.ht-source-linkedin { --chip: var(--ht-source-linkedin); }
+.ht-source-wellfound { --chip: var(--ht-source-wellfound); }
+.ht-source-indeed { --chip: var(--ht-source-indeed); }
+.ht-source-naukri { --chip: var(--ht-source-naukri); }
+.ht-source-other-site { --chip: var(--ht-source-other-site); }
+.ht-source-company-site { --chip: var(--ht-source-company-site); }
+.ht-source-email-alert { --chip: var(--ht-source-email-alert); }
+.ht-source-email { --chip: var(--ht-source-email); }
+.ht-source-pasted { --chip: var(--ht-source-pasted); }
+.ht-source-search { --chip: var(--ht-source-search); }
 .ht-icon-button {
   display: inline-flex;
   align-items: center;
@@ -383,18 +417,30 @@ h1 {
   border-color: var(--ht-accent);
 }
 /* Close crosses (X): muted at rest, red under the pointer. */
-.ht-close-button {
-  color: var(--ht-text-secondary);
+/* Every close or remove (X) button is red, and redder on hover (Ravi, 2026-11-29). */
+.ht-close-button,
+[data-slot="button"].ht-close-button {
+  color: var(--ht-danger);
+  background: color-mix(in srgb, var(--ht-danger) 10%, transparent);
   transition:
     background-color 140ms ease,
     color 140ms ease,
     border-color 140ms ease;
 }
 .ht-close-button:hover,
-.ht-close-button:focus-visible {
+.ht-close-button:focus-visible,
+[data-slot="button"].ht-close-button:hover {
   color: var(--ht-danger);
-  background: color-mix(in srgb, var(--ht-danger) 15%, transparent);
-  border-color: color-mix(in srgb, var(--ht-danger) 55%, transparent);
+  background: color-mix(in srgb, var(--ht-danger) 24%, transparent);
+  border-color: color-mix(in srgb, var(--ht-danger) 70%, transparent);
+}
+/* The Mikasa button shows a cross while her panel is open: red, with a dark cross (contrast). */
+.ht-mikasa-dock.ht-dock-close {
+  background: var(--ht-danger);
+  color: var(--ht-surface);
+}
+.ht-mikasa-dock.ht-dock-close:hover {
+  background: color-mix(in srgb, var(--ht-danger) 85%, white);
 }
 @media (prefers-reduced-motion: reduce) {
   .ht-close-button {
@@ -723,11 +769,10 @@ select:disabled {
   align-items: center;
   padding: 0.125rem 0.5rem;
   border-radius: var(--ht-radius-chip);
-  border: 1px solid color-mix(in srgb, var(--stage) 30%, transparent);
-  background: var(--ht-raised);
-  color: var(--stage);
+  --chip: var(--stage);
+  border: 1px solid var(--chip);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25rem;
   white-space: nowrap;
 }

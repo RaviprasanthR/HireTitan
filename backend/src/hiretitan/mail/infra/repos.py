@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from hiretitan.mail.domain.senders import SeedSender, normalize_address
 from hiretitan.mail.infra.models import (
+    ApplicationReadingRow,
     MailCheckRow,
     MailConnectionRow,
     MailReadMessageRow,
@@ -98,7 +99,7 @@ class SendersRepo:
                     {
                         "address": s.address,
                         "site": s.site,
-                        "purpose": PURPOSE,
+                        "purpose": s.purpose,
                         "built_in": True,
                         "enabled": True,
                     }
@@ -118,12 +119,12 @@ class SendersRepo:
         )
         return list(rows)
 
-    async def add_custom(self, address: str) -> MailSenderRow:
+    async def add_custom(self, address: str, purpose: str = PURPOSE) -> MailSenderRow:
         clean = normalize_address(address)
         # One statement: a double click is a clash answered here, never a 500.
         row = await self._session.scalar(
             pg_insert(MailSenderRow)
-            .values(address=clean, site="other", purpose=PURPOSE, built_in=False, enabled=True)
+            .values(address=clean, site="other", purpose=purpose, built_in=False, enabled=True)
             .on_conflict_do_nothing(index_elements=[MailSenderRow.address])
             .returning(MailSenderRow)
         )
@@ -184,13 +185,14 @@ class ReadMessagesRepo:
         injection_signals: list[Any],
         mail_check_id: UUID | None,
         read_at: datetime,
+        purpose: str = PURPOSE,
     ) -> UUID:
         """Note that a message was read; a message seen before (waiting for the AI) is updated.
         Returns the record's id (the one that stays when a final answer was already there)."""
         values: dict[str, Any] = {
             "sender": sender,
             "received_at": received_at,
-            "purpose": PURPOSE,
+            "purpose": purpose,
             "outcome": outcome,
             "reader": reader,
             "jobs_found": jobs_found,
@@ -304,3 +306,40 @@ class MailChecksRepo:
 
     async def clear(self) -> None:
         await self._session.execute(delete(MailCheckRow))
+
+
+class ApplicationReadingsRepo:
+    """Application confirmations that were read (004). Nothing here commits."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def list_recent(
+        self, *, unseen_only: bool, limit: int = 100
+    ) -> list[ApplicationReadingRow]:
+        query = select(ApplicationReadingRow).where(ApplicationReadingRow.kind == "confirmation")
+        if unseen_only:
+            query = query.where(ApplicationReadingRow.seen_at.is_(None))
+        rows = await self._session.scalars(
+            query.order_by(ApplicationReadingRow.created_at.desc()).limit(limit)
+        )
+        return list(rows)
+
+    async def unseen_changes(self) -> int:
+        count = await self._session.scalar(
+            select(func.count())
+            .select_from(ApplicationReadingRow)
+            .where(
+                ApplicationReadingRow.seen_at.is_(None),
+                ApplicationReadingRow.change.in_(("created", "moved", "left_for_person")),
+                ApplicationReadingRow.undone_at.is_(None),
+            )
+        )
+        return int(count or 0)
+
+    async def mark_all_seen(self, now: datetime) -> None:
+        await self._session.execute(
+            update(ApplicationReadingRow)
+            .where(ApplicationReadingRow.seen_at.is_(None))
+            .values(seen_at=now)
+        )

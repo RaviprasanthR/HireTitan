@@ -77,6 +77,8 @@ async def _status(ctx: ActionContext, job_id: UUID) -> dict[str, Any] | None:
         "state": row.state,
         "applied_on": _iso(row.applied_on),
         "inquired_on": _iso(row.inquired_on),
+        "applied_via": row.applied_via,
+        "inquired_via": row.inquired_via,
     }
 
 
@@ -99,6 +101,7 @@ async def put_status_back(ctx: ActionContext, change: ChangeView) -> None:
         JobState(change.before["state"]),
         _date(change.before.get("applied_on")),
         _date(change.before.get("inquired_on")),
+        via=change.before.get("applied_via") or change.before.get("inquired_via"),
     )
 
 

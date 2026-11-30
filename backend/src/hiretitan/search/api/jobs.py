@@ -5,8 +5,9 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+import logging
 from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
@@ -49,6 +50,7 @@ from hiretitan.search.domain.normalize import normalize_job
 from hiretitan.search.infra.interviews_repo import InterviewsRepo
 from hiretitan.search.infra.job_ops import JobGoneError
 from hiretitan.search.infra.job_ops import delete_job as remove_job
+from hiretitan.search.infra.link_reader import PASTE, LinkRead
 from hiretitan.search.infra.models import JobRow, JobSourceRow
 from hiretitan.search.infra.paste_store import SqlPasteStore
 from hiretitan.search.infra.pipeline_settings_repo import PipelineSettingsRepo
@@ -61,6 +63,7 @@ from hiretitan.search.infra.repos import (
 from hiretitan.search.workflow.recheck import RECHECK_WORKFLOW
 
 DEFAULT_LIMIT = 25
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -73,6 +76,8 @@ class SearchJobsApiDeps:
     # What other features hold about a job goes with it when it is deleted (feature 002k). Each
     # runs inside the delete's transaction, so a failure rolls the delete back.
     job_cleanups: Sequence[Callable[[AsyncSession, UUID], Awaitable[None]]] = ()
+    # url -> what the pasted-link reader found (004 US5); None: links are never read
+    read_link: Callable[[str], Awaitable[LinkRead]] | None = None
 
 
 DESCRIPTION_MIN = 200
@@ -114,12 +119,33 @@ class PasteIn(BaseModel):
     link_only: bool = False  # 002m: only the link, title and company; the description later
 
 
+class FromLinkIn(BaseModel):
+    url: str = Field(max_length=2000)
+
+
+class LinkJobOut(BaseModel):
+    title: str | None
+    company: str | None
+    place: str | None
+    description: str
+    url: str
+    signals: list[dict[str, Any]]
+
+
+class FromLinkOut(BaseModel):
+    status: Literal["read", "paste_needed"]
+    job: LinkJobOut | None = None
+    reason: str | None = None
+    message: str | None = None
+
+
 class JobDetailOut(JobCardOut):
     description: str
     city: str | None
     country: str | None
     skills_found: list[str]
     years_found: Decimal | None
+    pay_text: str | None = None  # salary text as a confirmation gave it (004 FR-018)
     canonical_url: str | None
     injection_flags: list[dict[str, Any]]
     decision_history: list[DecisionHistoryOut]
@@ -226,6 +252,7 @@ def create_search_jobs_router(deps: SearchJobsApiDeps) -> APIRouter:
             country=row.country,
             skills_found=list(row.skills_found),
             years_found=row.years_found,
+            pay_text=row.pay_text,
             canonical_url=row.canonical_url,
             injection_flags=list(row.injection_flags),
             decision_history=history,
@@ -298,6 +325,21 @@ def create_search_jobs_router(deps: SearchJobsApiDeps) -> APIRouter:
             await session.commit()
         await deps.queue.enqueue(run.id)
         return {"run_id": run.id}
+
+    @router.post("/from-link", response_model=FromLinkOut)
+    async def from_link(body: FromLinkIn) -> Any:
+        """Read a pasted link for the person to add (004 FR-027..FR-029). Never a 5xx for a
+        page that cannot be read: the answer is then "paste the description"."""
+        unread = LinkRead(
+            "paste_needed", reason="no_job_found", message=f"I couldn't read that link. {PASTE}"
+        )
+        if deps.read_link is None:
+            return asdict(unread)
+        try:
+            return asdict(await deps.read_link(body.url))
+        except Exception as error:  # the error's text may hold the link, which may hold a token
+            log.warning("Could not read a pasted link: %s", type(error).__name__)
+            return asdict(unread)
 
     @router.post("/paste", response_model=PasteOut, status_code=201)
     async def paste(body: PasteIn, response: Response) -> Any:

@@ -13,7 +13,7 @@ from typing import Any
 from uuid import UUID
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.drafts_env import DraftsEnv, make_env
 
@@ -164,6 +164,22 @@ async def test_a_post_the_ai_cannot_read_asks_for_title_and_company(flow: Flow) 
     assert len(await flow.jobs("staged")) == 1
 
 
+async def test_004_a_post_that_names_no_company_asks_only_for_the_company(flow: Flow) -> None:
+    """Ravi, 2026-11-29: an agency post ("hiring for a client") has a title and no company. The
+    title found is kept for the form and only the company is asked for."""
+    title = "Python AI Application Developer"
+    flow.env.llm.add({"title": title, "company": ""}, task="extract_posting_identity")
+
+    view = await flow.flow.hold_post(flow.conversation, POST.split(" Apply at ")[0])
+
+    assert view.step == "need_details"
+    assert (view.title, view.company) == (title, None)
+    texts = await flow.texts()
+    assert "company" in texts[-1]
+    assert "title" not in texts[-1]
+    assert "hiretitan.invalid" not in {j.company_name for j in await flow.jobs("staged")}
+
+
 async def test_a_bare_link_asks_for_title_and_company(flow: Flow) -> None:
     view = await flow.flow.hold_post(
         flow.conversation, "https://jobs.example.com/initech/platform-9"
@@ -185,10 +201,22 @@ async def test_details_then_the_flow_goes_on(flow: Flow) -> None:
     assert [(j.title, j.company_name) for j in staged] == [("Platform Engineer", "Initech")]
 
 
+async def written(flow: Flow) -> None:
+    """The worker finished the held post's draft."""
+    async with flow.sessions() as session:
+        await session.execute(
+            update(OutreachDraftRow)
+            .where(OutreachDraftRow.status == "writing")
+            .values(status="ready", text="Subject: Hello\n\nHi there,\n\nA draft.")
+        )
+        await session.commit()
+
+
 async def test_yes_makes_it_an_explore_job(flow: Flow) -> None:
     flow.env.llm.add(IDENTITY, task="extract_posting_identity")
     await flow.flow.begin(flow.conversation, "email")
     await flow.flow.hold_post(flow.conversation, POST)
+    await written(flow)
 
     said = await flow.flow.save(flow.conversation)
 
@@ -196,8 +224,69 @@ async def test_yes_makes_it_an_explore_job(flow: Flow) -> None:
     assert await flow.jobs("staged") == []
     titles = {j.title for j in await flow.jobs("explore")}
     assert "Senior Platform Engineer" in titles
-    assert await flow.flow.view(flow.conversation) is None
     assert ["jobs"] in [key for keys in flow.published for key in keys]
+    # then Mikasa asks whether it was sent (Ravi, 2026-11-28)
+    view = await flow.flow.view(flow.conversation)
+    assert view is not None
+    assert view.step == "ask_sent"
+
+
+async def test_004_yes_i_sent_my_application_puts_it_in_the_pipeline(flow: Flow) -> None:
+    flow.env.llm.add(IDENTITY, task="extract_posting_identity")
+    await flow.flow.begin(flow.conversation, "email")
+    await flow.flow.hold_post(flow.conversation, POST)
+    await written(flow)
+    await flow.flow.save(flow.conversation)
+
+    said = await flow.flow.sent(flow.conversation, sent=True, purpose="application")
+
+    [job] = [j for j in await flow.jobs("applied") if j.title == "Senior Platform Engineer"]
+    assert job.applied_via == "email"
+    assert "applied" in said
+    assert await flow.flow.view(flow.conversation) is None
+
+
+async def test_004_not_yet_keeps_it_in_explore_and_asks_later(flow: Flow) -> None:
+    flow.env.llm.add(IDENTITY, task="extract_posting_identity")
+    await flow.flow.begin(flow.conversation, "referral_message")
+    await flow.flow.hold_post(flow.conversation, POST)
+    await written(flow)
+    await flow.flow.save(flow.conversation)
+
+    await flow.flow.sent(flow.conversation, sent=False, purpose=None)
+
+    assert "Senior Platform Engineer" in {j.title for j in await flow.jobs("explore")}
+    async with flow.sessions() as session:
+        draft = await session.scalar(
+            select(OutreachDraftRow).where(OutreachDraftRow.recipient_name == "Hiring team")
+        )
+    assert draft is not None
+    assert (draft.sent_on, draft.sent_asked_at) == (None, None)  # asked again later (FR-020)
+    assert await flow.flow.view(flow.conversation) is None
+
+
+async def test_004_an_email_needs_application_or_question(flow: Flow) -> None:
+    flow.env.llm.add(IDENTITY, task="extract_posting_identity")
+    await flow.flow.begin(flow.conversation, "email")
+    await flow.flow.hold_post(flow.conversation, POST)
+    await written(flow)
+    await flow.flow.save(flow.conversation)
+
+    with pytest.raises(StagedRefusedError):
+        await flow.flow.sent(flow.conversation, sent=True, purpose=None)
+
+
+async def test_004_write_another_starts_a_fresh_draft(flow: Flow) -> None:
+    flow.env.llm.add(IDENTITY, task="extract_posting_identity")
+    await flow.flow.begin(flow.conversation, "email")
+    await flow.flow.hold_post(flow.conversation, POST)
+    await written(flow)
+
+    view = await flow.flow.again(flow.conversation)
+
+    assert view.step == "drafting"
+    assert len(flow.queue.enqueued) == 2
+    assert await flow.jobs("staged") != []  # still held: nothing saved by a rewrite
 
 
 async def test_no_deletes_the_job_and_its_draft(flow: Flow) -> None:
@@ -228,6 +317,25 @@ async def test_a_job_the_person_already_has_is_not_staged_or_asked_about(flow: F
 
     assert again.already_saved is True
     assert await flow.jobs("staged") == []
+
+
+async def test_004_the_same_post_without_a_link_is_not_added_twice(flow: Flow) -> None:
+    """Ravi, 2026-11-29: the same JD pasted in two conversations made two jobs, so Mikasa kept
+    asking about the copy he had not applied from."""
+    from hiretitan.assistant.infra.repos import ConversationsRepo
+
+    text = POST.split(" Apply at ")[0]
+    flow.env.llm.add(IDENTITY, IDENTITY, task="extract_posting_identity")
+    await flow.flow.hold_post(flow.conversation, text)
+    await flow.flow.save(flow.conversation)
+    async with flow.sessions() as session:
+        other = (await ConversationsRepo(session).create(now=NOW)).id
+        await session.commit()
+
+    again = await flow.flow.hold_post(other, text)
+
+    assert again.already_saved is True
+    assert [j.title for j in await flow.jobs("explore")].count("Senior Platform Engineer") == 1
 
 
 async def test_pasting_again_replaces_the_held_post(flow: Flow) -> None:

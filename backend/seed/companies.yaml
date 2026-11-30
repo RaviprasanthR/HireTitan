@@ -1,5 +1,6 @@
 # Shipped company list. Company-level facts only: no HR contacts, notes or other personal data
-# (constitution VIII). Built from the maintainer's sheet (company, city, website, careers link).
+# (constitution VIII). Built from the maintainer's sheets (company, city, website, careers link);
+# seed_version 2 = added or changed from the 2026-11-29 sheet.
 # resolution: verified = a job board HireTitan reads; careers_page = the careers page is read;
 # check_manually = HireTitan does not read it, the person opens it; unresolved = no careers link.
 - key: superops
@@ -433,8 +434,11 @@
   seed_version: 1
 - key: contentstack
   name: 'ContentStack'
-  resolution: unresolved
-  seed_version: 1
+  city: 'Chennai'
+  website: 'https://www.contentstack.com/'
+  careers_url: 'https://www.contentstack.com/company/careers'
+  resolution: careers_page
+  seed_version: 2
 - key: quivly-ai
   name: 'Quivly AI'
   resolution: unresolved
@@ -443,3 +447,151 @@
   name: 'Drivetrain'
   resolution: unresolved
   seed_version: 1
+# Added from the maintainer's 2026-11-29 sheet.
+- key: oracle
+  name: 'Oracle'
+  city: 'Chennai'
+  website: 'https://www.oracle.com/in/'
+  careers_url: 'https://careers.oracle.com/en/sites/jobsearch/jobs?location=India&locationId=300000000106947'
+  resolution: careers_page
+  seed_version: 2
+- key: zafin
+  name: 'Zafin'
+  city: 'Chennai'
+  website: 'https://zafin.com/'
+  careers_url: 'https://zafin.com/careers/jobs/'
+  resolution: careers_page
+  seed_version: 2
+- key: ploughback
+  name: 'Ploughback'
+  city: 'Chennai'
+  website: 'https://www.ploughback.ai/'
+  resolution: unresolved
+  seed_version: 2
+- key: odyssey-technologies-ltd
+  name: 'Odyssey Technologies Ltd'
+  city: 'Chennai'
+  website: 'https://www.odysseytec.com/'
+  resolution: unresolved
+  seed_version: 2
+- key: stitch
+  name: 'Stitch'
+  website: 'https://www.stitch.co/'
+  careers_url: 'https://stitchfzllc.careers.hibob.com/jobs'
+  resolution: check_manually
+  seed_version: 2
+- key: ncash
+  name: 'nCash'
+  city: 'Chennai'
+  website: 'https://www.ncash.ai/'
+  careers_url: 'https://www.ncash.ai/careers/'
+  resolution: careers_page
+  seed_version: 2
+- key: kinaxis
+  name: 'Kinaxis'
+  city: 'Chennai'
+  website: 'https://www.kinaxis.com/en'
+  careers_url: 'https://careers-kinaxis.icims.com/'
+  resolution: check_manually
+  seed_version: 2
+- key: platform-science
+  name: 'Platform Science'
+  city: 'Chennai'
+  website: 'https://www.platformscience.com/'
+  careers_url: 'https://www.platformscience.com/jobs'
+  resolution: careers_page
+  seed_version: 2
+- key: hyresnap
+  name: 'HyreSnap'
+  city: 'Chennai'
+  website: 'https://hyresnap.com/'
+  resolution: unresolved
+  seed_version: 2
+- key: databahn
+  name: 'Databahn'
+  city: 'Chennai'
+  website: 'https://www.databahn.ai/'
+  careers_url: 'https://www.databahn.ai/careers'
+  resolution: careers_page
+  seed_version: 2
+- key: zoominfo
+  name: 'ZoomInfo'
+  city: 'Chennai'
+  website: 'https://www.zoominfo.com/'
+  resolution: unresolved
+  seed_version: 2
+- key: tvasta
+  name: 'Tvasta'
+  city: 'Chennai'
+  website: 'https://tvasta.construction/'
+  careers_url: 'https://tvasta.construction/careers'
+  resolution: careers_page
+  seed_version: 2
+- key: twin-health
+  name: 'Twin Health'
+  city: 'Chennai'
+  website: 'https://ind.twinhealth.com/'
+  careers_url: 'https://ind.twinhealth.com/career/'
+  resolution: careers_page
+  seed_version: 2
+- key: fabheads
+  name: 'Fabheads'
+  city: 'Chennai'
+  website: 'https://fabheads.com/'
+  careers_url: 'https://fabheads.com/careers'
+  resolution: careers_page
+  seed_version: 2
+- key: exaful
+  name: 'Exaful'
+  city: 'Chennai'
+  website: 'https://www.exaful.com/'
+  careers_url: 'https://www.exaful.com/career'
+  resolution: careers_page
+  seed_version: 2
+- key: parsewave
+  name: 'Parsewave'
+  website: 'https://parsewave.ai/'
+  careers_url: 'https://tally.so/r/wLReJG'
+  resolution: check_manually
+  seed_version: 2
+- key: metropolis
+  name: 'Metropolis'
+  city: 'Chennai'
+  website: 'https://www.metropolis.io/'
+  careers_url: 'https://job-boards.greenhouse.io/metropolis'
+  ats_vendor: greenhouse
+  board_id: 'metropolis'
+  resolution: verified
+  seed_version: 2
+- key: skedler
+  name: 'Skedler'
+  city: 'Chennai'
+  website: 'https://www.skedler.com/'
+  resolution: unresolved
+  seed_version: 2
+- key: galent
+  name: 'Galent'
+  city: 'Chennai'
+  website: 'https://galent.com/'
+  careers_url: 'https://careers.galent.com/'
+  resolution: careers_page
+  seed_version: 2
+- key: ibm
+  name: 'IBM'
+  city: 'Chennai'
+  website: 'https://www.ibm.com/in-en'
+  careers_url: 'https://www.ibm.com/in-en/careers/search'
+  resolution: careers_page
+  seed_version: 2
+- key: twin-tech-solutions
+  name: 'Twin Tech Solutions'
+  city: 'Chennai'
+  website: 'https://twintechsolution.com/'
+  resolution: unresolved
+  seed_version: 2
+- key: kathaipetti
+  name: 'Kathaipetti'
+  city: 'Chennai'
+  website: 'https://www.kathaipetti.com/'
+  resolution: unresolved
+  seed_version: 2

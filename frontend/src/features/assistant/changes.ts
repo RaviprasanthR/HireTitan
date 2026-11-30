@@ -84,6 +84,25 @@ export function useAssistantChanges(conversationId: string | null) {
         await apiFetch(`/assistant/conversations/${id}/staged/discard`, { method: 'POST' })
         await refreshStaged(id)
       },
+      /** Another version of the same draft: the card shows it being written again. */
+      again: async (id: string, draftRef: string) => {
+        await apiFetch(`/assistant/conversations/${id}/staged/again`, { method: 'POST' })
+        await client.invalidateQueries({ queryKey: assistantKeys.ref(draftRef) })
+        await refreshStaged(id)
+      },
+      edit: async (draftRef: string, text: string) => {
+        const draftId = draftRef.replace(/^draft:/, '')
+        await apiFetch(`/drafts/${draftId}`, { method: 'PUT', json: { text } })
+        await client.invalidateQueries({ queryKey: assistantKeys.ref(draftRef) })
+      },
+      /** "Did you send it?" (004 FR-021): yes records it; not yet asks once more later. */
+      sent: async (id: string, sent: boolean, purpose?: 'application' | 'question') => {
+        await apiFetch(`/assistant/conversations/${id}/staged/sent`, {
+          method: 'POST',
+          json: { sent, ...(purpose ? { purpose } : {}) },
+        })
+        await refreshStaged(id, [['drafts'], ['pipeline']])
+      },
     },
     paste: async (id: string, fields: PasteFields) => {
       const done = await apiFetch<{ summary: string; change_id?: string; refs?: string[] }>(

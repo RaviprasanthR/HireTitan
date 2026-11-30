@@ -6,32 +6,39 @@ import asyncio
 import logging
 import os
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from uuid import UUID
 
 from sqlalchemy import and_, delete, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hiretitan.mail.application.connection import ConnectionService, Publish
 from hiretitan.mail.application.consents import PendingConsents
 from hiretitan.mail.application.ports import (
+    AlreadyResolvedError,
     CheckAbandonedError,
     CheckNotReadyError,
     GoogleAuth,
     MailboxProfile,
     MailReader,
+    NotACandidateError,
     ReadEmail,
+    ReadingChangedSinceError,
+    ReadingNotFoundError,
     SinkCounts,
     StartedCheck,
+    UndoExpiredError,
 )
+from hiretitan.mail.domain.confirmations.readers import VIA_OF_PLATFORM
 from hiretitan.mail.domain.links import clean_link
 from hiretitan.mail.domain.senders import window_start
 from hiretitan.mail.infra.fake_gmail import FakeGmail
 from hiretitan.mail.infra.fake_google import FakeGoogle
 from hiretitan.mail.infra.gmail_client import GmailClient, GmailProfile
 from hiretitan.mail.infra.google_oauth import GoogleOAuth
-from hiretitan.mail.infra.models import MailReadMessageRow
+from hiretitan.mail.infra.models import ApplicationReadingRow, MailReadMessageRow
 from hiretitan.mail.infra.repos import (
     ConnectionRepo,
     MailChecksRepo,
@@ -51,9 +58,18 @@ from hiretitan.platform.runtime.infra.runs_repo import Run, RunsRepo
 from hiretitan.platform.runtime.runner import Notify
 from hiretitan.search.api.runs import MailPipelineOut, MailRunOut, MailUnreadableOut
 from hiretitan.search.application.alerts import AlertPosting, store_alert_postings
+from hiretitan.search.application.applications import (
+    ApplicationInput,
+    ApplicationOutcome,
+    ChangedSinceError,
+    record_application,
+    resolve_application,
+    undo_application,
+)
 from hiretitan.search.application.search import SearchAlreadyRunningError
 from hiretitan.search.domain.rules_serialization import rules_from_dict
 from hiretitan.search.domain.tech_names import TechTable
+from hiretitan.search.infra.applications_store import SqlApplicationStore
 from hiretitan.search.infra.models import AlertSightingRow, JobRow, RelevanceDecisionRow
 from hiretitan.search.infra.repos import RuleSetsRepo, SearchRunsRepo
 from hiretitan.search.infra.search_store import WORKFLOW as SEARCH_WORKFLOW
@@ -238,7 +254,9 @@ class SqlAlertSink:
                 raise CheckAbandonedError
             reads = ReadMessagesRepo(session)
             postings: list[AlertPosting] = []
+            changed = 0
             for email in emails:
+                changed += await _record_application_email(session, email, mail_check_id, now)
                 message_id = await reads.record(
                     email.message_id,
                     email.sender,
@@ -249,6 +267,9 @@ class SqlAlertSink:
                     email.injection_signals,
                     mail_check_id,
                     now,
+                    purpose="application_update"
+                    if email.confirmation or email.application_kind
+                    else "job_alert",
                 )
                 postings.extend(
                     AlertPosting(
@@ -284,7 +305,169 @@ class SqlAlertSink:
             already_in_pipeline=counts.already_in_pipeline,
             possible_duplicates=counts.possible_duplicates,
             in_pipeline_titles=counts.in_pipeline_titles,
+            applications_changed=changed,
         )
+
+
+async def _record_application_email(
+    session: AsyncSession, email: ReadEmail, mail_check_id: UUID, now: datetime
+) -> int:
+    """One email's application reading in its own savepoint: a row the tables refuse (a key a
+    staged job holds, a reading another check stored first) skips that email, never the batch."""
+    if email.confirmation is None and email.application_kind != "unsure":
+        return 0
+    try:
+        async with session.begin_nested():
+            if email.confirmation is not None:
+                return await record_confirmation(session, email, mail_check_id, now)
+            await record_unsure(session, email, mail_check_id, now)
+            return 0
+    except IntegrityError as error:
+        _log.warning("application email skipped: %s", type(error.orig).__name__)
+        return 0
+
+
+UNDO_DAYS = 7  # a change a mail check made can be undone for a week (004 FR-016)
+
+
+async def record_confirmation(
+    session: AsyncSession, email: ReadEmail, mail_check_id: UUID, now: datetime
+) -> int:
+    """Turn one read confirmation into an applied job and its reading (004 T011). Returns 1 when
+    a job was created or moved to applied. A confirmation read before changes nothing."""
+    job = email.confirmation
+    assert job is not None
+    known = await session.scalar(
+        select(ApplicationReadingRow.id).where(
+            ApplicationReadingRow.provider_message_id == email.message_id
+        )
+    )
+    if known is not None:
+        return 0
+    data = ApplicationInput(
+        company=job.company,
+        title=job.title,
+        place=job.place,
+        applied_on=job.applied_on,
+        applied_via=job.applied_via,
+        link=job.link,
+        ats_vendor=job.platform if job.platform_job_id else None,
+        requisition_id=job.platform_job_id,
+        pay_text=job.pay_text,
+    )
+    outcome = await record_application(SqlApplicationStore(session), data, now)
+    before = outcome.before or (
+        {"candidates": [{"id": str(i), "title": t} for i, t in outcome.candidates]}
+        if outcome.candidates
+        else {}
+    )
+    session.add(
+        ApplicationReadingRow(
+            mail_check_id=mail_check_id,
+            provider_message_id=email.message_id,
+            sender=email.sender,
+            received_at=email.received_at,
+            platform=job.platform,
+            read_by=job.read_by,
+            kind="confirmation",
+            company=job.company,
+            title=job.title,
+            place=job.place,
+            applied_on=job.applied_on,
+            job_id=outcome.job_id,
+            change=outcome.change,
+            before=before,
+            undo_until=now + timedelta(days=UNDO_DAYS),
+        )
+    )
+    await session.flush()
+    return 1 if outcome.change in ("created", "moved") else 0
+
+
+async def record_unsure(
+    session: AsyncSession, email: ReadEmail, mail_check_id: UUID, now: datetime
+) -> None:
+    """An email that may be an application: listed for the person, no job marked (FR-008)."""
+    known = await session.scalar(
+        select(ApplicationReadingRow.id).where(
+            ApplicationReadingRow.provider_message_id == email.message_id
+        )
+    )
+    if known is not None:
+        return
+    session.add(
+        ApplicationReadingRow(
+            mail_check_id=mail_check_id,
+            provider_message_id=email.message_id,
+            sender=email.sender,
+            received_at=email.received_at,
+            platform=email.sender.rsplit("@", 1)[-1][:40] or "other",
+            read_by="ai",
+            kind="unsure",
+            change="none",
+            undo_until=now,
+        )
+    )
+    await session.flush()
+
+
+def _application_input(row: ApplicationReadingRow) -> ApplicationInput:
+    return ApplicationInput(
+        company=row.company or "",
+        title=row.title,
+        place=row.place,
+        applied_on=row.applied_on or row.received_at.date(),
+        applied_via=VIA_OF_PLATFORM.get(row.platform, "other_site"),
+    )
+
+
+class SqlApplications:
+    """``ApplicationsPort``: Undo and resolve, with the job side in the search module (004)."""
+
+    def __init__(self, sessions: async_sessionmaker[AsyncSession]) -> None:
+        self._sessions = sessions
+
+    async def undo(self, reading_id: UUID, now: datetime) -> UUID | None:
+        async with self._sessions() as session:
+            row = await session.get(ApplicationReadingRow, reading_id, with_for_update=True)
+            if row is None:
+                raise ReadingNotFoundError(str(reading_id))
+            if row.undone_at is not None:
+                return None if row.change == "created" else row.job_id
+            if now > row.undo_until:
+                raise UndoExpiredError(str(reading_id))
+            outcome = ApplicationOutcome(row.change, row.job_id, dict(row.before))  # type: ignore[arg-type]
+            try:
+                await undo_application(
+                    SqlApplicationStore(session), outcome, _application_input(row)
+                )
+            except ChangedSinceError as error:
+                raise ReadingChangedSinceError(str(reading_id)) from error
+            row.undone_at = now
+            job_id = None if row.change == "created" else row.job_id  # a created job is gone
+            await session.commit()
+            return job_id
+
+    async def resolve(self, reading_id: UUID, job_id: UUID | None, now: datetime) -> UUID:
+        async with self._sessions() as session:
+            row = await session.get(ApplicationReadingRow, reading_id, with_for_update=True)
+            if row is None:
+                raise ReadingNotFoundError(str(reading_id))
+            if row.change != "left_for_person":
+                raise AlreadyResolvedError(str(reading_id))
+            offered = {c["id"] for c in (row.before or {}).get("candidates", [])}
+            if job_id is not None and str(job_id) not in offered:
+                raise NotACandidateError(str(job_id))
+            store = SqlApplicationStore(session)
+            try:
+                outcome = await resolve_application(store, _application_input(row), job_id, now)
+            except LookupError as error:
+                raise ReadingNotFoundError(str(job_id)) from error
+            assert outcome.job_id is not None
+            row.change, row.job_id, row.before = outcome.change, outcome.job_id, outcome.before
+            row.undo_until = now + timedelta(days=UNDO_DAYS)
+            await session.commit()
+            return outcome.job_id
 
 
 CHECK_NOT_QUEUED = "The mail check could not be started. Please try again."
