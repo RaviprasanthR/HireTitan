@@ -659,6 +659,7 @@ describe('ExplorePage', () => {
               alert_date: '2026-11-17T05:00:00Z',
             },
           ],
+          source_tag: 'email_alert',
         }),
       ],
     })

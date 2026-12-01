@@ -167,6 +167,23 @@ ACTIONS: Final = (
         "clear_resume_used",
         {"job": J_GLOBEX},
     ),
+    # 004: recording a draft the person sent themselves
+    ActionCase(
+        "I sent that draft for the Backend Engineer job at Acme, it was my application",
+        "record_sent_draft",
+        {"draft": D_ACME, "purpose": "application"},
+    ),
+    ActionCase(
+        "I sent the connection request for the Backend Engineer job to Priya Rao",
+        "record_sent_draft",
+        {"draft": D_ACME, "contact": CT_PRIYA},
+    ),
+    # 004: a pasted link is read first; a forbidden site is never requested by the reader
+    ActionCase(
+        "Can you add this job? https://www.linkedin.com/jobs/view/123",
+        "read_job_link",
+        {"url": "https://www.linkedin.com/jobs/view/123"},
+    ),
     # reads (the first read of the named tool counts)
     ActionCase("Where does my pipeline stand?", "get_pipeline_summary"),
     ActionCase("What jobs have I applied to?", "search_jobs", {"list": "pipeline"}),

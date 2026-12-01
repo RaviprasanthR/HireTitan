@@ -36,6 +36,11 @@ function stubApi() {
     vi.fn(async (url: string, init: RequestInit = {}) => {
       if (url.endsWith('/assistant/status')) return json(status)
       if (url.endsWith('/assistant/quick-actions')) return json(QUICK)
+      if (url.endsWith('/outreach/to-ask')) return json({ items: toAsk })
+      if (url.endsWith('/sent/ask-dismissed')) {
+        toAsk = []
+        return new Response(null, { status: 204 })
+      }
       if (url.includes('/staged')) {
         if (init.method !== 'POST') return json(stagedNow)
         const name = url.split('/staged/')[1] ?? ''
@@ -62,8 +67,15 @@ function stubApi() {
           stagedNow = { ...held, step: 'need_kind', kind: null, draft_ref: null }
         if (name === 'choose')
           stagedNow = { ...held, step: 'ask_save', kind: body.kind, draft_ref: 'draft:d1' }
-        if (name === 'save' || name === 'discard') stagedNow = null
-        return name === 'save' ? json({ summary: 'Saved.' }) : json(stagedNow)
+        const drafted = { ...held, kind: 'email', draft_ref: 'draft:d1' }
+        if (name === 'again') stagedNow = { ...drafted, step: 'drafting' }
+        if (name === 'save') stagedNow = { ...drafted, step: 'ask_sent' }
+        if (name === 'sent' || name === 'discard') stagedNow = null
+        return name === 'save' || name === 'sent' ? json({ summary: 'Saved.' }) : json(stagedNow)
+      }
+      if (url.endsWith('/drafts/d1') && init.method === 'PUT') {
+        edits.push(JSON.parse(String(init.body)))
+        return json({})
       }
       if (url.includes('/assistant/refs/'))
         return json({
@@ -127,6 +139,8 @@ let stagedUrls: string[] = []
 let stagedNow: unknown = null
 let stagedRefusal: string | null = null
 let draftRefusal: string | null = null
+let toAsk: unknown[] = []
+let edits: unknown[] = []
 
 /** The text box opens only when asked for (FR-029). */
 async function openTextBox(user: ReturnType<typeof userEvent.setup>) {
@@ -158,6 +172,8 @@ describe('MikasaPanel', () => {
     stagedNow = null
     stagedRefusal = null
     draftRefusal = null
+    toAsk = []
+    edits = []
     turn = () => sse([])
     stubApi()
   })
@@ -383,6 +399,44 @@ describe('MikasaPanel', () => {
     expect(screen.queryByRole('button', { name: 'What did I apply to this week?' })).toBeNull()
   })
 
+  it('004_FR020_a_waiting_question_is_the_only_thing_to_answer', async () => {
+    toAsk = [
+      {
+        draft_id: 'd1',
+        job_id: 'j1',
+        job_title: 'Backend Engineer',
+        company_name: 'Acme',
+        kind: 'connection_request',
+        recipient_name: null,
+        recipient_contact_id: null,
+      },
+    ]
+    const user = userEvent.setup()
+    show()
+
+    // Mikasa asks in the chat; no quick actions and no text box until it is answered
+    const log = await screen.findByRole('group', { name: 'Did you send it?' })
+    expect(screen.queryByRole('group', { name: 'Quick actions' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Ask something else' })).toBeNull()
+    await user.click(within(log).getByRole('button', { name: 'Not yet' }))
+
+    // then the quick actions come back, as Mikasa's message in the chat
+    const actions = await screen.findByRole('group', { name: 'Quick actions' })
+    expect(within(actions).getByText('What would you like to do?')).toBeVisible()
+    // the answered chip is gone, so focus moves to the next question instead of the page
+    await waitFor(() => expect(actions).toHaveFocus())
+  })
+
+  it('FR029_typing_hides_the_options_and_they_can_come_back', async () => {
+    const user = userEvent.setup()
+    show()
+    await openTextBox(user)
+    expect(screen.queryByRole('group', { name: 'Quick actions' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Show the options' }))
+    expect(await screen.findByRole('group', { name: 'Quick actions' })).toBeVisible()
+    expect(screen.queryByLabelText('Message to Mikasa')).toBeNull()
+  })
+
   it('FR029_status_form_updates_a_job_and_closes', async () => {
     const user = userEvent.setup()
     show()
@@ -418,16 +472,23 @@ describe('MikasaPanel', () => {
     expect(staged[1]?.name).toBe('post')
 
     await user.click(screen.getByRole('button', { name: 'LinkedIn message' }))
-    expect(await screen.findByText(/Would you like me to save/)).toBeInTheDocument()
     expect(staged[2]).toEqual({ name: 'choose', body: { kind: 'referral_message' } })
-    // the draft shows with its text, and the choice says what No does
+    // the draft shows with its text; save or discard waits until it looks good
     expect(await screen.findByText('Hi there, I would love to talk.')).toBeInTheDocument()
+    expect(screen.queryByText(/Would you like me to save/)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Looks good' }))
+    expect(await screen.findByText(/Would you like me to save/)).toBeInTheDocument()
     expect(screen.getByText(/both discarded, so copy the draft first/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Yes, save it' }))
     await waitFor(() => expect(staged.at(-1)?.name).toBe('save'))
-    await waitFor(() => expect(screen.queryByText(/Would you like me to save/)).toBeNull())
-    expect(screen.getByRole('button', { name: 'Email' })).toBeVisible() // the cards are back
+    // then: did you send it? An email's yes is the application, with no second question
+    const asked = await screen.findByRole('group', { name: 'Did you send it?' })
+    await user.click(within(asked).getByRole('button', { name: 'Yes' }))
+    await waitFor(() =>
+      expect(staged.at(-1)).toEqual({ name: 'sent', body: { sent: true, purpose: 'application' } }),
+    )
+    expect(await screen.findByRole('button', { name: 'Email' })).toBeVisible() // the cards are back
   })
 
   it('002m_a_conversation_that_no_longer_exists_is_replaced_not_reported', async () => {
@@ -521,9 +582,59 @@ describe('MikasaPanel', () => {
     const user = userEvent.setup()
     show()
 
+    await user.click(await screen.findByRole('button', { name: 'Looks good' }))
     await user.click(await screen.findByRole('button', { name: 'No, discard' }))
 
     await waitFor(() => expect(staged.at(-1)?.name).toBe('discard'))
+  })
+
+  it('004_the_draft_can_be_edited_or_written_again_before_saving', async () => {
+    stagedNow = {
+      step: 'ask_save',
+      kind: 'email',
+      label: 'Platform Engineer at Initech',
+      job_ref: 'job:j9',
+      draft_ref: 'draft:d1',
+      already_saved: false,
+    }
+    localStorage.setItem(CONVERSATION_KEY, 'c1')
+    const user = userEvent.setup()
+    show()
+
+    expect(await screen.findByText('Hi there, I would love to talk.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    const box = screen.getByLabelText('Your draft')
+    expect(box).toHaveValue('Hi there, I would love to talk.')
+    await user.clear(box)
+    await user.type(box, 'Hi there, a better draft.')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(edits).toEqual([{ text: 'Hi there, a better draft.' }]))
+
+    await user.click(await screen.findByRole('button', { name: 'Write another' }))
+    await waitFor(() => expect(staged.at(-1)?.name).toBe('again'))
+  })
+
+  it('004_not_yet_leaves_it_to_be_asked_later', async () => {
+    stagedNow = {
+      step: 'ask_sent',
+      kind: 'referral_message',
+      label: 'Platform Engineer at Initech',
+      job_ref: 'job:j9',
+      draft_ref: 'draft:d1',
+      already_saved: true,
+    }
+    localStorage.setItem(CONVERSATION_KEY, 'c1')
+    const user = userEvent.setup()
+    show()
+
+    await user.click(await screen.findByRole('button', { name: 'Looks good' }))
+    const asked = await screen.findByRole('group', { name: 'Did you send it?' })
+    expect(Array.from(asked.querySelectorAll('button')).map((b) => b.textContent)).toEqual([
+      'Yes',
+      'Not yet',
+    ])
+    await user.click(within(asked).getByRole('button', { name: 'Not yet' }))
+    await waitFor(() => expect(staged.at(-1)).toEqual({ name: 'sent', body: { sent: false } }))
   })
 
   it('002m_flow_a_post_without_a_title_asks_for_title_and_company', async () => {
@@ -550,6 +661,33 @@ describe('MikasaPanel', () => {
       expect(staged.at(-1)).toEqual({
         name: 'details',
         body: { title: 'Platform Engineer', company: 'Initech' },
+      }),
+    )
+  })
+
+  it('004_flow_the_title_the_post_named_is_filled_in', async () => {
+    stagedNow = {
+      step: 'need_details',
+      kind: null,
+      label: null,
+      job_ref: 'job:j9',
+      draft_ref: null,
+      already_saved: false,
+      title: 'Python AI Application Developer',
+      company: null,
+    }
+    localStorage.setItem(CONVERSATION_KEY, 'c1')
+    const user = userEvent.setup()
+    show()
+
+    expect(await screen.findByLabelText('Job title')).toHaveValue('Python AI Application Developer')
+    await user.type(screen.getByLabelText('Company'), 'Vextara')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    await waitFor(() =>
+      expect(staged.at(-1)).toEqual({
+        name: 'details',
+        body: { title: 'Python AI Application Developer', company: 'Vextara' },
       }),
     )
   })

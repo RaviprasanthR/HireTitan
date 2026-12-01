@@ -27,6 +27,7 @@ from protego import Protego
 
 from hiretitan import __version__
 from hiretitan.search.application.ports import PageFetch
+from hiretitan.search.domain.link_safety import check_link
 
 Resolver = Callable[[str], Awaitable[Sequence[str]]]
 
@@ -94,8 +95,10 @@ class CareersPageFetcher:
         monotonic: Callable[[], float] = _time.monotonic,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         resolve: Resolver = resolve_host,
+        timeout_seconds: float = TIMEOUT_SECONDS,
     ) -> None:
         self._resolve = resolve
+        self._timeout = timeout_seconds
         self._cache_dir = cache_dir
         self._client = client
         self._monotonic = monotonic
@@ -112,8 +115,15 @@ class CareersPageFetcher:
         secure = False  # the first link was https: a redirect may not drop to http
         for _ in range(MAX_REDIRECTS + 1):
             parts = urlsplit(current)
-            if parts.scheme not in ("http", "https") or not parts.hostname:
-                return PageFetch("failed", error="Only http and https links can be read.")
+            refusal = check_link(current)  # every hop: scheme, credentials, forbidden sites
+            if refusal is not None or not parts.hostname:
+                if refusal is None or refusal.reason == "not_web_link":
+                    return PageFetch(
+                        "failed",
+                        error="Only http and https links can be read.",
+                        reason="not_web_link",
+                    )
+                return PageFetch("blocked", error=refusal.message, reason=refusal.reason)
             refused = await self._public(parts.hostname)  # every hop, redirects too
             if refused is not None:
                 return refused
@@ -125,6 +135,10 @@ class CareersPageFetcher:
                 if allowed is not None:
                     return allowed
                 outcome = await self._get(current)
+            except httpx.TimeoutException:
+                return PageFetch(
+                    "failed", error="The site took too long to answer.", reason="timed_out"
+                )
             except httpx.HTTPError as error:
                 return PageFetch(
                     "failed", error=f"Could not reach the page: {type(error).__name__}"
@@ -132,7 +146,9 @@ class CareersPageFetcher:
             if isinstance(outcome, PageFetch):
                 return outcome
             current = outcome  # a redirect target: check and space it like any page
-        return PageFetch("failed", error="The page redirects too many times.")
+        return PageFetch(
+            "failed", error="The page redirects too many times.", reason="too_many_redirects"
+        )
 
     # ---- the address ----------------------------------------------------------------------
 
@@ -149,7 +165,9 @@ class CareersPageFetcher:
             return PageFetch("failed", error="The address could not be found.")
         if not addresses or not all(is_public_address(a) for a in addresses):
             return PageFetch(
-                "blocked", error="The link points to a private address, so it was not read."
+                "blocked",
+                error="The link points to a private address, so it was not read.",
+                reason="private_address",
             )
         return None
 
@@ -167,7 +185,9 @@ class CareersPageFetcher:
             self._robots[netloc] = rules
         if rules[1] is not None and not rules[1].can_fetch(url, user_agent()):
             return PageFetch(
-                "blocked", error="The site does not allow automatic reading of this page."
+                "blocked",
+                error="The site does not allow automatic reading of this page.",
+                reason="refused_by_site",
             )
         return None
 
@@ -197,7 +217,7 @@ class CareersPageFetcher:
                     "GET",
                     url,
                     headers={"User-Agent": user_agent(), **(headers or {})},
-                    timeout=httpx.Timeout(TIMEOUT_SECONDS),
+                    timeout=httpx.Timeout(self._timeout),
                     follow_redirects=False,
                 ) as response:
                     announced = response.headers.get("content-length", "")
@@ -237,12 +257,18 @@ class CareersPageFetcher:
         try:
             response = await self._request(netloc, url, headers)
         except _TooLargeError:
-            return PageFetch("unreadable", error="The page is too large to read.")
+            return PageFetch(
+                "unreadable", error="The page is too large to read.", reason="too_large"
+            )
         code = response.status_code
         if code == 304 and cached:
             return PageFetch("ok", cached["body"], url, from_cache=True)
         if code in (301, 302, 303, 307, 308) and response.headers.get("location"):
             return urljoin(url, response.headers["location"])
+        if code in (401, 403):
+            return PageFetch(
+                "failed", error=f"The page answered with status {code}.", reason="sign_in_needed"
+            )
         if code >= 400 or code == 304:
             return PageFetch("failed", error=f"The page answered with status {code}.")
         kind = response.headers.get("content-type", "").split(";")[0].strip().lower()

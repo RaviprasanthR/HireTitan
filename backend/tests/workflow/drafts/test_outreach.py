@@ -183,6 +183,24 @@ async def test_US2_AS4_repair_then_fallback_template(env: DraftsEnv) -> None:
     assert found.prompt_name is None  # the plain template is not an AI result
 
 
+async def test_US2_AS4_rejection_logs_rule_codes_not_text(
+    env: DraftsEnv, caplog: pytest.LogCaptureFixture
+) -> None:
+    invented = {
+        "body": "Hi {recipient_first_name}, I led 12 engineers at Globex using Kubernetes.",
+        "cited_fact_ids": [],
+    }
+    env.llm.add(invented, invented, task="draft_connection_request")
+
+    with caplog.at_level("INFO", logger="hiretitan.drafts.workflow.outreach"):
+        await start(env)
+
+    logged = [r.getMessage() for r in caplog.records if "draft rejected" in r.getMessage()]
+    assert len(logged) == 2  # the first answer and the repair
+    assert all("codes=" in line for line in logged)
+    assert not any("Globex" in line or "Kubernetes" in line for line in logged)
+
+
 async def test_FR014_no_profile_drafts_nothing(sessions: async_sessionmaker[AsyncSession]) -> None:
     env = await make_env(sessions, with_profile=False)
 
@@ -374,6 +392,23 @@ async def test_002m_email_with_invented_facts_falls_back(env: DraftsEnv) -> None
     assert "Globex" not in found.text
     assert found.text.startswith("Subject: ")
     assert "Backend Engineer" in found.text
+
+
+async def test_004_email_may_name_what_the_job_asks_for(env: DraftsEnv) -> None:
+    # the job asks for Kubernetes and the profile lacks it: it may be named, never claimed
+    env.llm.add({**KEYWORDS, "must_have": ["Python", "Kubernetes"]}, task="extract_job_keywords")
+    names = {
+        **GOOD_EMAIL,
+        "body": GOOD_EMAIL["body"] + " I'd be keen to learn how the team runs Kubernetes.",
+    }
+    claims = {**GOOD_EMAIL, "body": "I have worked with Kubernetes in production."}
+    env.llm.add(names, claims, claims, task="draft_email")
+
+    named = await start(env, "email")
+    claimed = await start(env, "email", name="Ola Nordmann")
+
+    assert (await row(env, named)).source == "ai"
+    assert (await row(env, claimed)).source == "fallback"
 
 
 async def test_002m_email_to_the_hiring_team_greets_there(env: DraftsEnv) -> None:

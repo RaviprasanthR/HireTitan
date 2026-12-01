@@ -63,6 +63,7 @@ export function useRefCard(ref: string) {
     queryFn: () => apiFetch<RefCard>(`/assistant/refs/${encodeURIComponent(ref)}`),
     staleTime: 30_000,
     retry: false,
+    enabled: ref !== '', // nothing named yet (a flow with no draft)
     // a draft being written fills in by itself
     refetchInterval: (query) => (query.state.data?.subtitle?.includes('writing') ? 2000 : false),
   })

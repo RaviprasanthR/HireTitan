@@ -74,6 +74,121 @@
         "title": "AiOut",
         "type": "object"
       },
+      "ApplicationList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ApplicationOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ApplicationList",
+        "type": "object"
+      },
+      "ApplicationOut": {
+        "properties": {
+          "applied_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied On"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "change": {
+            "title": "Change",
+            "type": "string"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "undo_until": {
+            "format": "date-time",
+            "title": "Undo Until",
+            "type": "string"
+          },
+          "undone": {
+            "title": "Undone",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "company",
+          "title",
+          "applied_on",
+          "change",
+          "job_id",
+          "candidates",
+          "undo_until",
+          "undone",
+          "received_at"
+        ],
+        "title": "ApplicationOut",
+        "type": "object"
+      },
       "AppliedIn": {
         "properties": {
           "applied_on": {
@@ -182,6 +297,25 @@
           "file"
         ],
         "title": "Body_upload_resume_api_v1_resumes_post",
+        "type": "object"
+      },
+      "CandidateOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "CandidateOut",
         "type": "object"
       },
       "CertificationModel": {
@@ -1629,6 +1763,11 @@
       },
       "DraftOut": {
         "properties": {
+          "ask_sent": {
+            "default": false,
+            "title": "Ask Sent",
+            "type": "boolean"
+          },
           "chars": {
             "title": "Chars",
             "type": "integer"
@@ -1686,6 +1825,18 @@
           },
           "recipient": {
             "$ref": "#/components/schemas/RecipientOut"
+          },
+          "sent_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent On"
           },
           "source": {
             "anyOf": [
@@ -2014,6 +2165,69 @@
         "title": "ExperienceModel",
         "type": "object"
       },
+      "FromLinkIn": {
+        "properties": {
+          "url": {
+            "maxLength": 2000,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "FromLinkIn",
+        "type": "object"
+      },
+      "FromLinkOut": {
+        "properties": {
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkJobOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "read",
+              "paste_needed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FromLinkOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2207,6 +2421,17 @@
             ],
             "title": "Applied On"
           },
+          "applied_via": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Via"
+          },
           "company_id": {
             "anyOf": [
               {
@@ -2254,6 +2479,17 @@
               }
             ],
             "title": "Inquired On"
+          },
+          "inquired_via": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inquired Via"
           },
           "interview": {
             "anyOf": [
@@ -2306,6 +2542,11 @@
           },
           "role": {
             "title": "Role",
+            "type": "string"
+          },
+          "source_tag": {
+            "default": "search",
+            "title": "Source Tag",
             "type": "string"
           },
           "sources": {
@@ -2395,6 +2636,17 @@
               }
             ],
             "title": "Applied On"
+          },
+          "applied_via": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Via"
           },
           "canonical_url": {
             "anyOf": [
@@ -2508,6 +2760,17 @@
             ],
             "title": "Inquired On"
           },
+          "inquired_via": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inquired Via"
+          },
           "interview": {
             "anyOf": [
               {
@@ -2538,6 +2801,17 @@
             "title": "May Have Closed",
             "type": "boolean"
           },
+          "pay_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pay Text"
+          },
           "posted_at": {
             "anyOf": [
               {
@@ -2567,6 +2841,11 @@
             },
             "title": "Skills Found",
             "type": "array"
+          },
+          "source_tag": {
+            "default": "search",
+            "title": "Source Tag",
+            "type": "string"
           },
           "sources": {
             "items": {
@@ -2697,6 +2976,69 @@
           "score"
         ],
         "title": "KeywordMatchOut",
+        "type": "object"
+      },
+      "LinkJobOut": {
+        "properties": {
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "signals": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "company",
+          "place",
+          "description",
+          "url",
+          "signals"
+        ],
+        "title": "LinkJobOut",
         "type": "object"
       },
       "LinkModel": {
@@ -3039,12 +3381,59 @@
         "title": "NameOut",
         "type": "object"
       },
+      "NewContactIn": {
+        "properties": {
+          "linkedin_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linkedin Url"
+          },
+          "name": {
+            "maxLength": 400,
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "NewContactIn",
+        "type": "object"
+      },
       "NewSender": {
         "additionalProperties": false,
         "properties": {
           "address": {
             "maxLength": 1000,
             "title": "Address",
+            "type": "string"
+          },
+          "purpose": {
+            "default": "job_alert",
+            "enum": [
+              "job_alert",
+              "application_update"
+            ],
+            "title": "Purpose",
             "type": "string"
           }
         },
@@ -3120,6 +3509,19 @@
         "title": "NoteOut",
         "type": "object"
       },
+      "Notice": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "Notice",
+        "type": "object"
+      },
       "OnboardingOut": {
         "properties": {
           "active_run_id": {
@@ -3177,6 +3579,90 @@
         "title": "OnboardingOut",
         "type": "object"
       },
+      "OutreachList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OutreachOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "OutreachList",
+        "type": "object"
+      },
+      "OutreachOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "draft_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "sent_on": {
+            "format": "date",
+            "title": "Sent On",
+            "type": "string"
+          },
+          "undone": {
+            "title": "Undone",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "purpose",
+          "sent_on",
+          "contact_id",
+          "draft_id",
+          "undone"
+        ],
+        "title": "OutreachOut",
+        "type": "object"
+      },
       "PasteOut": {
         "properties": {
           "applied_on": {
@@ -3190,6 +3676,17 @@
               }
             ],
             "title": "Applied On"
+          },
+          "applied_via": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Via"
           },
           "canonical_url": {
             "anyOf": [
@@ -3303,6 +3800,17 @@
             ],
             "title": "Inquired On"
           },
+          "inquired_via": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inquired Via"
+          },
           "interview": {
             "anyOf": [
               {
@@ -3345,6 +3853,17 @@
             ],
             "title": "Merged Into"
           },
+          "pay_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pay Text"
+          },
           "posted_at": {
             "anyOf": [
               {
@@ -3374,6 +3893,11 @@
             },
             "title": "Skills Found",
             "type": "array"
+          },
+          "source_tag": {
+            "default": "search",
+            "title": "Source Tag",
+            "type": "string"
           },
           "sources": {
             "items": {
@@ -4612,6 +5136,44 @@
           "title"
         ],
         "title": "RefCardOut",
+        "type": "object"
+      },
+      "Resolve": {
+        "additionalProperties": false,
+        "properties": {
+          "add_as_new": {
+            "default": false,
+            "title": "Add As New",
+            "type": "boolean"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          }
+        },
+        "title": "Resolve",
+        "type": "object"
+      },
+      "Resolved": {
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "Resolved",
         "type": "object"
       },
       "ResumeChoiceOut": {
@@ -5951,6 +6513,10 @@
             "title": "Id",
             "type": "string"
           },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
           "site": {
             "title": "Site",
             "type": "string"
@@ -5960,6 +6526,7 @@
           "id",
           "address",
           "site",
+          "purpose",
           "built_in",
           "enabled"
         ],
@@ -5978,6 +6545,31 @@
           "enabled"
         ],
         "title": "SenderSwitch",
+        "type": "object"
+      },
+      "SentOut": {
+        "properties": {
+          "job_state": {
+            "title": "Job State",
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "title": "Record Id",
+            "type": "string"
+          },
+          "undo_until": {
+            "format": "date-time",
+            "title": "Undo Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "job_state",
+          "undo_until"
+        ],
+        "title": "SentOut",
         "type": "object"
       },
       "SignalOut": {
@@ -6039,6 +6631,17 @@
             "title": "Already Saved",
             "type": "boolean"
           },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
           "draft_ref": {
             "anyOf": [
               {
@@ -6095,10 +6698,21 @@
               "need_kind",
               "drafting",
               "ask_save",
-              "done"
+              "ask_sent"
             ],
             "title": "Step",
             "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
           }
         },
         "required": [
@@ -6450,6 +7064,82 @@
         "title": "TextIn",
         "type": "object"
       },
+      "ToAskList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ToAskOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ToAskList",
+        "type": "object"
+      },
+      "ToAskOut": {
+        "properties": {
+          "company_name": {
+            "title": "Company Name",
+            "type": "string"
+          },
+          "draft_id": {
+            "format": "uuid",
+            "title": "Draft Id",
+            "type": "string"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "job_title": {
+            "title": "Job Title",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "recipient_contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Contact Id"
+          },
+          "recipient_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Name"
+          }
+        },
+        "required": [
+          "draft_id",
+          "job_id",
+          "job_title",
+          "company_name",
+          "kind",
+          "recipient_name",
+          "recipient_contact_id"
+        ],
+        "title": "ToAskOut",
+        "type": "object"
+      },
       "TurnIn": {
         "properties": {
           "page": {
@@ -6468,6 +7158,27 @@
           "text"
         ],
         "title": "TurnIn",
+        "type": "object"
+      },
+      "UndoOut": {
+        "properties": {
+          "job_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "UndoOut",
         "type": "object"
       },
       "UndoneOut": {
@@ -6733,6 +7444,95 @@
           "summary"
         ],
         "title": "SavedOut",
+        "type": "object"
+      },
+      "hiretitan__assistant__api__staged__SentIn": {
+        "description": "The answer to \"Did you send it?\"; an email's yes also says what it was (004 FR-022).",
+        "properties": {
+          "purpose": {
+            "anyOf": [
+              {
+                "enum": [
+                  "application",
+                  "question"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent"
+        ],
+        "title": "SentIn",
+        "type": "object"
+      },
+      "hiretitan__drafts__api__drafts__SentIn": {
+        "properties": {
+          "add_company": {
+            "default": false,
+            "title": "Add Company",
+            "type": "boolean"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "new_contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewContactIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "enum": [
+                  "application",
+                  "question"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "sent_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent On"
+          }
+        },
+        "title": "SentIn",
         "type": "object"
       },
       "hiretitan__preferences__api__router__SavedOut": {
@@ -7166,6 +7966,18 @@
       }
     },
     "/api/v1/assistant/conversations": {
+      "delete": {
+        "operationId": "clear_api_v1_assistant_conversations_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear",
+        "tags": [
+          "assistant"
+        ]
+      },
       "get": {
         "operationId": "recent_api_v1_assistant_conversations_get",
         "responses": {
@@ -7204,6 +8016,42 @@
           }
         },
         "summary": "Start",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/conversations/{conversation_id}": {
+      "delete": {
+        "operationId": "remove_api_v1_assistant_conversations__conversation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove",
         "tags": [
           "assistant"
         ]
@@ -7411,6 +8259,49 @@
           }
         },
         "summary": "View",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/conversations/{conversation_id}/staged/again": {
+      "post": {
+        "operationId": "again_api_v1_assistant_conversations__conversation_id__staged_again_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Again",
         "tags": [
           "assistant"
         ]
@@ -7702,6 +8593,59 @@
           }
         },
         "summary": "Save",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/conversations/{conversation_id}/staged/sent": {
+      "post": {
+        "operationId": "sent_api_v1_assistant_conversations__conversation_id__staged_sent_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hiretitan__assistant__api__staged__SentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hiretitan__assistant__api__staged__SavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sent",
         "tags": [
           "assistant"
         ]
@@ -8607,6 +9551,97 @@
         ]
       }
     },
+    "/api/v1/drafts/{draft_id}/sent": {
+      "post": {
+        "description": "The person sent this draft themselves; HireTitan only records it (004 FR-021).",
+        "operationId": "mark_sent_api_v1_drafts__draft_id__sent_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hiretitan__drafts__api__drafts__SentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Sent",
+        "tags": [
+          "drafts"
+        ]
+      }
+    },
+    "/api/v1/drafts/{draft_id}/sent/ask-dismissed": {
+      "post": {
+        "description": "\"Not yet\" on the \"Did you send it?\" card: it is never asked again (004 FR-020).",
+        "operationId": "dismiss_sent_question_api_v1_drafts__draft_id__sent_ask_dismissed_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dismiss Sent Question",
+        "tags": [
+          "drafts"
+        ]
+      }
+    },
     "/api/v1/events": {
       "get": {
         "operationId": "events_api_v1_events_get",
@@ -9194,6 +10229,48 @@
           }
         },
         "summary": "Merge",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/from-link": {
+      "post": {
+        "description": "Read a pasted link for the person to add (004 FR-027..FR-029). Never a 5xx for a\npage that cannot be read: the answer is then \"paste the description\".",
+        "operationId": "from_link_api_v1_jobs_from_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FromLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FromLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "From Link",
         "tags": [
           "jobs"
         ]
@@ -10004,6 +11081,49 @@
         ]
       }
     },
+    "/api/v1/jobs/{job_id}/outreach": {
+      "get": {
+        "operationId": "job_outreach_api_v1_jobs__job_id__outreach_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutreachList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Job Outreach",
+        "tags": [
+          "drafts"
+        ]
+      }
+    },
     "/api/v1/jobs/{job_id}/recheck": {
       "post": {
         "operationId": "recheck_api_v1_jobs__job_id__recheck_post",
@@ -10397,6 +11517,180 @@
         ]
       }
     },
+    "/api/v1/mail/applications": {
+      "get": {
+        "operationId": "list_applications_api_v1_mail_applications_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "unseen",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unseen",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Applications",
+        "tags": [
+          "mail"
+        ]
+      }
+    },
+    "/api/v1/mail/applications/notice": {
+      "get": {
+        "operationId": "notice_api_v1_mail_applications_notice_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notice"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Notice",
+        "tags": [
+          "mail"
+        ]
+      }
+    },
+    "/api/v1/mail/applications/seen": {
+      "post": {
+        "operationId": "seen_api_v1_mail_applications_seen_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Seen",
+        "tags": [
+          "mail"
+        ]
+      }
+    },
+    "/api/v1/mail/applications/{reading_id}/resolve": {
+      "post": {
+        "operationId": "resolve_api_v1_mail_applications__reading_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reading_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reading Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Resolve"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resolved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve",
+        "tags": [
+          "mail"
+        ]
+      }
+    },
+    "/api/v1/mail/applications/{reading_id}/undo": {
+      "post": {
+        "operationId": "undo_api_v1_mail_applications__reading_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reading_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reading Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo",
+        "tags": [
+          "mail"
+        ]
+      }
+    },
     "/api/v1/mail/checks": {
       "post": {
         "operationId": "start_check_api_v1_mail_checks_post",
@@ -10774,6 +12068,69 @@
         "summary": "Write Name",
         "tags": [
           "onboarding"
+        ]
+      }
+    },
+    "/api/v1/outreach/to-ask": {
+      "get": {
+        "description": "Drafts to ask \"Did you send it?\" about in a new Mikasa conversation (004 FR-020): ready,\nnot marked, never asked, written at least ten minutes ago. Newest first, at most three.",
+        "operationId": "outreach_to_ask_api_v1_outreach_to_ask_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToAskList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Outreach To Ask",
+        "tags": [
+          "drafts"
+        ]
+      }
+    },
+    "/api/v1/outreach/{record_id}/undo": {
+      "post": {
+        "operationId": "undo_outreach_api_v1_outreach__record_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Outreach",
+        "tags": [
+          "drafts"
         ]
       }
     },

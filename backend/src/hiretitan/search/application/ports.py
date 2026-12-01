@@ -85,6 +85,8 @@ class PageFetch:
     final_url: str | None = None
     from_cache: bool = False
     error: str | None = None
+    # why it was not read, as a pasted link names it (004 contracts/rest-api.md); None: other
+    reason: str | None = None
 
 
 class PageFetcherPort(Protocol):

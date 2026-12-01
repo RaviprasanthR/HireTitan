@@ -250,7 +250,7 @@ class DraftStarter(Protocol):
     ) -> StartedDraft: ...
 
 
-StagedStep = Literal["need_post", "need_details", "need_kind", "drafting", "ask_save", "done"]
+StagedStep = Literal["need_post", "need_details", "need_kind", "drafting", "ask_save", "ask_sent"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -263,6 +263,9 @@ class StagedView:
     job_ref: str | None = None
     draft_ref: str | None = None
     already_saved: bool = False  # the post was a job the person already had
+    # need_details only: what the post did name, to fill the form (None = not named)
+    title: str | None = None
+    company: str | None = None
 
 
 class StagedRefusedError(Exception):
@@ -274,8 +277,9 @@ class StagedRefusedError(Exception):
 
 
 class StagedFlow(Protocol):
-    """The post-to-draft flow of a conversation: choose a draft, paste a post, get the draft,
-    then say yes or no to saving the job. Nothing is saved before the yes."""
+    """The post-to-draft flow of a conversation: choose a draft, paste a post, get the draft
+    (another one if asked), say yes or no to saving the job, then whether it was sent. Nothing is
+    saved before the yes, and nothing is ever sent by the app."""
 
     async def view(self, conversation_id: UUID) -> StagedView | None: ...
 
@@ -288,5 +292,9 @@ class StagedFlow(Protocol):
     async def choose(self, conversation_id: UUID, kind: str) -> StagedView: ...
 
     async def save(self, conversation_id: UUID) -> str: ...
+
+    async def again(self, conversation_id: UUID) -> StagedView: ...
+
+    async def sent(self, conversation_id: UUID, *, sent: bool, purpose: str | None) -> str: ...
 
     async def discard(self, conversation_id: UUID) -> None: ...

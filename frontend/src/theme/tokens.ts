@@ -21,6 +21,17 @@ export const tokens = {
   success: '#6fc08d',
   warning: '#d6b25e',
   danger: '#e2837a',
+  // one colour per job source tag (004 FR-017a); each reads at 4.5:1 on its own tint
+  sourceLinkedin: '#6aa9f5',
+  sourceWellfound: '#ee8fb6',
+  sourceIndeed: '#7fd4e6',
+  sourceNaukri: '#e0c46c',
+  sourceOtherSite: '#b9a0f0',
+  sourceCompanySite: '#7ccb95',
+  sourceEmailAlert: '#d9a3e6',
+  sourceEmail: '#e8a0a0',
+  sourcePasted: '#a8aeb8',
+  sourceSearch: '#9ab0c8',
 } as const
 
 function channel(value: number): number {

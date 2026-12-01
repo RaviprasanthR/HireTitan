@@ -21,7 +21,10 @@ from hiretitan.drafts.domain.facts import Fact
 
 PLACEHOLDER: Final = re.compile(r"\{[a-z_]+\}")
 _NUMBER: Final = re.compile(r"(?<![\w.])(\d+(?:[.,]\d+)?)(\+?)")
-_YEARS_CLAIM: Final = re.compile(r"(\d+)\s*\+?\s*(?:years?|yrs?)\b", re.IGNORECASE)
+# the whole part of "4.5 years" is the claim: 4.5 years is true for 4 whole years worked
+_YEARS_CLAIM: Final = re.compile(
+    r"(?<![\w.,])(\d+)(?:[.,]\d+)?\s*\+?\s*(?:years?|yrs?)\b", re.IGNORECASE
+)
 _WORD: Final = re.compile(r"[A-Za-z][A-Za-z0-9+#.\-]*")
 _CAPITAL: Final = re.compile(r"\b[A-Z][A-Za-z0-9]+\b")
 _SEGMENT: Final = re.compile(r"(?<=[.!?])\s+|\n+")

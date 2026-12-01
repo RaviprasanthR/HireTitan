@@ -141,10 +141,10 @@ describe('Shell', () => {
     const dock = await screen.findByRole('button', { name: 'Mikasa' })
     // closed, the button is her cut-out face alone (Ravi, 2026-11-26): no circle, no fill
     expect(dock).toHaveClass('active:scale-[0.96]')
-    expect(dock.className).not.toMatch(/shadow|bg-primary|ht-gradient-fill/)
-    // open, it is the round accent-gradient button with the close cross
+    expect(dock.className).not.toMatch(/shadow|bg-primary|ht-dock-close/)
+    // open, it is the round red button with the close cross (Ravi, 2026-11-29)
     fireEvent.click(dock)
-    expect(dock).toHaveClass('ht-gradient-fill', 'bg-primary', 'rounded-full')
+    expect(dock).toHaveClass('ht-dock-close', 'rounded-full')
   })
 
   it('the dock shows Mikasa, floating gently, still for reduced motion', async () => {

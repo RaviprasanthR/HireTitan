@@ -4,6 +4,7 @@ person's own can be added and removed. Only these addresses are ever asked of Gm
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Response
@@ -25,6 +26,7 @@ class SenderOut(BaseModel):
     id: UUID
     address: str
     site: str
+    purpose: str  # job_alert, or application_update for confirmations (004 FR-002)
     built_in: bool
     enabled: bool
 
@@ -34,6 +36,7 @@ class SenderOut(BaseModel):
             id=row.id,
             address=row.address,
             site=row.site,
+            purpose=row.purpose,
             built_in=row.built_in,
             enabled=row.enabled,
         )
@@ -47,6 +50,7 @@ class NewSender(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     address: str = Field(max_length=1000)
+    purpose: Literal["job_alert", "application_update"] = "job_alert"
 
 
 class SenderSwitch(BaseModel):
@@ -73,7 +77,7 @@ def create_senders_router(deps: MailSendersApiDeps) -> APIRouter:
     async def add_sender(body: NewSender) -> SenderOut:
         async with deps.sessions() as session:
             try:
-                row = await SendersRepo(session).add_custom(body.address)
+                row = await SendersRepo(session).add_custom(body.address, body.purpose)
             except SenderError as error:
                 raise ProblemError(
                     422,

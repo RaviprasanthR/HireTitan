@@ -59,6 +59,14 @@ def test_FR005_years_claim_must_match_profile() -> None:
     assert "years" in problems("I have 3 years of experience.", years=None)
 
 
+def test_FR005_years_claim_reads_a_decimal_whole() -> None:
+    # "4.5 years" with 4 whole years worked is true; it was read as "5 years" and rejected
+    assert problems("I have 4.5 years of backend experience.", years=4) == []
+    assert problems("I have 4,5 years of backend experience.", years=4) == []
+    assert "years" in problems("I have 4.5 years of experience.", years=3)
+    assert "years" in problems("I have 5 years of experience.", years=4)
+
+
 def test_FR005_unknown_tech_rejected() -> None:
     assert "technology" in problems("I work with Kubernetes daily.")
     assert problems("I work with Python and Django.") == []

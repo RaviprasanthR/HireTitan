@@ -6,13 +6,14 @@ the model forbids.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -31,6 +32,9 @@ RECIPIENT_KINDS = ("recruiter", "hiring_manager", "engineer", "other")
 DRAFT_STATUSES = ("writing", "ready", "failed")
 DRAFT_SOURCES = ("ai", "fallback")
 DOCUMENT_MAX_BYTES = 64 * 1024
+OUTREACH_CHANNELS = ("email", "linkedin_message", "connection_request")  # 004
+OUTREACH_PURPOSES = ("application", "question")
+RECORDED_BY = ("mikasa", "draft_page", "sent_card")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -110,6 +114,9 @@ class OutreachDraftRow(IdTimestampMixin, Base):
     prompt_name: Mapped[str | None] = mapped_column(Text)
     prompt_version: Mapped[str | None] = mapped_column(Text)
     model: Mapped[str | None] = mapped_column(Text)
+    # 004: the person said they sent it themselves; asked about once (FR-020, research R9)
+    sent_on: Mapped[date | None] = mapped_column(Date)
+    sent_asked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class TailoredResumeRow(IdTimestampMixin, Base):
@@ -148,3 +155,45 @@ class TailoredResumeRow(IdTimestampMixin, Base):
     prompt_name: Mapped[str | None] = mapped_column(Text)
     prompt_version: Mapped[str | None] = mapped_column(Text)
     model: Mapped[str | None] = mapped_column(Text)
+
+
+class OutreachRecordRow(IdTimestampMixin, Base):
+    """A message the person sent themselves and recorded (004 data-model.md). HireTitan never
+    sends anything; this only says that the person did (constitution I)."""
+
+    __tablename__ = "outreach_records"
+    __table_args__ = (
+        CheckConstraint(_in("channel", OUTREACH_CHANNELS), name="channel_values"),
+        CheckConstraint(
+            "purpose IS NULL OR " + _in("purpose", OUTREACH_PURPOSES), name="purpose_values"
+        ),
+        CheckConstraint("(channel = 'email') = (purpose IS NOT NULL)", name="purpose_iff_email"),
+        CheckConstraint(_in("recorded_by", RECORDED_BY), name="recorded_by_values"),
+        CheckConstraint("jsonb_typeof(before) = 'object'", name="before_object"),
+        Index("ix_outreach_records_job_id", "job_id"),
+        Index(
+            "ix_outreach_records_draft_id",
+            "draft_id",
+            postgresql_where=text("draft_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_outreach_records_contact_id",
+            "contact_id",
+            postgresql_where=text("contact_id IS NOT NULL"),
+        ),
+    )
+
+    job_id: Mapped[UUID] = mapped_column(ForeignKey(f"{APP_SCHEMA}.jobs.id", ondelete="CASCADE"))
+    draft_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey(f"{APP_SCHEMA}.outreach_drafts.id", ondelete="SET NULL")
+    )
+    contact_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey(f"{APP_SCHEMA}.company_contacts.id", ondelete="SET NULL")
+    )
+    channel: Mapped[str] = mapped_column(Text)
+    purpose: Mapped[str | None] = mapped_column(Text)
+    sent_on: Mapped[date] = mapped_column(Date)
+    recorded_by: Mapped[str] = mapped_column(Text)
+    before: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
+    undo_until: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    undone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -21,3 +21,13 @@ senders:
     - alerts@instahyre.com
   cutshort:
     - hello@cutshort.io
+
+# Application confirmation senders (feature 004, FR-002): "your application was sent" emails.
+# Each has a fixed reader; an email from them that invites the person to apply is read as an alert.
+confirmations:
+  linkedin:
+    - jobs-noreply@linkedin.com
+  wellfound:
+    - team@hi.wellfound.com
+  workable:
+    - noreply@candidates.workablemail.com

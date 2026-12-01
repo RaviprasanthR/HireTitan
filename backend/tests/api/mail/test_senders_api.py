@@ -45,10 +45,11 @@ async def listed(env: Env) -> list[dict[str, object]]:
 
 async def test_US4_AS1_builtin_listed_all_on(env: Env) -> None:
     items = await listed(env)
+    alerts = [i for i in items if i["purpose"] == "job_alert"]
 
-    assert {i["site"] for i in items} == SITES
+    assert {i["site"] for i in alerts} == SITES
     assert all(i["built_in"] is True and i["enabled"] is True for i in items)
-    assert set(items[0]) == {"id", "address", "site", "built_in", "enabled"}
+    assert set(items[0]) == {"id", "address", "site", "purpose", "built_in", "enabled"}
     sites = [i["site"] for i in items]
     assert sites == sorted(sites)  # by site
 
@@ -170,3 +171,31 @@ async def test_delete_added_204(env: Env) -> None:
     assert response.status_code == 204
     assert added["id"] not in {i["id"] for i in await listed(env)}
     assert (await env.client.delete(f"/api/v1/mail/senders/{added['id']}")).status_code == 404
+
+
+async def test_004_FR002_confirmation_senders_are_built_in_and_can_be_switched_off(
+    env: Env,
+) -> None:
+    items = await listed(env)
+    confirmations = {i["address"]: i for i in items if i["purpose"] == "application_update"}
+
+    assert {a: i["site"] for a, i in confirmations.items()} == {
+        "jobs-noreply@linkedin.com": "linkedin",
+        "team@hi.wellfound.com": "wellfound",
+        "noreply@candidates.workablemail.com": "workable",
+    }
+    one = confirmations["team@hi.wellfound.com"]
+    switched = await env.client.patch(f"/api/v1/mail/senders/{one['id']}", json={"enabled": False})
+    assert switched.status_code == 200
+    assert switched.json()["enabled"] is False
+
+
+async def test_004_FR002_the_person_adds_a_confirmation_sender(env: Env) -> None:
+    response = await env.client.post(
+        "/api/v1/mail/senders",
+        json={"address": "no-reply@ats.example", "purpose": "application_update"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["purpose"] == "application_update"
+    assert response.json()["site"] == "other"

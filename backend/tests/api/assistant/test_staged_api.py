@@ -81,6 +81,16 @@ class FakeFlow:
         self.calls.append(("save", None))
         return "Saved Platform Engineer at Initech to your list."
 
+    async def again(self, conversation_id: UUID) -> StagedView:
+        self.calls.append(("again", None))
+        return self._answer("drafting", "email")
+
+    async def sent(self, conversation_id: UUID, *, sent: bool, purpose: str | None) -> str:
+        if self.refuse:
+            raise self.refuse
+        self.calls.append(("sent", (sent, purpose)))
+        return "Noted."
+
     async def discard(self, conversation_id: UUID) -> None:
         self.calls.append(("discard", None))
 
@@ -164,6 +174,8 @@ async def test_a_held_post_is_described(api: Api) -> None:
         "job_ref": "job:j",
         "draft_ref": "draft:d",
         "already_saved": False,
+        "title": None,
+        "company": None,
     }
 
 
@@ -190,6 +202,32 @@ async def test_begin_post_details_choose_save_discard_reach_the_flow(api: Api) -
         "save",
         "discard",
     ]
+
+
+async def test_004_write_another_and_did_you_send_it_reach_the_flow(api: Api) -> None:
+    again = await api.client.post(url(api, "/again"))
+    yes = await api.client.post(url(api, "/sent"), json={"sent": True, "purpose": "application"})
+    not_yet = await api.client.post(url(api, "/sent"), json={"sent": False})
+    bad = await api.client.post(url(api, "/sent"), json={"sent": True, "purpose": "tweet"})
+
+    assert again.json()["step"] == "drafting"
+    assert yes.json() == {"summary": "Noted."}
+    assert not_yet.status_code == 200
+    assert bad.status_code == 422
+    assert api.flow.calls == [
+        ("again", None),
+        ("sent", (True, "application")),
+        ("sent", (False, None)),
+    ]
+
+
+async def test_004_an_email_without_its_purpose_is_refused(api: Api) -> None:
+    api.flow.refuse = StagedRefusedError("Was the email an application or a question?")
+
+    refused = await api.client.post(url(api, "/sent"), json={"sent": True})
+
+    assert refused.status_code == 422
+    assert "application or a question" in refused.json()["detail"]
 
 
 async def test_a_kind_must_be_one_of_the_three(api: Api) -> None:

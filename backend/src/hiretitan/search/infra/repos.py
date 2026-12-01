@@ -410,13 +410,20 @@ class JobsRepo:
         state: JobState,
         applied_on: date | None,
         inquired_on: date | None = None,
+        via: str | None = None,
     ) -> None:
-        """State and its date change together (the table requires it): the date that does not
+        """State, its date and its channel change together (the table requires it): what does not
         belong to the new state is cleared."""
         await self._session.execute(
             update(JobRow)
             .where(JobRow.id == job_id)
-            .values(state=state.value, applied_on=applied_on, inquired_on=inquired_on)
+            .values(
+                state=state.value,
+                applied_on=applied_on,
+                inquired_on=inquired_on,
+                applied_via=via if applied_on is not None else None,
+                inquired_via=via if inquired_on is not None else None,
+            )
         )
         await self._session.flush()
 

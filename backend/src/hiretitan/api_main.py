@@ -32,13 +32,16 @@ from hiretitan.drafts_wiring import (
     SqlContacts,
     SqlJobs,
     SqlProfileFacts,
+    SqlSentStore,
     clear_drafts_for_job,
     tech_terms,
 )
+from hiretitan.mail.api.applications import ApplicationsApiDeps, create_applications_router
 from hiretitan.mail.api.checks import MailChecksApiDeps, create_checks_router
 from hiretitan.mail.api.connection import MailApiDeps, create_connection_router
 from hiretitan.mail.api.senders import MailSendersApiDeps, create_senders_router
 from hiretitan.mail_wiring import (
+    SqlApplications,
     SqlCheckRuns,
     build_connection_service,
     mail_run_details,
@@ -78,6 +81,7 @@ from hiretitan.search_wiring import (
     SqlResumeLookup,
     approve_first_rules_at_start,
     build_career_ops,
+    build_link_reader,
     first_rules_callback,
     seed_companies,
 )
@@ -243,6 +247,7 @@ def build_app(settings: Settings | None = None) -> FastAPI:
     )
     synonyms = load_title_synonyms(SEED_DIR / "title_synonyms.yaml")
     seed_tables = load_seed_tables(SEED_DIR)  # area and technology tables; a bad file stops start
+    link_reader = build_link_reader(settings)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -289,6 +294,9 @@ def build_app(settings: Settings | None = None) -> FastAPI:
             )
         ),
         create_senders_router(MailSendersApiDeps(sessions=deps.sessions)),
+        create_applications_router(
+            ApplicationsApiDeps(deps.sessions, SqlApplications(deps.sessions), clock)
+        ),
         create_duplicates_router(SearchDuplicatesApiDeps(sessions=deps.sessions, clock=clock)),
         create_companies_router(
             SearchCompaniesApiDeps(
@@ -306,6 +314,7 @@ def build_app(settings: Settings | None = None) -> FastAPI:
                 clock=clock,
                 resume_lookup=SqlResumeLookup,
                 job_cleanups=(clear_drafts_for_job,),
+                read_link=link_reader.read,
             )
         ),
         create_drafts_router(
@@ -316,6 +325,8 @@ def build_app(settings: Settings | None = None) -> FastAPI:
                 profile=SqlProfileFacts(deps.sessions),
                 contacts=SqlContacts(deps.sessions),
                 provider=provider,
+                sent=SqlSentStore,
+                clock=clock,
             )
         ),
         create_tailored_router(
@@ -366,6 +377,7 @@ def build_app(settings: Settings | None = None) -> FastAPI:
                 work_areas=seed_tables.work_areas,
                 careers=build_career_ops(settings),
                 provider=provider,
+                read_link=link_reader.read,
             ),
         ),
         create_data_router(

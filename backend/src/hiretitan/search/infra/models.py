@@ -50,7 +50,17 @@ RUN_MODES = ("rules_and_ai", "rules_only", "mail_alerts")
 RUN_OUTCOMES = ("finished", "stopped_by_user", "budget_reached", "out_of_credit", "failed")
 JOB_STATES = ("explore", "skipped", "inquired", "applied", "deleted", "staged")
 WORK_MODES = ("onsite", "hybrid", "remote")
-SOURCE_KINDS = ("company_board", "careers_page", "paste", "email_alert")
+SOURCE_KINDS = (
+    "company_board",
+    "careers_page",
+    "paste",
+    "email_alert",
+    "email_confirmation",  # 004: a job matched or created from an application confirmation
+    "pasted_link",  # 004: a job added from a link the person pasted
+)
+# how the person applied or reached out (004 FR-017, FR-022, FR-023)
+APPLIED_VIA = ("linkedin", "wellfound", "indeed", "naukri", "other_site", "company_site", "email")
+INQUIRED_VIA = ("email", "linkedin_message", "connection_request")
 # the sites whose alert emails are read (feature 002c); mirrors hiretitan.mail.domain.senders
 ALERT_SITES = ("linkedin", "naukri", "indeed", "foundit", "instahyre", "cutshort", "other")
 DECISION_OUTCOMES = ("shown", "skipped")
@@ -201,6 +211,18 @@ class JobRow(IdTimestampMixin, Base):
         CheckConstraint(
             "(state = 'inquired') = (inquired_on IS NOT NULL)", name="inquired_on_iff_inquired"
         ),
+        CheckConstraint(
+            "applied_via IS NULL OR (applied_on IS NOT NULL AND "
+            + _in("applied_via", APPLIED_VIA)
+            + ")",
+            name="applied_via_values",
+        ),
+        CheckConstraint(
+            "inquired_via IS NULL OR (inquired_on IS NOT NULL AND "
+            + _in("inquired_via", INQUIRED_VIA)
+            + ")",
+            name="inquired_via_values",
+        ),
         Index("ix_jobs_state_sort", "state", text("sort_key DESC"), "id"),
         Index("ix_jobs_company", "company_id"),
         Index("ix_jobs_company_name_lower", text("lower(company_name)")),
@@ -236,6 +258,8 @@ class JobRow(IdTimestampMixin, Base):
     restored: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     applied_on: Mapped[date | None] = mapped_column(Date)
     inquired_on: Mapped[date | None] = mapped_column(Date)
+    applied_via: Mapped[str | None] = mapped_column(Text)
+    inquired_via: Mapped[str | None] = mapped_column(Text)
     listed: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     injection_flags: Mapped[list[JsonDict]] = mapped_column(
         JSONB, server_default=text("'[]'::jsonb")
@@ -310,7 +334,7 @@ class PossibleDuplicateRow(IdTimestampMixin, Base):
 
 
 CONTACT_CONFIDENCES = ("high", "medium", "low")
-CONTACT_SOURCES = ("import", "typed")
+CONTACT_SOURCES = ("import", "typed", "mikasa")
 
 
 class ContactRow(IdTimestampMixin, Base):

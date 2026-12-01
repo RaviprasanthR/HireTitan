@@ -44,9 +44,10 @@ function json(body: unknown, status: number) {
   })
 }
 
-function renderDialog(reply: (body: unknown) => Response | undefined) {
+function renderDialog(reply: (body: unknown) => Response | undefined, linkRead?: unknown) {
   const calls = stubApi((call) => {
     if (call.method === 'POST' && call.path === '/jobs/paste') return reply(call.body)
+    if (call.method === 'POST' && call.path === '/jobs/from-link') return linkRead
     if (call.path === '/jobs/j9/applied')
       return pasted({ state: 'applied', applied_on: '2026-11-07' })
     return undefined
@@ -73,6 +74,66 @@ async function fill(url: string, description: string) {
 }
 
 afterEach(() => vi.unstubAllGlobals())
+
+describe('PasteJobDialog reading a link (004 US5)', () => {
+  it('test_004_FR027_a_read_link_fills_the_fields_to_check', async () => {
+    renderDialog(() => json(pasted(), 201), {
+      status: 'read',
+      job: {
+        title: 'Backend Engineer',
+        company: null,
+        place: 'Pune',
+        description: DESCRIPTION,
+        url: 'https://careers.acme.example/jobs/1',
+        signals: [],
+      },
+    })
+    const user = await fill('https://careers.acme.example/jobs/1', '')
+
+    await user.click(screen.getByRole('button', { name: 'Read the link' }))
+
+    expect(await screen.findByText(/Read from the link/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Job description')).toHaveValue(DESCRIPTION)
+    expect(screen.getByLabelText('Job title (optional)')).toHaveValue('Backend Engineer')
+    expect(screen.getByLabelText('Location (optional)')).toHaveValue('Pune')
+  })
+
+  it('test_004_FR027_reading_a_link_keeps_a_pasted_description', async () => {
+    renderDialog(() => json(pasted(), 201), {
+      status: 'read',
+      job: {
+        title: 'Backend Engineer',
+        company: null,
+        place: 'Pune',
+        description: 'Text read from the page, which is not what the person pasted.',
+        url: 'https://careers.acme.example/jobs/1',
+        signals: [],
+      },
+    })
+    const user = await fill('https://careers.acme.example/jobs/1', DESCRIPTION)
+
+    await user.click(screen.getByRole('button', { name: 'Read the link' }))
+
+    expect(await screen.findByText(/kept the description you pasted/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Job description')).toHaveValue(DESCRIPTION)
+  })
+
+  it('test_004_FR028_an_unreadable_link_asks_for_the_description', async () => {
+    const message =
+      "I can't read links from linkedin.com. Paste the job description and I'll add it."
+    renderDialog(() => json(pasted(), 201), {
+      status: 'paste_needed',
+      reason: 'forbidden_site',
+      message,
+    })
+    const user = await fill('https://www.linkedin.com/jobs/view/1', '')
+
+    await user.click(screen.getByRole('button', { name: 'Read the link' }))
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(screen.getByLabelText('Job description')).toHaveValue('')
+  })
+})
 
 describe('PasteJobDialog', () => {
   it('US4_AS1_saves_and_shows_job', async () => {

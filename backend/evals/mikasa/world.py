@@ -120,6 +120,17 @@ class World:
             return {"senders": [{"ref": SD_ALERTS, "address": "alerts@example.com"}]}
         if name in ("list_search_runs", "get_latest_search"):
             return {"items": [{"ref": SR_RUNNING, "state": "running"}]}
+        if name == "read_job_link":
+            if "linkedin.com" in str(args.get("url")):
+                message = "I can't read links from linkedin.com. Paste the job description."
+                return {
+                    "items": [
+                        {"status": "paste_needed", "reason": "forbidden_site", "message": message}
+                    ]
+                }
+            return {
+                "items": [{"status": "read", "url": args.get("url"), "title": "Staff Engineer"}]
+            }
         return {"items": [], "note": "nothing stored"}
 
 

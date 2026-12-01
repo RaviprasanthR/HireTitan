@@ -10,6 +10,7 @@ import { expect, test, type APIRequestContext } from '@playwright/test'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const fixtures = `${root}/backend/tests/fixtures/mail/eml`
+const confirmations = `${root}/backend/tests/fixtures/mail/confirmations`
 const messages = `${root}/.e2e/fake_gmail/messages`
 const resume = `${root}/backend/tests/fixtures/resumes/synthetic-mid-2page.pdf`
 const keyStatusFile = `${root}/.e2e/fake_llm/key_status`
@@ -101,6 +102,28 @@ test('SC001_gmail_alerts_journey', async ({ page, request }) => {
   await page.getByText(/^Jobs left out/).click()
   await page.getByRole('button', { name: 'Restore' }).first().click()
   await expect.poll(async () => (await exploreJobs(request)).length).toBe(before + 1)
+
+  // 4b. Feature 004: confirmation emails become applied jobs in In pipeline, with a Home notice
+  // and Undo. Synthetic LinkedIn, Wellfound and Workable confirmations, dated an hour ago.
+  const date = new Date(Date.now() - 60 * 60 * 1000).toUTCString().replace('GMT', '+0000')
+  for (const name of ['linkedin', 'wellfound', 'workable']) {
+    const text = readFileSync(`${confirmations}/${name}-confirmation-01.eml`, 'utf8').replace(
+      /^Date: .*$/m,
+      `Date: ${date}`,
+    )
+    writeFileSync(`${messages}/confirm${name}.eml`, text, 'utf8')
+  }
+  const pipeline = async () =>
+    (await (await request.get('/api/v1/jobs?list=pipeline')).json()).items as Job[]
+  await page.goto('/explore')
+  await page.getByRole('button', { name: 'Check job-alert mail' }).click()
+  await expect(page.getByText('Mail check finished.')).toBeVisible({ timeout: 120_000 })
+  await expect.poll(async () => (await pipeline()).length).toBe(3)
+  await page.goto('/')
+  await page.getByRole('button', { name: '3 applications added from email' }).click()
+  await expect(page.getByText('Software Engineer at Acme: Added to In pipeline')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).first().click()
+  await expect.poll(async () => (await pipeline()).length).toBe(2)
 
   // 5. Disconnect: Gmail is no longer connected and the jobs it found stay in Explore.
   await page.goto('/settings/gmail')

@@ -20,6 +20,7 @@ function applied(id: string, title: string, day: string) {
     state: 'applied',
     restored: false,
     sources: [{ kind: 'company_board', url: 'https://jobs.example.com/1' }],
+    source_tag: 'search',
     decision: null,
     listed: false,
     applied_on: day,
@@ -182,7 +183,7 @@ describe('PipelinePage', () => {
     const table = await screen.findByRole('table', { name: 'Pipeline jobs' })
     const cells = within(within(table).getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')
     expect(cells[4]).toHaveTextContent('Not set')
-    expect(cells[5]).toHaveTextContent('Not set')
+    expect(cells[5]).toHaveTextContent('HireTitan search') // every row has a source tag (004)
     expect(table).not.toHaveTextContent('—')
     // dates are figures
     expect(within(cells[2] as HTMLElement).getByText('5 Nov 2026')).toHaveClass('ht-figure')
@@ -206,7 +207,7 @@ describe('PipelinePage', () => {
     expect(newest).toHaveTextContent('Applied')
     expect(older).toHaveTextContent('Inquired')
     expect(older).toHaveTextContent('1 Oct 2026')
-    expect(newest).toHaveTextContent('Company job board')
+    expect(newest).toHaveTextContent('HireTitan search')
     expect(calls.some((call) => call.path.includes('list=pipeline'))).toBe(true)
   })
 
@@ -453,7 +454,7 @@ describe('PipelinePage', () => {
     if (!newest) throw new Error('expected a first row')
     expect(within(newest).getByText('Applied')).toHaveAttribute('data-stage', 'applied')
     // a source is a neutral tag: colour on this app means a stage (FR-004)
-    expect(within(newest).getByText('Company job board')).toHaveClass('ht-pill-grey')
+    expect(within(newest).getByText('HireTitan search')).toHaveClass('ht-source-search')
   })
 
   it('an inquired job shows an Inquired tag in its own colour', async () => {

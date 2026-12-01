@@ -57,6 +57,8 @@ class ActionServices:
     ) = None
     # job -> the tailored resume's id, through the use case of the job page's Tailor button
     start_tailor: Callable[[UUID], Awaitable[UUID]] | None = None
+    # url -> a LinkRead from the pasted-link reader the Add a job dialog uses (004 US5)
+    read_link: Callable[[str], Awaitable[Any]] | None = None
 
 
 @dataclass(frozen=True, slots=True)

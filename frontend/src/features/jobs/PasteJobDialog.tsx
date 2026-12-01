@@ -1,10 +1,10 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { PipelineControl } from './PipelineControl'
 import { InjectionWarning, type InjectionFlag } from './InjectionWarning'
-import { type PastedJob, usePasteJob } from './pasteApi'
+import { type PastedJob, usePasteJob, useReadLink } from './pasteApi'
 import { useMarkPipeline } from './pipelineApi'
 import { ResumeSelect } from './resume/ResumeSelect'
 import { useResumeOptions } from './resume/resumeApi'
@@ -123,9 +123,15 @@ function Saved({
   )
 }
 
-/** Add a job by hand: the link and the pasted description. No AI is involved (FR-033). */
+/** Add a job by hand: the link and the pasted description, or what "Read the link" found (004
+ * US5). No AI is involved (FR-033). */
 export function PasteJobDialog({ onClose }: { onClose: () => void }) {
   const [url, setUrl] = useState('')
+  const urlNow = useRef(url) // the link in the box now, so a late answer for an older one is dropped
+  const changeUrl = (next: string) => {
+    urlNow.current = next
+    setUrl(next)
+  }
   const [description, setDescription] = useState('')
   const [linkOnly, setLinkOnly] = useState(false)
   const [title, setTitle] = useState('')
@@ -139,7 +145,40 @@ export function PasteJobDialog({ onClose }: { onClose: () => void }) {
   const markApplied = useMarkPipeline('applied')
   const markInquired = useMarkPipeline('inquired')
   const paste = usePasteJob()
+  const readLink = useReadLink()
+  const [linkNote, setLinkNote] = useState('')
   const error = paste.error instanceof ApiError ? paste.error : null
+
+  // 004 US5: the server reads the link only when the site allows it; the person checks the
+  // fields it fills and saves, or pastes the description when it could not be read
+  async function readTheLink() {
+    setLinkNote('')
+    const asked = url
+    let read
+    try {
+      read = await readLink.mutateAsync(asked)
+    } catch {
+      if (urlNow.current !== asked) return
+      setLinkNote("I couldn't read that link. Paste the job description and I'll add it.")
+      return
+    }
+    if (urlNow.current !== asked) return
+    if (read.status !== 'read' || !read.job) {
+      setLinkNote(read.message ?? "Paste the job description and I'll add it.")
+      return
+    }
+    setLinkOnly(false)
+    const kept = description.trim() !== '' // never replace what the person pasted
+    if (!kept) setDescription(read.job.description)
+    if (read.job.title && !title.trim()) setTitle(read.job.title)
+    if (read.job.company && !company.trim()) setCompany(read.job.company)
+    if (read.job.place && !location.trim()) setLocation(read.job.place)
+    setLinkNote(
+      kept
+        ? 'Read from the link. I kept the description you pasted. Check the details, then save.'
+        : 'Read from the link. Check the details, then save.',
+    )
+  }
 
   if (paste.isSuccess) {
     return (
@@ -149,7 +188,7 @@ export function PasteJobDialog({ onClose }: { onClose: () => void }) {
           followUp={followUp}
           onClose={onClose}
           onAnother={() => {
-            setUrl('')
+            changeUrl('')
             setDescription('')
             setLinkOnly(false)
             setTitle('')
@@ -159,6 +198,7 @@ export function PasteJobDialog({ onClose }: { onClose: () => void }) {
             setResume('')
             setContact({ name: '', role: '', email: '', phone: '', linkedin: '' })
             setFollowUp(FOLLOW_UP_NONE)
+            setLinkNote('')
             paste.reset()
           }}
         />
@@ -230,10 +270,24 @@ export function PasteJobDialog({ onClose }: { onClose: () => void }) {
               className={input}
               inputMode="url"
               value={url}
-              onChange={(event) => setUrl(event.target.value)}
+              onChange={(event) => changeUrl(event.target.value)}
             />
           )}
         </Field>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={url.trim() === '' || readLink.isPending}
+            onClick={() => void readTheLink()}
+          >
+            {readLink.isPending ? 'Reading the link…' : 'Read the link'}
+          </Button>
+          <p role="status" className="text-sm">
+            {linkNote}
+          </p>
+        </div>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

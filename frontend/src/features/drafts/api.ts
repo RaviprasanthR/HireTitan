@@ -17,6 +17,27 @@ export const KIND_LABEL: Record<RecipientKind, string> = {
 
 export type RecipientChoice = { contact_id: string } | { name: string; role?: string }
 
+export type Outreach = components['schemas']['OutreachOut']
+
+/** What the person recorded sending for a job (004 FR-025); refreshed with the drafts. */
+export function useOutreach(jobId: string) {
+  return useQuery({
+    queryKey: ['drafts', jobId, 'outreach'],
+    queryFn: () => apiFetch<{ items: Outreach[] }>(`/jobs/${jobId}/outreach`),
+  })
+}
+
+export function useUndoOutreach(jobId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (recordId: string) => apiFetch(`/outreach/${recordId}/undo`, { method: 'POST' }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['drafts', jobId] })
+      void client.invalidateQueries({ queryKey: ['jobs'] })
+    },
+  })
+}
+
 export function useRecipients(jobId: string) {
   return useQuery({
     queryKey: ['drafts', jobId, 'recipients'],
@@ -56,6 +77,35 @@ export function useRemoveDraft(jobId: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => apiFetch(`/drafts/${id}`, { method: 'DELETE' }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['drafts', jobId, 'list'] }),
+  })
+}
+
+export type SentInput = {
+  purpose?: 'application' | 'question'
+  contact_id?: string
+  new_contact?: { name: string; role?: string; linkedin_url?: string }
+  add_company?: boolean
+}
+
+/** The person sent a draft themselves; HireTitan only records it (004 FR-021, FR-026). */
+export function useMarkSent(jobId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...body }: SentInput & { id: string }) =>
+      apiFetch(`/drafts/${id}/sent`, { method: 'POST', json: body }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['drafts', jobId] })
+      void client.invalidateQueries({ queryKey: ['jobs'] })
+    },
+  })
+}
+
+/** "Not yet" on the "Did you send it?" card: never asked again (004 FR-020). */
+export function useDismissSent(jobId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => apiFetch(`/drafts/${id}/sent/ask-dismissed`, { method: 'POST' }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['drafts', jobId, 'list'] }),
   })
 }

@@ -144,3 +144,21 @@ async def test_US5_AS2_later_search_does_not_judge_skip_or_duplicate(env: Env) -
     assert [(j.state, j.applied_on) for j in jobs] == [("applied", TODAY)]
     assert after == before
     assert env.llm.calls == []
+
+
+async def test_004_FR017_the_channel_is_stored_and_cleared(
+    sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    async with sessions() as session:
+        job_id = await add_job(session)
+        await mark_applied(JobsRepo(session), job_id, today=TODAY, via="wellfound")
+        await session.commit()
+        row = await session.get(JobRow, job_id, populate_existing=True)
+        assert row is not None
+        assert row.applied_via == "wellfound"
+
+        await undo_applied(JobsRepo(session), job_id)
+        await session.commit()
+        row = await session.get(JobRow, job_id, populate_existing=True)
+        assert row is not None
+        assert row.applied_via is None

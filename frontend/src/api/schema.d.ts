@@ -67,7 +67,25 @@ export interface paths {
         put?: never;
         /** Start */
         post: operations["start_api_v1_assistant_conversations_post"];
-        delete?: never;
+        /** Clear */
+        delete: operations["clear_api_v1_assistant_conversations_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove */
+        delete: operations["remove_api_v1_assistant_conversations__conversation_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -139,6 +157,23 @@ export interface paths {
         get: operations["view_api_v1_assistant_conversations__conversation_id__staged_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/conversations/{conversation_id}/staged/again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Again */
+        post: operations["again_api_v1_assistant_conversations__conversation_id__staged_again_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -241,6 +276,23 @@ export interface paths {
         put?: never;
         /** Save */
         post: operations["save_api_v1_assistant_conversations__conversation_id__staged_save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/conversations/{conversation_id}/staged/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sent */
+        post: operations["sent_api_v1_assistant_conversations__conversation_id__staged_sent_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -511,6 +563,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drafts/{draft_id}/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Sent
+         * @description The person sent this draft themselves; HireTitan only records it (004 FR-021).
+         */
+        post: operations["mark_sent_api_v1_drafts__draft_id__sent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drafts/{draft_id}/sent/ask-dismissed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Sent Question
+         * @description "Not yet" on the "Did you send it?" card: it is never asked again (004 FR-020).
+         */
+        post: operations["dismiss_sent_question_api_v1_drafts__draft_id__sent_ask_dismissed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events": {
         parameters: {
             query?: never;
@@ -664,6 +756,27 @@ export interface paths {
          *     The kept job takes the stronger of the two pipeline states, with that job's date.
          */
         post: operations["merge_api_v1_jobs_duplicates__pair_id__merge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/from-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * From Link
+         * @description Read a pasted link for the person to add (004 FR-027..FR-029). Never a 5xx for a
+         *     page that cannot be read: the answer is then "paste the description".
+         */
+        post: operations["from_link_api_v1_jobs_from_link_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -873,6 +986,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{job_id}/outreach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Job Outreach */
+        get: operations["job_outreach_api_v1_jobs__job_id__outreach_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{job_id}/recheck": {
         parameters: {
             query?: never;
@@ -972,6 +1102,91 @@ export interface paths {
         get: operations["download_pdf_api_v1_jobs__job_id__tailored_resume_pdf_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mail/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Applications */
+        get: operations["list_applications_api_v1_mail_applications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mail/applications/notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notice */
+        get: operations["notice_api_v1_mail_applications_notice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mail/applications/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Seen */
+        post: operations["seen_api_v1_mail_applications_seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mail/applications/{reading_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve */
+        post: operations["resolve_api_v1_mail_applications__reading_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mail/applications/{reading_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo */
+        post: operations["undo_api_v1_mail_applications__reading_id__undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1128,6 +1343,44 @@ export interface paths {
         /** Write Name */
         put: operations["write_name_api_v1_onboarding_name_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outreach/to-ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Outreach To Ask
+         * @description Drafts to ask "Did you send it?" about in a new Mikasa conversation (004 FR-020): ready,
+         *     not marked, never asked, written at least ten minutes ago. Newest first, at most three.
+         */
+        get: operations["outreach_to_ask_api_v1_outreach_to_ask_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outreach/{record_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Outreach */
+        post: operations["undo_outreach_api_v1_outreach__record_id__undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1753,6 +2006,45 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** ApplicationList */
+        ApplicationList: {
+            /** Items */
+            items: components["schemas"]["ApplicationOut"][];
+        };
+        /** ApplicationOut */
+        ApplicationOut: {
+            /** Applied On */
+            applied_on: string | null;
+            /** Candidates */
+            candidates: components["schemas"]["CandidateOut"][];
+            /** Change */
+            change: string;
+            /** Company */
+            company: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Platform */
+            platform: string;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /** Title */
+            title: string | null;
+            /**
+             * Undo Until
+             * Format: date-time
+             */
+            undo_until: string;
+            /** Undone */
+            undone: boolean;
+        };
         /** AppliedIn */
         AppliedIn: {
             /** Applied On */
@@ -1786,6 +2078,16 @@ export interface components {
         Body_upload_resume_api_v1_resumes_post: {
             /** File */
             file: string;
+        };
+        /** CandidateOut */
+        CandidateOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
         };
         /** CertificationModel */
         CertificationModel: {
@@ -2262,6 +2564,11 @@ export interface components {
         };
         /** DraftOut */
         DraftOut: {
+            /**
+             * Ask Sent
+             * @default false
+             */
+            ask_sent: boolean;
             /** Chars */
             chars: number;
             /** Cited Facts */
@@ -2285,6 +2592,8 @@ export interface components {
             /** Paused Reason */
             paused_reason: string | null;
             recipient: components["schemas"]["RecipientOut"];
+            /** Sent On */
+            sent_on?: string | null;
             /** Source */
             source: ("ai" | "fallback") | null;
             /**
@@ -2382,6 +2691,24 @@ export interface components {
              */
             title: string;
         };
+        /** FromLinkIn */
+        FromLinkIn: {
+            /** Url */
+            url: string;
+        };
+        /** FromLinkOut */
+        FromLinkOut: {
+            job?: components["schemas"]["LinkJobOut"] | null;
+            /** Message */
+            message?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "paste_needed";
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2445,6 +2772,8 @@ export interface components {
         JobCardOut: {
             /** Applied On */
             applied_on: string | null;
+            /** Applied Via */
+            applied_via?: string | null;
             /** Company Id */
             company_id?: string | null;
             /** Company Name */
@@ -2462,6 +2791,8 @@ export interface components {
             id: string;
             /** Inquired On */
             inquired_on: string | null;
+            /** Inquired Via */
+            inquired_via?: string | null;
             interview?: components["schemas"]["InterviewSummaryOut"] | null;
             /** Listed */
             listed: boolean;
@@ -2479,6 +2810,11 @@ export interface components {
             resume?: components["schemas"]["ResumeChoiceOut"];
             /** Role */
             role: string;
+            /**
+             * Source Tag
+             * @default search
+             */
+            source_tag: string;
             /** Sources */
             sources: components["schemas"]["hiretitan__search__api__models__SourceOut"][];
             /** State */
@@ -2499,6 +2835,8 @@ export interface components {
         JobDetailOut: {
             /** Applied On */
             applied_on: string | null;
+            /** Applied Via */
+            applied_via?: string | null;
             /** Canonical Url */
             canonical_url: string | null;
             /** City */
@@ -2532,6 +2870,8 @@ export interface components {
             }[];
             /** Inquired On */
             inquired_on: string | null;
+            /** Inquired Via */
+            inquired_via?: string | null;
             interview?: components["schemas"]["InterviewSummaryOut"] | null;
             /** Listed */
             listed: boolean;
@@ -2542,6 +2882,8 @@ export interface components {
              * @default false
              */
             may_have_closed: boolean;
+            /** Pay Text */
+            pay_text?: string | null;
             /** Posted At */
             posted_at: string | null;
             /** Restored */
@@ -2551,6 +2893,11 @@ export interface components {
             role: string;
             /** Skills Found */
             skills_found: string[];
+            /**
+             * Source Tag
+             * @default search
+             */
+            source_tag: string;
             /** Sources */
             sources: components["schemas"]["hiretitan__search__api__models__SourceOut"][];
             /** State */
@@ -2588,6 +2935,23 @@ export interface components {
             missing: components["schemas"]["MissingOut"][];
             /** Score */
             score: number;
+        };
+        /** LinkJobOut */
+        LinkJobOut: {
+            /** Company */
+            company: string | null;
+            /** Description */
+            description: string;
+            /** Place */
+            place: string | null;
+            /** Signals */
+            signals: {
+                [key: string]: unknown;
+            }[];
+            /** Title */
+            title: string | null;
+            /** Url */
+            url: string;
         };
         /** LinkModel */
         LinkModel: {
@@ -2745,10 +3109,25 @@ export interface components {
             /** Display Name */
             display_name: string;
         };
+        /** NewContactIn */
+        NewContactIn: {
+            /** Linkedin Url */
+            linkedin_url?: string | null;
+            /** Name */
+            name: string;
+            /** Role */
+            role?: string | null;
+        };
         /** NewSender */
         NewSender: {
             /** Address */
             address: string;
+            /**
+             * Purpose
+             * @default job_alert
+             * @enum {string}
+             */
+            purpose: "job_alert" | "application_update";
         };
         /** NoteIn */
         NoteIn: {
@@ -2764,6 +3143,11 @@ export interface components {
             /** Updated At */
             updated_at: string | null;
         };
+        /** Notice */
+        Notice: {
+            /** Count */
+            count: number;
+        };
         /** OnboardingOut */
         OnboardingOut: {
             /** Active Run Id */
@@ -2778,10 +3162,40 @@ export interface components {
              */
             step: 1 | 2 | 3 | 4 | "done";
         };
+        /** OutreachList */
+        OutreachList: {
+            /** Items */
+            items: components["schemas"]["OutreachOut"][];
+        };
+        /** OutreachOut */
+        OutreachOut: {
+            /** Channel */
+            channel: string;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Draft Id */
+            draft_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Purpose */
+            purpose: string | null;
+            /**
+             * Sent On
+             * Format: date
+             */
+            sent_on: string;
+            /** Undone */
+            undone: boolean;
+        };
         /** PasteOut */
         PasteOut: {
             /** Applied On */
             applied_on: string | null;
+            /** Applied Via */
+            applied_via?: string | null;
             /** Canonical Url */
             canonical_url: string | null;
             /** City */
@@ -2815,6 +3229,8 @@ export interface components {
             }[];
             /** Inquired On */
             inquired_on: string | null;
+            /** Inquired Via */
+            inquired_via?: string | null;
             interview?: components["schemas"]["InterviewSummaryOut"] | null;
             /** Listed */
             listed: boolean;
@@ -2827,6 +3243,8 @@ export interface components {
             may_have_closed: boolean;
             /** Merged Into */
             merged_into: string | null;
+            /** Pay Text */
+            pay_text?: string | null;
             /** Posted At */
             posted_at: string | null;
             /** Restored */
@@ -2836,6 +3254,11 @@ export interface components {
             role: string;
             /** Skills Found */
             skills_found: string[];
+            /**
+             * Source Tag
+             * @default search
+             */
+            source_tag: string;
             /** Sources */
             sources: components["schemas"]["hiretitan__search__api__models__SourceOut"][];
             /** State */
@@ -3182,6 +3605,24 @@ export interface components {
             subtitle?: string | null;
             /** Title */
             title: string;
+        };
+        /** Resolve */
+        Resolve: {
+            /**
+             * Add As New
+             * @default false
+             */
+            add_as_new: boolean;
+            /** Job Id */
+            job_id?: string | null;
+        };
+        /** Resolved */
+        Resolved: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
         };
         /**
          * ResumeChoiceOut
@@ -3625,6 +4066,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Purpose */
+            purpose: string;
             /** Site */
             site: string;
         };
@@ -3632,6 +4075,21 @@ export interface components {
         SenderSwitch: {
             /** Enabled */
             enabled: boolean;
+        };
+        /** SentOut */
+        SentOut: {
+            /** Job State */
+            job_state: string;
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
+            /**
+             * Undo Until
+             * Format: date-time
+             */
+            undo_until: string;
         };
         /** SignalOut */
         SignalOut: {
@@ -3653,6 +4111,8 @@ export interface components {
         StagedOut: {
             /** Already Saved */
             already_saved: boolean;
+            /** Company */
+            company?: string | null;
             /** Draft Ref */
             draft_ref: string | null;
             /** Job Ref */
@@ -3665,7 +4125,9 @@ export interface components {
              * Step
              * @enum {string}
              */
-            step: "need_post" | "need_details" | "need_kind" | "drafting" | "ask_save" | "done";
+            step: "need_post" | "need_details" | "need_kind" | "drafting" | "ask_save" | "ask_sent";
+            /** Title */
+            title?: string | null;
         };
         /** StartCheckBody */
         StartCheckBody: {
@@ -3802,6 +4264,34 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** ToAskList */
+        ToAskList: {
+            /** Items */
+            items: components["schemas"]["ToAskOut"][];
+        };
+        /** ToAskOut */
+        ToAskOut: {
+            /** Company Name */
+            company_name: string;
+            /**
+             * Draft Id
+             * Format: uuid
+             */
+            draft_id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Job Title */
+            job_title: string;
+            /** Kind */
+            kind: string;
+            /** Recipient Contact Id */
+            recipient_contact_id: string | null;
+            /** Recipient Name */
+            recipient_name: string | null;
+        };
         /** TurnIn */
         TurnIn: {
             /**
@@ -3811,6 +4301,11 @@ export interface components {
             page: string;
             /** Text */
             text: string;
+        };
+        /** UndoOut */
+        UndoOut: {
+            /** Job Id */
+            job_id: string | null;
         };
         /** UndoneOut */
         UndoneOut: {
@@ -3909,6 +4404,31 @@ export interface components {
         hiretitan__assistant__api__staged__SavedOut: {
             /** Summary */
             summary: string;
+        };
+        /**
+         * SentIn
+         * @description The answer to "Did you send it?"; an email's yes also says what it was (004 FR-022).
+         */
+        hiretitan__assistant__api__staged__SentIn: {
+            /** Purpose */
+            purpose?: ("application" | "question") | null;
+            /** Sent */
+            sent: boolean;
+        };
+        /** SentIn */
+        hiretitan__drafts__api__drafts__SentIn: {
+            /**
+             * Add Company
+             * @default false
+             */
+            add_company: boolean;
+            /** Contact Id */
+            contact_id?: string | null;
+            new_contact?: components["schemas"]["NewContactIn"] | null;
+            /** Purpose */
+            purpose?: ("application" | "question") | null;
+            /** Sent On */
+            sent_on?: string | null;
         };
         /** SavedOut */
         hiretitan__preferences__api__router__SavedOut: {
@@ -4145,6 +4665,53 @@ export interface operations {
             };
         };
     };
+    clear_api_v1_assistant_conversations_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_api_v1_assistant_conversations__conversation_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     messages_api_v1_assistant_conversations__conversation_id__messages_get: {
         parameters: {
             query?: never;
@@ -4266,6 +4833,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StagedOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    again_api_v1_assistant_conversations__conversation_id__staged_again_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StagedOut"];
                 };
             };
             /** @description Validation Error */
@@ -4458,6 +5056,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["hiretitan__assistant__api__staged__SavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sent_api_v1_assistant_conversations__conversation_id__staged_sent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["hiretitan__assistant__api__staged__SentIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -5132,6 +5765,70 @@ export interface operations {
             };
         };
     };
+    mark_sent_api_v1_drafts__draft_id__sent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["hiretitan__drafts__api__drafts__SentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_sent_question_api_v1_drafts__draft_id__sent_ask_dismissed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     events_api_v1_events_get: {
         parameters: {
             query?: never;
@@ -5461,6 +6158,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DuplicatePairOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    from_link_api_v1_jobs_from_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FromLinkOut"];
                 };
             };
             /** @description Validation Error */
@@ -6033,6 +6763,37 @@ export interface operations {
             };
         };
     };
+    job_outreach_api_v1_jobs__job_id__outreach_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutreachList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     recheck_api_v1_jobs__job_id__recheck_post: {
         parameters: {
             query?: never;
@@ -6307,6 +7068,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_applications_api_v1_mail_applications_get: {
+        parameters: {
+            query?: {
+                unseen?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    notice_api_v1_mail_applications_notice_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notice"];
+                };
+            };
+        };
+    };
+    seen_api_v1_mail_applications_seen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resolve_api_v1_mail_applications__reading_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reading_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Resolve"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Resolved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_api_v1_mail_applications__reading_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reading_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UndoOut"];
                 };
             };
             /** @description Validation Error */
@@ -6623,6 +7519,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NameOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    outreach_to_ask_api_v1_outreach_to_ask_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToAskList"];
+                };
+            };
+        };
+    };
+    undo_outreach_api_v1_outreach__record_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

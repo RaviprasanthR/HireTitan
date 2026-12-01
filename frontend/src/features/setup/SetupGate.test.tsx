@@ -161,7 +161,7 @@ describe('SetupGate', () => {
     const close = screen.getByRole('link', { name: 'Close settings' })
     expect(close).toHaveAttribute('href', '/')
     expect(close.querySelector('svg')).not.toBeNull() // the cross icon
-    expect(close).toHaveClass('text-danger') // red, top right of the card
+    expect(close).toHaveClass('ht-close-button') // red, top right of the card
     expect(screen.queryByText('Back to setup')).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
   })

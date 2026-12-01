@@ -5,6 +5,7 @@ import { ApiError } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { useJobChoices, useQuickActions, type QuickAction } from './api'
 import type { QuickStatus } from './changes'
+import { chip, MikasaSays } from './MikasaSays'
 
 const field =
   'w-full rounded-lg border border-slate bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/60'
@@ -31,23 +32,20 @@ function problemText(error: unknown): string {
 
 /**
  * The chat's first way in (FR-029, amended 2026-11-24): five quick actions, each with a small
- * form. They run HireTitan's own actions; nothing here calls the AI.
+ * form. They run HireTitan's own actions; nothing here calls the AI. Shown as Mikasa's message in
+ * the chat, and hidden while the person types (Ravi, 2026-11-28).
  */
 export function QuickActions({
-  disabled,
   onPick,
   onTypeInstead,
-  typing,
 }: {
-  disabled: boolean
   onPick: (action: QuickAction) => void
   onTypeInstead: () => void
-  typing: boolean
 }) {
   const actions = useQuickActions()
   return (
-    <div className="border-t border-hairline px-3 pb-3 pt-2" aria-label="Quick actions">
-      <p className="mb-1.5 text-xs text-muted-small">What would you like to do?</p>
+    <MikasaSays label="Quick actions">
+      <p className="mb-1.5">What would you like to do?</p>
       <ul className="flex flex-wrap gap-1.5">
         {actions.data?.map((action, index) => {
           const Icon = ICONS[action.key] ?? Briefcase
@@ -59,9 +57,8 @@ export function QuickActions({
             >
               <button
                 type="button"
-                disabled={disabled}
                 onClick={() => onPick(action)}
-                className="flex items-center gap-1.5 rounded-full border border-slate bg-transparent px-3 py-1.5 text-xs transition-colors duration-[var(--ht-dur-fast)] hover:border-primary hover:bg-accent-tint disabled:pointer-events-none disabled:opacity-50"
+                className={chip}
               >
                 <Icon aria-hidden className="size-3.5 text-link" />
                 {action.label}
@@ -70,19 +67,16 @@ export function QuickActions({
           )
         })}
       </ul>
-      {!typing && (
-        <Button
-          type="button"
-          variant="link"
-          size="xs"
-          className="mt-1 h-auto px-0 text-sm text-link"
-          disabled={disabled}
-          onClick={onTypeInstead}
-        >
-          Ask something else
-        </Button>
-      )}
-    </div>
+      <Button
+        type="button"
+        variant="link"
+        size="xs"
+        className="mt-1 h-auto px-0 text-sm text-link"
+        onClick={onTypeInstead}
+      >
+        Ask something else
+      </Button>
+    </MikasaSays>
   )
 }
 

@@ -590,7 +590,14 @@ def paste_into(
             if result.merged_into is not None:
                 await session.commit()
                 return {"summary": f"{label} was already here; the link was added.", "refs": [ref]}
-            fields_now = {"state": job.state, "applied_on": None, "inquired_on": None, "extras": 0}
+            fields_now = {
+                "state": job.state,
+                "applied_on": None,
+                "inquired_on": None,
+                "applied_via": None,
+                "inquired_via": None,
+                "extras": 0,
+            }
             record = await ChangesRepo(session).save(
                 NewChange(
                     conversation_id=conversation_id,
@@ -774,6 +781,7 @@ def action_services(
     work_areas: Any,
     careers: Any,
     provider: str = "openai",
+    read_link: Any = None,
 ) -> ActionServices:
     """The services some actions need, made from the same objects the routes use (FR-006)."""
 
@@ -848,4 +856,5 @@ def action_services(
         start_mail_check=check_mail,
         careers=careers,
         rules_service=rules,
+        read_link=read_link,
     )

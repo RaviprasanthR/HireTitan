@@ -36,7 +36,7 @@ export function SetupLayout({
               to={closeTo}
               aria-label="Close settings"
               title="Back to setup"
-              className="text-danger absolute top-4 right-4 inline-flex size-9 items-center justify-center rounded-full outline-none hover:bg-danger/15 focus-visible:ring-2 focus-visible:ring-ring"
+              className="ht-close-button absolute top-4 right-4 inline-flex size-9 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X aria-hidden="true" className="size-5" strokeWidth={2.5} />
             </Link>

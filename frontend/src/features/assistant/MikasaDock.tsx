@@ -121,8 +121,8 @@ export function MikasaDock() {
         onClick={toggle}
         className={cn(
           'ht-mikasa-dock fixed bottom-[calc(var(--ht-bottom-bar)+0.75rem)] right-4 z-50 md:bottom-5 md:right-5 grid size-16 place-items-center rounded-full outline-none',
-          // open: the round accent-gradient button with the cross; closed: her face alone
-          open && 'ht-gradient-fill bg-primary text-primary-foreground',
+          // open: the round red button with the cross; closed: her face alone
+          open && 'ht-dock-close',
           'transition-[background-color,transform] duration-[var(--ht-dur-fast)] ease-[var(--ht-ease)] focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]',
         )}
       >

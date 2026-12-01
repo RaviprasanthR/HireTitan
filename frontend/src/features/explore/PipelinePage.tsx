@@ -2,6 +2,8 @@ import { Fragment, useState } from 'react'
 import { safeHttpUrl } from '@/lib/safeUrl'
 import { PipelineChart } from './PipelineChart'
 import { OverviewLayout } from '@/components/OverviewLayout'
+import { SourceTag } from '@/components/SourceTag'
+import { tagOfSourceKind } from '@/components/sourceTagKinds'
 import { Link } from 'react-router'
 import {
   ArrowUpRight,
@@ -15,6 +17,7 @@ import {
   Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ApplicationsNotice } from '@/features/home/ApplicationsNotice'
 import { ReviewNotice } from '@/features/home/ReviewNotice'
 import { InterviewPanel } from '@/features/jobs/interview/InterviewPanel'
 import { LeaveGuard } from '@/features/jobs/interview/LeaveGuard'
@@ -24,8 +27,7 @@ import { useUnsavedRegistry, type UnsavedRegistry } from '@/features/jobs/interv
 import { EditJobDialog } from '@/features/jobs/EditJobDialog'
 import { resumeName } from '@/features/jobs/resume/resumeApi'
 import { HomeTabs } from './HomeTabs'
-import { Pill } from './Pill'
-import { formatDay, sourceLabel, usePipelineJobs, useJob, type JobCard } from './api'
+import { formatDay, usePipelineJobs, useJob, type JobCard } from './api'
 
 const COLUMNS = ['Company', 'Role', 'Date', 'Status', 'Resume', 'Source'] as const
 
@@ -77,7 +79,7 @@ function Details({ id, colSpan }: { id: string; colSpan: number }) {
                 key={`${source.kind}-${source.url}`}
                 className="flex flex-wrap items-center gap-2"
               >
-                <Pill tone="grey">{sourceLabel(source.kind)}</Pill>
+                <SourceTag tag={tagOfSourceKind(source.kind)} />
                 <a
                   href={safeHttpUrl(source.url)}
                   target="_blank"
@@ -138,7 +140,6 @@ function ResumeCell({ resume }: { resume: JobCard['resume'] }) {
 function Row({ job, registry }: { job: JobCard; registry: UnsavedRegistry }) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
-  const source = job.sources[0]
   // the latest round when there is one (a failed round wins), else Applied or Inquired (FR-007)
   const status = job.interview
     ? roundStatus(job.interview.state as 'scheduled' | 'cleared' | 'failed', job.interview.round)
@@ -170,11 +171,7 @@ function Row({ job, registry }: { job: JobCard; registry: UnsavedRegistry }) {
           <ResumeCell resume={job.resume} />
         </td>
         <td role="cell" data-label="Source" className="px-3 py-2">
-          {source ? (
-            <Pill tone="grey">{sourceLabel(source.kind)}</Pill>
-          ) : (
-            <span className="text-muted-small">Not set</span>
-          )}
+          <SourceTag tag={job.source_tag} />
         </td>
         <td role="cell" className="px-3 py-2">
           <div className="flex gap-1">
@@ -271,6 +268,7 @@ export function PipelinePage() {
     <section className="ht-fit-page space-y-4">
       <h1 className="text-2xl font-semibold">Jobs</h1>
       <ReviewNotice />
+      <ApplicationsNotice />
       <LeaveGuard when={registry.any} />
       <HomeTabs />
       <OverviewLayout label="Pipeline overview" overview={<PipelineChart />} overviewFirst>

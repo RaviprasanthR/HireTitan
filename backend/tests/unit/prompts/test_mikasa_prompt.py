@@ -20,7 +20,7 @@ def prompt() -> LoadedPrompt:
 
 
 def test_FR023_prompt_loads_with_tier_fast(prompt: LoadedPrompt) -> None:
-    assert prompt.version.version == 1
+    assert prompt.version.version == 2
     assert prompt.version.tier == "fast"
     rendered = prompt.render(today="2026-11-24", page="/companies")
     assert rendered.user.strip() == (
