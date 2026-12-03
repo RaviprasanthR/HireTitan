@@ -65,7 +65,7 @@ async def test_defaults_before_first_save(client: httpx.AsyncClient) -> None:
     assert data["content"]["default_country"] == "IN"
     assert data["content"]["pay"]["currency"] == "INR"
     assert sorted(data["content"]["work_modes"]) == ["hybrid", "onsite", "remote"]
-    assert data["suggestions"] == {"target_roles": [], "key_skills": []}
+    assert data["suggestions"] == {"target_roles": [], "key_skills": [], "years_experience": None}
 
 
 async def test_US2_AS2_put_then_get_roundtrip(client: httpx.AsyncClient) -> None:
@@ -120,7 +120,9 @@ async def test_suggestions_come_from_the_profile(
 
     got = (await client.get("/api/v1/preferences")).json()
 
-    assert got["suggestions"] == {"target_roles": ["Platform Engineer"], "key_skills": ["Go"]}
+    ideas = got["suggestions"]
+    assert (ideas["target_roles"], ideas["key_skills"]) == (["Platform Engineer"], ["Go"])
+    assert float(ideas["years_experience"]) >= 6  # a current job since January 2020
     assert got["content"]["key_skills"] == ["Python"]  # not added automatically
 
 

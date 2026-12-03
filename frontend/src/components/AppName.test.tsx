@@ -43,9 +43,13 @@ describe('AppName', () => {
 })
 
 describe('brand.css', () => {
-  it('test_FR003_logo_has_no_glow', () => {
+  it('test_FR003_logo_has_no_glow_and_the_name_is_coloured_only_on_hover', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/theme/brand.css'), 'utf8')
-    expect(css).not.toMatch(/gradient\(|drop-shadow|background-clip|text-fill-color/)
+    expect(css).not.toMatch(/drop-shadow|box-shadow|text-shadow/)
+    // the colour sweep through the name exists only inside the no-reduced-motion block
+    const sweep = css.slice(css.indexOf('Hovering the name'))
+    expect(sweep).toContain('prefers-reduced-motion: no-preference')
+    expect(css.slice(0, css.indexOf('Hovering the name'))).not.toMatch(/gradient\(/)
   })
 
   it('test_FR002_favicon_is_flat_accent', () => {

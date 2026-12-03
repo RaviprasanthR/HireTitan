@@ -19,6 +19,7 @@ from hiretitan.preferences.application.service import (
     get_preferences,
     get_suggestions,
     save_preferences,
+    years_of_experience,
 )
 from hiretitan.preferences.domain.defaults import default_preferences
 from hiretitan.preferences.domain.model import Pay, Place, Preferences
@@ -155,3 +156,25 @@ async def test_default_country_feeds_contact_masking(
     assert region == "GB"
     masked = mask_contacts("Call me on 020 7946 0958 today", default_region=region)
     assert "7946" not in masked.text
+
+
+async def test_suggestions_include_years_of_experience_from_the_profile_dates(
+    db_session: AsyncSession,
+) -> None:
+    await make_profile(db_session)
+    repo = PreferencesRepo(db_session)
+
+    suggestions = await get_suggestions(repo, VersionsRepo(db_session), today=date(2026, 12, 1))
+
+    # Jan 2015 - Jun 2018 (42 months) and Mar 2019 - Dec 2026 (94 months) = 136 months, to half a year
+    assert suggestions.years_experience == Decimal("11.5")
+
+
+def test_years_count_overlapping_jobs_once_and_skip_undated_ones() -> None:
+    jobs = (
+        Experience(employer="A", title="a", start=YearMonth(2020, 1), end=YearMonth(2021, 12)),
+        Experience(employer="B", title="b", start=YearMonth(2021, 1), end=YearMonth(2022, 12)),
+        Experience(employer="C", title="c"),  # no dates: nothing to count
+    )
+    assert years_of_experience(jobs, date(2026, 12, 1)) == Decimal("3")  # Jan 2020 - Dec 2022
+    assert years_of_experience((), date(2026, 12, 1)) is None

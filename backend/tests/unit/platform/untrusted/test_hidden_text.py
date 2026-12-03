@@ -147,3 +147,70 @@ def test_four_point_text_is_visible_but_three_point_is_hidden(tmp_path: Path) ->
     result = analyse(make_pdf(tmp_path / "sizes.pdf", draw))
     assert "Four point footnote" in visible_text(result)
     assert "Tiny planted text" in hidden_texts(result)
+
+
+def _pdf(path: Path, draws: list[tuple[float, float, str]]) -> Path:
+    canvas = Canvas(str(path), pagesize=A4)
+    canvas.setFont("Helvetica", 10)
+    for x, y, text in draws:
+        canvas.drawString(x, y, text)
+    canvas.save()
+    return path
+
+
+def test_bullets_drawn_out_of_order_stay_under_their_job(tmp_path: Path) -> None:
+    # Some resume generators write the bullets after later sections and draw the bullet glyph as
+    # its own run; the text must still come out top to bottom, "- text" on one line.
+    path = _pdf(
+        tmp_path / "out-of-order.pdf",
+        [
+            (50, 780, "EXPERIENCE"),
+            (50, 765, "Acme Corp | Remote Jan 2026 - Jul 2026"),
+            (50, 752, "Backend Engineer"),
+            (50, 600, "EDUCATION"),
+            (50, 585, "B.E. Computer Science"),
+            (62, 738, "Built an ELT pipeline ingesting trade data"),
+            (50, 738, "-"),
+            (62, 725, "Cut batch time by 40% with parallel processing"),
+            (50, 725, "-"),
+        ],
+    )
+
+    lines = visible_text(analyse(path)).split("\n")
+
+    assert lines == [
+        "EXPERIENCE",
+        "Acme Corp | Remote Jan 2026 - Jul 2026",
+        "Backend Engineer",
+        "- Built an ELT pipeline ingesting trade data",
+        "- Cut batch time by 40% with parallel processing",
+        "EDUCATION",
+        "B.E. Computer Science",
+    ]
+
+
+def test_two_columns_are_not_interleaved(tmp_path: Path) -> None:
+    left = [(50, 780 - 14 * i, f"left line {i}") for i in range(8)]
+    right = [(320, 780 - 14 * i, f"right line {i}") for i in range(8)]
+
+    text = visible_text(analyse(_pdf(tmp_path / "columns.pdf", left + right)))
+
+    assert text.split("\n") == [f"left line {i}" for i in range(8)] + [
+        f"right line {i}" for i in range(8)
+    ]
+
+
+def test_right_aligned_dates_do_not_make_a_page_two_columns(tmp_path: Path) -> None:
+    # Dense single-column resume: every job header has its dates far to the right, and the
+    # bullets are drawn last. It must still read top to bottom.
+    draws: list[tuple[float, float, str]] = []
+    for i in range(10):
+        draws += [(50, 780 - 40 * i, f"Employer {i}"), (430, 780 - 40 * i, "Jan 2020 - Jul 2021")]
+        draws += [(50, 766 - 40 * i, f"Title {i}")]
+    for i in range(10):
+        draws += [(50, 752 - 40 * i, f"- bullet {i}")]
+
+    lines = visible_text(analyse(_pdf(tmp_path / "dense.pdf", draws))).split("\n")
+
+    assert lines[:3] == ["Employer 0 Jan 2020 - Jul 2021", "Title 0", "- bullet 0"]
+    assert lines[3].startswith("Employer 1")

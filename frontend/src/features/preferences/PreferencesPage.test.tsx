@@ -101,7 +101,9 @@ describe('PreferencesPage', () => {
       'ht-close-button',
     ) // the cross turns red under the pointer
     expect(screen.queryByRole('button', { name: "Add 'Backend Engineer'" })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: "Add 'Python'" })).toBeInTheDocument()
+    // never saved yet: key skills start from the profile (and can be removed), roles do not
+    expect(screen.getByRole('button', { name: 'Remove Python' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: "Add 'Python'" })).not.toBeInTheDocument()
   })
 
   it('US2_AS4_errors_next_to_fields', async () => {

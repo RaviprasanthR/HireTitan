@@ -457,8 +457,7 @@ describe('SearchRulesPage', () => {
     await openEditor(user)
     await waitFor(() => expect(screen.getByLabelText('Places to skip country')).toHaveValue('DE'))
 
-    await user.type(screen.getByLabelText('Places to skip city'), 'Berlin')
-    await user.click(screen.getByRole('button', { name: /add places to skip/i }))
+    await user.type(screen.getByLabelText('Places to skip city'), 'Berlin{Enter}')
     await user.click(screen.getByRole('button', { name: 'Save rules' }))
 
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))

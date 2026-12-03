@@ -12,6 +12,7 @@ white / tiny / off-page tricks cover the common attacks (the attack set guards r
 from __future__ import annotations
 
 import math
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Final
@@ -22,6 +23,7 @@ MIN_VISIBLE_SIZE: Final = 4.0
 MAX_DELTA_E: Final = 8.0
 WHITE: Final = (1.0, 1.0, 1.0)
 _LINE_TOLERANCE: Final = 3.0
+_COLUMN_GAP: Final = 20.0  # points: a gap this wide inside a row may be the gap between columns
 
 Char = dict[str, Any]
 Rgb = tuple[float, float, float]
@@ -187,10 +189,47 @@ def detect_hidden(pdf: PDF) -> HiddenText:
     return HiddenText(visible, hidden_runs, len(pdf.pages))
 
 
+def _rows(chars: list[Char]) -> list[list[Char]]:
+    rows: list[list[Char]] = []
+    for char in sorted(chars, key=lambda c: c["top"]):
+        if rows and abs(char["top"] - rows[-1][0]["top"]) <= _LINE_TOLERANCE:
+            rows[-1].append(char)
+        else:
+            rows.append([char])
+    return [sorted(row, key=lambda c: c["x0"]) for row in rows]
+
+
+def _has_columns(rows: list[list[Char]]) -> bool:
+    """True when most rows share one wide gap at the same place: two columns, which only the
+    PDF's own order reads correctly. A few right-aligned dates do not make columns."""
+    places: Counter[int] = Counter()
+    for row in rows:
+        for before, after in zip(row, row[1:], strict=False):
+            if after["x0"] - before["x1"] > _COLUMN_GAP:
+                places[int((before["x1"] + after["x0"]) / 20)] += 1
+    return bool(places) and max(places.values()) >= max(8, int(len(rows) * 0.4))
+
+
+def _reading_order(chars: list[Char]) -> list[Char]:
+    """Top to bottom, left to right within a line, page by page. A PDF stores text in the order
+    its generator wrote it (bullets and whole sections can come last), not the order it reads.
+    shortcut: a page with columns keeps the PDF's own order, so a column heading that sits a
+    little lower than its neighbour's still reads wrong; upgrade to proper column detection."""
+    ordered: list[Char] = []
+    for page in dict.fromkeys(c["page_number"] for c in chars):
+        on_page = [c for c in chars if c["page_number"] == page]
+        rows = _rows(on_page)
+        if _has_columns(rows):
+            ordered.extend(on_page)
+        else:
+            ordered.extend(char for row in rows for char in row)
+    return ordered
+
+
 def visible_text(result: HiddenText) -> str:
     """The visible characters as text: lines in reading order, spaces at gaps."""
     lines: list[list[Char]] = []
-    for char in result.visible_chars:
+    for char in _reading_order(result.visible_chars):
         new_page = lines and lines[-1][-1]["page_number"] != char["page_number"]
         if lines and not new_page and abs(char["top"] - lines[-1][-1]["top"]) <= _LINE_TOLERANCE:
             lines[-1].append(char)

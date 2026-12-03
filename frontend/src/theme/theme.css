@@ -931,7 +931,8 @@ body {
   }
   .ht-fit-page .ht-table-scroll {
     flex: 0 1 auto;
-    min-height: 0;
+    /* never squeezed so small that an opened row hides the rows after it */
+    min-height: 28rem;
     overflow: auto;
   }
   .ht-fit-page .ht-table-scroll thead th {

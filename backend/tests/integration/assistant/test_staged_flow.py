@@ -308,6 +308,16 @@ async def test_no_deletes_the_job_and_its_draft(flow: Flow) -> None:
     assert await flow.flow.view(flow.conversation) is None
 
 
+async def test_cancelling_before_any_post_says_nothing_was_pasted(flow: Flow) -> None:
+    await flow.flow.begin(flow.conversation, "email")
+
+    await flow.flow.discard(flow.conversation)
+
+    assert (await flow.texts())[
+        -1
+    ] == "Okay, cancelled. No job post was pasted, so nothing was saved."
+
+
 async def test_a_job_the_person_already_has_is_not_staged_or_asked_about(flow: Flow) -> None:
     flow.env.llm.add(IDENTITY, IDENTITY, task="extract_posting_identity")
     await flow.flow.hold_post(flow.conversation, POST)

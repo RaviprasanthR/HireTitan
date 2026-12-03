@@ -303,9 +303,6 @@ export function SearchPanel() {
             {run && (
               <>
                 <Button asChild variant="ghost" size="sm">
-                  <Link to={`/search/runs/${run.id}`}>See the summary</Link>
-                </Button>
-                <Button asChild variant="ghost" size="sm">
                   <Link to="/search/history">Search history</Link>
                 </Button>
               </>

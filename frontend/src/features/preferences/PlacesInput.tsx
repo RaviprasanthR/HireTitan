@@ -1,6 +1,5 @@
 import { X } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { COUNTRIES } from './iso'
 import type { Place } from './preferencesForm'
 
@@ -58,7 +57,7 @@ export function PlacesInput({
         <input
           aria-label={`${label} city`}
           className={`${input} min-w-40 flex-1`}
-          placeholder="City (optional)"
+          placeholder="Type a city and press Enter"
           value={city}
           onChange={(e) => setCity(e.target.value)}
           onKeyDown={(e) => {
@@ -80,9 +79,6 @@ export function PlacesInput({
             </option>
           ))}
         </select>
-        <Button type="button" variant="outline" onClick={add}>
-          Add {label.toLocaleLowerCase()}
-        </Button>
       </div>
     </div>
   )

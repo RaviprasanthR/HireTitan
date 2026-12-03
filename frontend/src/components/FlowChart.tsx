@@ -11,6 +11,8 @@ export type FlowStep = {
   note?: string
   /** Colours the step's icon with its stage colour (DESIGN.md, Data display). */
   stage?: StageKey
+  /** A vivid colour of its own for a step that is not a pipeline stage (the search overview). */
+  tone?: string
 }
 
 /**
@@ -52,11 +54,15 @@ export function FlowChart({
                 <li
                   className="ht-flow-step flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 @3xl:block @3xl:flex-[1_1_6rem]"
                   data-stage={step.stage}
+                  data-tone={step.tone ? '' : undefined}
+                  style={step.tone ? ({ '--tone': step.tone } as React.CSSProperties) : undefined}
                   data-muted={muted || undefined}
                   data-emphasis={step.key === emphasis || undefined}
                 >
                   <span className="flex items-center gap-2 text-sm text-subtle">
-                    <Icon aria-hidden className="ht-flow-icon size-4 flex-none" />
+                    <span className="ht-flow-tile">
+                      <Icon aria-hidden className="ht-flow-icon size-4 flex-none" />
+                    </span>
                     {step.title}
                   </span>
                   <span className="ht-figure ht-flow-value text-xl leading-tight @3xl:mt-1 @3xl:block @3xl:text-2xl">

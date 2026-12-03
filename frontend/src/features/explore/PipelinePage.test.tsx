@@ -245,9 +245,7 @@ describe('PipelinePage', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     )
-    const toggle = await screen.findByRole('button', {
-      name: 'Details for Newest (Python) - Pune',
-    })
+    const toggle = await screen.findByRole('row', { name: /Newest \(Python\) - Pune at/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByText('Build services with Python.')).toBeNull()
 
@@ -311,9 +309,7 @@ describe('PipelinePage', () => {
       </QueryClientProvider>,
     )
     await user.click(
-      await screen.findByRole('button', {
-        name: 'Details for Newest (Python) - Pune',
-      }),
+      await screen.findByRole('row', { name: /Newest \(Python\) - Pune at/ }),
     )
 
     expect(await screen.findByLabelText('Contact name')).toHaveValue('Asha Rao')
@@ -354,9 +350,7 @@ describe('PipelinePage', () => {
     )
 
     await user.click(
-      await screen.findByRole('button', {
-        name: 'Details for Newest (Python) - Pune',
-      }),
+      await screen.findByRole('row', { name: /Newest \(Python\) - Pune at/ }),
     )
 
     const place = await screen.findByLabelText('Location')
@@ -654,13 +648,13 @@ describe('PipelinePage unsaved edits', () => {
   it('an opened row only shows the details; changes are made from the edit card', async () => {
     const user = userEvent.setup()
     renderOpenable()
-    await user.click(await screen.findByRole('button', { name: /Details for/ }))
+    await user.click(await screen.findByRole('row', { name: / at / }))
 
     const name = await screen.findByLabelText('Contact name')
     expect(name.hasAttribute('readonly') || name.hasAttribute('disabled')).toBe(true)
     expect(screen.queryByRole('button', { name: /^(Save|Add)/ })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /Details for/ }))
+    await user.click(screen.getByRole('row', { name: / at / }))
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Contact name')).not.toBeInTheDocument()
   })
@@ -693,7 +687,7 @@ describe('PipelinePage unsaved edits', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     )
-    await user.click(await screen.findByRole('button', { name: /Details for/ }))
+    await user.click(await screen.findByRole('row', { name: / at / }))
 
     expect(await screen.findByText('Nothing yet.')).toBeInTheDocument()
     expect(screen.queryByLabelText('Contact name')).not.toBeInTheDocument()
@@ -810,7 +804,7 @@ describe('PipelinePage unsaved edits', () => {
         </QueryClientProvider>,
       )
 
-      await user.click(await screen.findByRole('button', { name: /Details for/ }))
+      await user.click(await screen.findByRole('row', { name: / at / }))
 
       expect(await screen.findByText('Backend_2025.pdf · added 2 Oct 2026')).toBeInTheDocument()
     })

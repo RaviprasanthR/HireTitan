@@ -396,13 +396,10 @@ describe('SearchPanel', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows_the_summary_link_when_finished', async () => {
+  it('has_no_summary_link_as_the_summary_is_always_shown', async () => {
     renderPanel(run({ outcome: 'finished', batches_done: 3, companies_read: 20 }))
     expect(await screen.findByText(/Search finished/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /see the summary/i })).toHaveAttribute(
-      'href',
-      '/search/runs/s1',
-    )
+    expect(screen.queryByRole('link', { name: /see the summary/i })).toBeNull()
     expect(screen.getByRole('link', { name: /search history/i })).toHaveAttribute(
       'href',
       '/search/history',

@@ -5,8 +5,10 @@ Nothing here calls the AI or needs a profile, so it works with no key and no res
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any, Protocol
 
 from hiretitan.platform.clock import ClockPort
@@ -28,6 +30,7 @@ class StoredPreferences:
 class Suggestions:
     target_roles: tuple[str, ...]
     key_skills: tuple[str, ...]
+    years_experience: Decimal | None = None
 
 
 class PreferencesStore(Protocol):
@@ -75,8 +78,33 @@ def _recency(job: Any) -> tuple[bool, tuple[int, int]]:
     return (bool(job.current), (0, 0) if when is None else (when.year, when.month or 0))
 
 
-async def get_suggestions(store: PreferencesStore, profile: CurrentProfileReader) -> Suggestions:
-    """Ideas from the confirmed profile; the user adds them by clicking, never automatically."""
+def years_of_experience(jobs: Sequence[Any], today: date) -> Decimal | None:
+    """Months worked across the dated jobs (overlaps counted once), to the nearest half year."""
+    spans: list[tuple[int, int]] = []
+    for job in jobs:
+        if job.start is None:
+            continue
+        start = job.start.year * 12 + (job.start.month or 1)
+        now = today.year * 12 + today.month
+        end = now if job.current or job.end is None else job.end.year * 12 + (job.end.month or 12)
+        if end >= start:
+            spans.append((start, end))
+    if not spans:
+        return None
+    months, reach = 0, 0
+    for start, end in sorted(spans):
+        start = max(start, reach + 1)
+        if end >= start:
+            months += end - start + 1
+            reach = end
+    return Decimal(round(months / 12 * 2)) / 2
+
+
+async def get_suggestions(
+    store: PreferencesStore, profile: CurrentProfileReader, *, today: date | None = None
+) -> Suggestions:
+    """Ideas from the confirmed profile: the form starts from them until the person first saves
+    (they can change or clear any of it); a saved choice is never overwritten."""
     content = await get_current_profile(profile)
     if content is None:
         return Suggestions((), ())
@@ -95,4 +123,5 @@ async def get_suggestions(store: PreferencesStore, profile: CurrentProfileReader
         if _key(skill) not in taken:
             taken.add(_key(skill))
             skills.append(skill)
-    return Suggestions(roles, tuple(skills[:MAX_SKILL_SUGGESTIONS]))
+    years = years_of_experience(content.experience, today or date.today())
+    return Suggestions(roles, tuple(skills[:MAX_SKILL_SUGGESTIONS]), years)

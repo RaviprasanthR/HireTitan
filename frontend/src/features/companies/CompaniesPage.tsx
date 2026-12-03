@@ -446,7 +446,8 @@ function HeaderRow({ sort, onSort }: { sort: Sort; onSort: (key: SortKey) => voi
     )
   }
   return (
-    <div className={`ht-thead-row hidden px-3 py-3 [scrollbar-gutter:stable] ${COLUMNS}`}>
+    // inside the list's own scroll container and sticky, so it is exactly as wide as the rows
+    <div className={`ht-thead-row sticky top-0 z-10 hidden px-3 py-3 ${COLUMNS}`}>
       {button('name', 'Company')}
       {button('city', 'Location')}
       {button('pipeline', 'Pipeline')}
@@ -524,9 +525,11 @@ export function CompaniesPage() {
             </Button>
           )}
         </div>
-        {loaded && <HeaderRow sort={sort} onSort={sortBy} />}
       </div>
-      <div className="min-h-48 flex-1 overflow-y-auto [scrollbar-gutter:stable]">{body}</div>
+      <div className="min-h-48 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+        {loaded && <HeaderRow sort={sort} onSort={sortBy} />}
+        {body}
+      </div>
       {adding && <AddCompanyDialog onClose={() => setAdding(false)} />}
     </section>
   )

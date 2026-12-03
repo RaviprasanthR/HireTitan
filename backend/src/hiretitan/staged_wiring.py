@@ -322,14 +322,15 @@ class StagedFlowImpl:
             row = await session.get(StagedRow, conversation_id)
             if row is None:
                 return
+            if row.job_id is None:  # cancelled before any post was pasted: nothing to say was lost
+                said = "Okay, cancelled. No job post was pasted, so nothing was saved."
+            elif row.kind is None:  # a post was pasted but no draft was asked for yet
+                said = "Okay, I did not save the job."
+            else:
+                said = "Okay, I did not save the job, and the draft is gone too."
             await self._drop_held(session, conversation_id)
             await session.delete(row)
-            await MessagesRepo(session).append(
-                conversation_id,
-                author="mikasa",
-                text="Okay, I did not save the job, and the draft is gone too.",
-                now=at,
-            )
+            await MessagesRepo(session).append(conversation_id, author="mikasa", text=said, now=at)
             await session.commit()
 
     # --- helpers -----------------------------------------------------------------------------

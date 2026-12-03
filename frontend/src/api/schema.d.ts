@@ -4467,6 +4467,8 @@ export interface components {
             key_skills?: string[];
             /** Target Roles */
             target_roles?: string[];
+            /** Years Experience */
+            years_experience?: string | null;
         };
         /** TailorIn */
         TailorIn: {

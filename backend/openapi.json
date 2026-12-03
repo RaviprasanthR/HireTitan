@@ -7377,6 +7377,17 @@
             },
             "title": "Target Roles",
             "type": "array"
+          },
+          "years_experience": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years Experience"
           }
         },
         "title": "SuggestionsOut",

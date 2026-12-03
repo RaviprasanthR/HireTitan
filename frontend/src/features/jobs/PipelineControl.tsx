@@ -87,7 +87,7 @@ export function PipelineControl({
   // in a list every row has the same buttons, so say which job they are for
   const forId = compact && title ? `pipeline-for-${id}` : undefined
   return (
-    <div className={`flex flex-wrap items-end gap-2 ${className}`}>
+    <div className={`flex ${compact ? 'flex-nowrap items-center' : 'flex-wrap items-end'} gap-2 ${className}`}>
       {forId && (
         <span id={forId} className="sr-only">
           {`For: ${title}`}

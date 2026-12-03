@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useId, useState } from 'react'
 import { safeHttpUrl } from '@/lib/safeUrl'
 import { PipelineChart } from './PipelineChart'
 import { OverviewLayout } from '@/components/OverviewLayout'
@@ -7,7 +7,6 @@ import { tagOfSourceKind } from '@/components/sourceTagKinds'
 import { Link } from 'react-router'
 import {
   ArrowUpRight,
-  ChevronRight,
   ExternalLink,
   FileText,
   Laptop,
@@ -33,7 +32,7 @@ import { formatDay, usePipelineJobs, useJob, type JobCard } from './api'
 const COLUMNS = ['Company', 'Role', 'Date', 'Status', 'Resume', 'Source'] as const
 
 /** What is known about the job when the row is opened: description, places, where it came from. */
-function Details({ id, colSpan }: { id: string; colSpan: number }) {
+function Details({ id, panelId, colSpan }: { id: string; panelId: string; colSpan: number }) {
   const job = useJob(id)
   let content
   if (job.isPending) content = <p>Loading…</p>
@@ -112,7 +111,7 @@ function Details({ id, colSpan }: { id: string; colSpan: number }) {
   }
   return (
     <tr role="row">
-      <td role="cell" colSpan={colSpan} className="bg-surface px-4 py-3">
+      <td role="cell" id={panelId} colSpan={colSpan} className="bg-surface px-4 py-3">
         {content}
       </td>
     </tr>
@@ -140,6 +139,8 @@ function ResumeCell({ resume }: { resume: JobCard['resume'] }) {
 
 function Row({ job, registry }: { job: JobCard; registry: UnsavedRegistry }) {
   const [open, setOpen] = useState(false)
+  const toggle = () => setOpen((was) => !was)
+  const panelId = useId()
   const [editing, setEditing] = useState(false)
   // the latest round when there is one (a failed round wins), else Applied or Inquired (FR-007)
   const status = job.interview
@@ -149,7 +150,21 @@ function Row({ job, registry }: { job: JobCard; registry: UnsavedRegistry }) {
       : { label: 'Applied', stage: 'applied' as const }
   return (
     <Fragment>
-      <tr role="row" className="ht-row border-t border-divider align-top">
+      <tr
+        role="row"
+        tabIndex={0}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        aria-label={`${job.title} at ${job.company_name}`}
+        className={`ht-row cursor-pointer border-t border-divider align-top ${open ? 'bg-raised' : ''}`}
+        onClick={toggle}
+        onKeyDown={(event) => {
+          if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault()
+            toggle()
+          }
+        }}
+      >
         <td role="cell" className="px-3 py-2">
           {job.company_name}
         </td>
@@ -157,7 +172,8 @@ function Row({ job, registry }: { job: JobCard; registry: UnsavedRegistry }) {
           <Link
             to={`/jobs/${job.id}`}
             title={job.title}
-            className="block font-semibold text-link underline md:max-w-[18rem] md:truncate"
+            onClick={(event) => event.stopPropagation()}
+            className="inline-block max-w-full align-top font-semibold text-link underline md:max-w-[18rem] md:truncate"
           >
             {job.role}
           </Link>
@@ -174,31 +190,16 @@ function Row({ job, registry }: { job: JobCard; registry: UnsavedRegistry }) {
         <td role="cell" data-label="Source" className="px-3 py-2">
           <SourceTag tag={job.source_tag} />
         </td>
-        <td role="cell" className="px-3 py-2">
-          <div className="flex gap-1">
-            <button
-              type="button"
-              className="ht-icon-button"
-              aria-expanded={open}
-              aria-label={`Details for ${job.title}`}
-              title={open ? 'Hide details' : 'Show details'}
-              onClick={() => setOpen(!open)}
-            >
-              <ChevronRight
-                aria-hidden
-                className={`size-4 transition-transform ${open ? 'rotate-90' : ''}`}
-              />
-            </button>
-            <button
-              type="button"
-              className="ht-icon-button"
-              aria-label={`Edit ${job.title}`}
-              title="Edit (change the date, undo, or record the interviews)"
-              onClick={() => setEditing(true)}
-            >
-              <Pencil aria-hidden className="size-4" />
-            </button>
-          </div>
+        <td role="cell" className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+          <button
+            type="button"
+            className="ht-icon-button"
+            aria-label={`Edit ${job.title}`}
+            title="Edit (change the date, undo, or record the interviews)"
+            onClick={() => setEditing(true)}
+          >
+            <Pencil aria-hidden className="size-4" />
+          </button>
         </td>
       </tr>
       {editing && (
@@ -210,7 +211,7 @@ function Row({ job, registry }: { job: JobCard; registry: UnsavedRegistry }) {
           onClose={() => setEditing(false)}
         />
       )}
-      {open && <Details id={job.id} colSpan={COLUMNS.length + 1} />}
+      {open && <Details id={job.id} panelId={panelId} colSpan={COLUMNS.length + 1} />}
     </Fragment>
   )
 }

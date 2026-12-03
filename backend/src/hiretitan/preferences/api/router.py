@@ -122,6 +122,7 @@ class PreferencesModel(BaseModel):
 class SuggestionsOut(BaseModel):
     target_roles: list[str] = Field(default_factory=list)
     key_skills: list[str] = Field(default_factory=list)
+    years_experience: str | None = None  # from the profile's job dates, to half a year
 
 
 class PreferencesOut(BaseModel):
@@ -147,7 +148,11 @@ def create_preferences_router(deps: PreferencesApiDeps) -> APIRouter:
             content=PreferencesModel.from_domain(stored.content),
             saved_at=stored.saved_at,
             suggestions=SuggestionsOut(
-                target_roles=list(ideas.target_roles), key_skills=list(ideas.key_skills)
+                target_roles=list(ideas.target_roles),
+                key_skills=list(ideas.key_skills),
+                years_experience=None
+                if ideas.years_experience is None
+                else str(ideas.years_experience),
             ),
         )
 

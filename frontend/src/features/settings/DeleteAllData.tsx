@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError, apiFetch } from '@/api/client'
 import { Button } from '@/components/ui/button'
+import { forgetMikasa } from '@/features/assistant/prepared'
 
 const WORD = 'DELETE'
 
@@ -19,7 +20,10 @@ export function DeleteAllData() {
     mutationFn: () => apiFetch('/data/delete-all', { method: 'POST', json: { confirm: WORD } }),
     onSuccess: async () => {
       setOpen(false)
-      await queryClient.invalidateQueries() // the setup gate now reads step 1
+      forgetMikasa()
+      // drop everything cached (jobs, conversations, ...) and re-read what is on screen; the
+      // setup gate now reads step 1
+      await queryClient.resetQueries()
       navigate('/')
     },
     onError: (e) =>

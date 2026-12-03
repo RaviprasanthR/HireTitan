@@ -28,8 +28,29 @@
 .ht-flow-value {
   color: var(--ht-text);
 }
+/* a step with a colour of its own: its icon sits in a tinted tile and its number takes the colour */
+.ht-flow-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ht-flow-step[data-tone] .ht-flow-tile {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+}
+.ht-flow-step[data-tone] .ht-flow-icon,
+.ht-flow-step[data-tone] .ht-flow-value {
+  color: var(--tone);
+}
+.ht-flow-step[data-tone] .ht-flow-value {
+  font-weight: 600;
+}
 .ht-flow-step[data-muted] .ht-flow-value,
-.ht-flow-step[data-muted] .ht-flow-icon {
+.ht-flow-step[data-muted] .ht-flow-icon,
+.ht-flow-step[data-tone][data-muted] .ht-flow-icon,
+.ht-flow-step[data-tone][data-muted] .ht-flow-value {
   color: var(--ht-text-muted);
 }
 .ht-flow-step[data-emphasis] .ht-flow-value {

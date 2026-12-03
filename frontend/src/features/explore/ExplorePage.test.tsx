@@ -133,8 +133,8 @@ describe('ExplorePage', () => {
       'Source',
     ])
     // titles wrap on a phone and are cut short only from 768px
-    expect(within(table).getByTitle('Backend Engineer')).toHaveClass('md:truncate')
-    expect(within(table).getByTitle('Backend Engineer')).not.toHaveClass('truncate')
+    expect(within(table).getByTitle(/^Backend Engineer/)).toHaveClass('md:truncate')
+    expect(within(table).getByTitle(/^Backend Engineer/)).not.toHaveClass('truncate')
     expect(screen.getByRole('form', { name: 'Filters' })).toHaveClass('grid-cols-1', 'md:flex')
   })
 
@@ -145,35 +145,32 @@ describe('ExplorePage', () => {
     expect(table.parentElement).toHaveClass('ht-table-scroll')
   })
 
-  it('test_US2_AS3_title_opens_job_page', async () => {
+  it('test_US2_AS3_title_opens_the_posting_in_a_new_tab', async () => {
     renderPage({ jobs: [card('1', 'Backend Engineer')] })
     const table = await screen.findByRole('table', { name: 'Jobs' })
     const title = within(table).getByRole('link', { name: 'Backend Engineer' })
-    expect(title).toHaveAttribute('href', '/jobs/1')
-    expect(title).not.toHaveAttribute('target')
+    expect(title).toHaveAttribute('href', 'https://jobs.example.com/1')
+    expect(title).toHaveAttribute('target', '_blank')
+    expect(title).toHaveAttribute('rel', 'noreferrer noopener')
   })
 
-  it('a click on the title opens the job page, not the row', async () => {
+  it('a click on the title opens the posting, not the row', async () => {
     const user = userEvent.setup()
     renderPage({ jobs: [card('1', 'Backend Engineer')] })
     const table = await screen.findByRole('table', { name: 'Jobs' })
     await user.click(within(table).getByRole('link', { name: 'Backend Engineer' }))
     expect(screen.queryByText(/About Backend Engineer/)).toBeNull()
-    expect(
-      within(table).getByRole('button', { name: /show details of backend engineer/i }),
-    ).toHaveAttribute('aria-expanded', 'false')
+    expect(within(table).getByRole('row', { name: /backend engineer at/i })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
   })
 
-  it('test_US2_AS4_open_posting_new_tab_and_announced', async () => {
+  it('test_US2_AS4_no_separate_posting_icon', async () => {
     renderPage({ jobs: [card('1', 'Backend Engineer')] })
     const table = await screen.findByRole('table', { name: 'Jobs' })
-    const posting = within(table).getByRole('link', {
-      name: 'Open posting for Backend Engineer (opens in a new tab)',
-    })
-    expect(posting).toHaveAttribute('href', 'https://jobs.example.com/1')
-    expect(posting).toHaveAttribute('target', '_blank')
-    expect(posting).toHaveAttribute('rel', 'noreferrer noopener')
-    expect(posting.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(within(table).queryByRole('link', { name: /Open posting/ })).toBeNull()
+    expect(within(table).queryByRole('button', { name: /details of/i })).toBeNull()
   })
 
   it('test_FR020_no_open_posting_without_url', async () => {
@@ -181,7 +178,11 @@ describe('ExplorePage', () => {
       jobs: [card('1', 'Backend Engineer', { sources: [{ kind: 'paste', url: null }] })],
     })
     const table = await screen.findByRole('table', { name: 'Jobs' })
-    expect(within(table).getByRole('link', { name: 'Backend Engineer' })).toBeInTheDocument()
+    // with no posting to open, the title opens the job's own page
+    expect(within(table).getByRole('link', { name: 'Backend Engineer' })).toHaveAttribute(
+      'href',
+      '/jobs/1',
+    )
     expect(within(table).queryByRole('link', { name: /Open posting/ })).toBeNull()
   })
 
@@ -189,7 +190,7 @@ describe('ExplorePage', () => {
     const user = userEvent.setup()
     renderPage({ jobs: [card('1', 'Backend Engineer')] })
     const table = await screen.findByRole('table', { name: 'Jobs' })
-    await user.click(within(table).getByRole('button', { name: /Show details of/ }))
+    await user.click(within(table).getByRole('row', { name: /backend engineer at/i }))
 
     const rows = within(table).getAllByRole('row')
     expect(rows).toHaveLength(3)
@@ -228,7 +229,7 @@ describe('ExplorePage', () => {
     expect(items[0]).toHaveTextContent('Matches your Python skills')
     expect(
       within(items[0] as HTMLElement).getByRole('link', { name: 'Backend Engineer' }),
-    ).toHaveAttribute('href', '/jobs/1')
+    ).toHaveAttribute('href', 'https://jobs.example.com/1')
   })
 
   it('US1_AS10_empty_state_offers_search', async () => {
@@ -484,7 +485,7 @@ describe('ExplorePage', () => {
     const user = userEvent.setup()
     const calls = renderPage({ jobs: [card('1', 'Backend Engineer')], files: [FILE] })
     const row = (await jobRows())[0] as HTMLElement
-    await user.click(within(row).getByRole('button', { name: /show details/i }))
+    await user.click(row)
 
     const select = await screen.findByRole('combobox', {
       name: 'Resume used for Backend Engineer',
@@ -510,7 +511,7 @@ describe('ExplorePage', () => {
     const user = userEvent.setup()
     const calls = renderPage({ jobs: [card('1', 'Backend Engineer')], files: [] })
     const row = (await jobRows())[0] as HTMLElement
-    await user.click(within(row).getByRole('button', { name: /show details/i }))
+    await user.click(row)
 
     expect(await screen.findByRole('button', { name: 'Pick a date' })).toBeInTheDocument()
     await waitFor(() => expect(calls.some((c) => c.path === '/resumes')).toBe(true))
@@ -536,13 +537,11 @@ describe('ExplorePage', () => {
     renderPage({ jobs: [card('1', 'Backend Engineer')] })
     const row = (await jobRows())[0] as HTMLElement
 
-    await user.click(within(row).getByRole('button', { name: /show details of backend engineer/i }))
+    await user.click(row)
     expect(await screen.findByText(/About Backend Engineer: build services/)).toBeInTheDocument()
-    expect(
-      within(row).getByRole('button', { name: /hide details of backend engineer/i }),
-    ).toHaveAttribute('aria-expanded', 'true')
+    expect(row).toHaveAttribute('aria-expanded', 'true')
 
-    await user.click(within(row).getByRole('button', { name: /hide details of backend engineer/i }))
+    await user.click(row)
     expect(screen.queryByText(/About Backend Engineer/)).not.toBeInTheDocument()
   })
 
@@ -550,7 +549,7 @@ describe('ExplorePage', () => {
     const user = userEvent.setup()
     renderPage({ jobs: [card('1', 'Backend Engineer')] })
     const row = (await jobRows())[0] as HTMLElement
-    await user.click(within(row).getByRole('button', { name: /show details/i }))
+    await user.click(row)
 
     await user.click(await screen.findByText(/About Backend Engineer: build services/))
 
@@ -568,12 +567,13 @@ describe('ExplorePage', () => {
         }),
       ],
     })
-    expect(
-      await screen.findByRole('link', { name: /^Open posting for Backend Engineer/ }),
-    ).toHaveAttribute('href', 'https://acme.example.com/first')
+    expect(await screen.findByRole('link', { name: 'Backend Engineer' })).toHaveAttribute(
+      'href',
+      'https://acme.example.com/first',
+    )
   })
 
-  it('US5_AS4_a_job_with_no_safe_link_has_no_posting_link', async () => {
+  it('US5_AS4_a_job_with_no_safe_link_opens_its_own_page', async () => {
     renderPage({
       jobs: [
         card('1', 'Backend Engineer', { sources: [] }),
@@ -581,16 +581,17 @@ describe('ExplorePage', () => {
       ],
     })
     expect(await screen.findByText('Backend Engineer')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Open posting for Backend/ })).toBeNull()
+    // with no safe posting link the title opens the job's own page
+    expect(screen.getByRole('link', { name: 'Backend Engineer' })).toHaveAttribute('href', '/jobs/1')
     // a link that is not http(s) is never made into a link
-    expect(screen.queryByRole('link', { name: /Open posting for Data/ })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Data Engineer' })).toHaveAttribute('href', '/jobs/2')
     expect(screen.queryByRole('link', { name: /javascript/ })).toBeNull()
   })
 
   it('US5_AS5_the_keyboard_opens_and_closes_a_row_and_it_is_announced', async () => {
     const user = userEvent.setup()
     renderPage({ jobs: [card('1', 'Backend Engineer')] })
-    const toggle = await screen.findByRole('button', { name: /show details of backend engineer/i })
+    const toggle = await screen.findByRole('row', { name: /backend engineer at/i })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
 
     toggle.focus()
@@ -608,7 +609,7 @@ describe('ExplorePage', () => {
     const user = userEvent.setup()
     const calls = renderPage({ jobs: [card('1', 'Backend Engineer')] })
     const row = (await jobRows())[0] as HTMLElement
-    await user.click(within(row).getByRole('button', { name: /show details/i }))
+    await user.click(row)
     await screen.findByText(/About Backend Engineer/)
 
     // one set of buttons, not two

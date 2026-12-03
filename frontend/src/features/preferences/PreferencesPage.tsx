@@ -150,6 +150,19 @@ type EmbeddedProps = {
   onSaved?: () => Promise<void>
 }
 
+/** Until the first save, years of experience and key skills start from the confirmed profile;
+ * the person can change or clear them. A saved choice is never overwritten. */
+function startingValues(data: PreferencesOut): FormValues {
+  const values = toFormValues(data.content)
+  if (data.saved_at) return values
+  const { years_experience, key_skills } = data.suggestions
+  return {
+    ...values,
+    years_experience: values.years_experience || years_experience || '',
+    key_skills: values.key_skills.length > 0 ? values.key_skills : (key_skills ?? []),
+  }
+}
+
 function PreferencesForm({
   data,
   embedded = false,
@@ -158,7 +171,7 @@ function PreferencesForm({
   const queryClient = useQueryClient()
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: toFormValues(data.content),
+    defaultValues: startingValues(data),
   })
   const [savedAt, setSavedAt] = useState<string | null>(data.saved_at ?? null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -259,7 +272,7 @@ function PreferencesForm({
             label="Years of experience"
             htmlFor="years_experience"
             form={form}
-            hint="Optional. You type this; it is never taken from your resume."
+            hint="Worked out from the job dates in your profile. Change it if it is not right."
           >
             <input
               id="years_experience"

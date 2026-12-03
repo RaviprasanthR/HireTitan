@@ -46,7 +46,11 @@ beforeEach(() => {
         return json({
           content: defaults,
           saved_at: null,
-          suggestions: { target_roles: ['Backend Engineer'], key_skills: [] },
+          suggestions: {
+            target_roles: ['Backend Engineer'],
+            key_skills: ['Python', 'Go'],
+            years_experience: '4.5',
+          },
         })
       }
       if (url.endsWith('/onboarding')) {
@@ -84,6 +88,28 @@ function renderStep() {
 }
 
 describe('PreferencesStep', () => {
+  it('starts years of experience and key skills from the profile, to be changed or cleared', async () => {
+    const user = userEvent.setup()
+    renderStep()
+
+    expect(await screen.findByLabelText('Years of experience')).toHaveValue(4.5)
+    expect(screen.getByRole('button', { name: /Remove Python/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Remove Go/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Remove Go/ }))
+    expect(screen.queryByRole('button', { name: /Remove Go/ })).not.toBeInTheDocument()
+  })
+
+  it('a preferred location is added with Enter, with no Add button', async () => {
+    const user = userEvent.setup()
+    renderStep()
+
+    await user.type(await screen.findByLabelText('Preferred location city'), 'Chennai{Enter}')
+
+    expect(screen.getByRole('button', { name: 'Remove Chennai, IN' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Add preferred location/ })).not.toBeInTheDocument()
+  })
+
+
   it('shows_the_card_heading_and_the_finish_button', async () => {
     renderStep()
     expect(

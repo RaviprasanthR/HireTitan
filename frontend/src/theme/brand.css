@@ -1,5 +1,5 @@
 /* The brand (DESIGN.md, Logo): the mark in the flat lavender accent, the name in solid text. No
-   gradient and no glow (2026-11-25, replacing the gradient brand of 2026-11-15). */
+   glow, and no gradient at rest; the name takes a colour sweep only on hover (below). */
 .ht-wordmark {
   color: var(--ht-text);
 }
@@ -37,5 +37,32 @@
     to {
       transform: perspective(300px) rotateY(360deg);
     }
+  }
+}
+
+/* Hovering the name sends a band of colour through the letters, left to right, and the name settles
+   back to plain text. The text stays real text (selectable, readable); only its paint moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .ht-appname .ht-wordmark {
+    background-image: linear-gradient(
+      100deg,
+      var(--ht-text) 0%,
+      var(--ht-text) 38%,
+      #c2a8f8 44%,
+      #82aef7 50%,
+      #5eead4 56%,
+      var(--ht-text) 62%,
+      var(--ht-text) 100%
+    );
+    background-size: 280% 100%;
+    background-position: 100% 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background-position 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .ht-appname:hover .ht-wordmark {
+    background-position: 0% 0;
   }
 }

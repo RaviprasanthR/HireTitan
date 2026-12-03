@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CONVERSATION_KEY } from '@/features/assistant/MikasaPanel'
 import { DeleteAllData } from './DeleteAllData'
 
 let calls: { method: string; url: string; body?: string }[]
@@ -25,7 +26,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 function renderZone() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const invalidate = vi.spyOn(client, 'invalidateQueries')
+  const reset = vi.spyOn(client, 'resetQueries')
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/settings']}>
@@ -36,7 +37,7 @@ function renderZone() {
       </MemoryRouter>
     </QueryClientProvider>,
   )
-  return { invalidate }
+  return { reset, client }
 }
 
 async function openDialog() {
@@ -93,7 +94,7 @@ describe('DeleteAllData', () => {
   })
 
   it('sends the confirmation word, then goes back to the start', async () => {
-    const { invalidate } = renderZone()
+    const { reset } = renderZone()
     await openDialog()
     await userEvent.type(screen.getByLabelText(/type DELETE/i), 'DELETE')
     await userEvent.click(screen.getByRole('button', { name: 'Delete everything' }))
@@ -102,7 +103,24 @@ describe('DeleteAllData', () => {
     expect(calls).toEqual([
       { method: 'POST', url: '/api/v1/data/delete-all', body: JSON.stringify({ confirm: 'DELETE' }) },
     ])
-    expect(invalidate).toHaveBeenCalled()
+    expect(reset).toHaveBeenCalled()
+  })
+
+  it('also forgets what Mikasa knew: her remembered conversation and the jobs she had cached', async () => {
+    localStorage.setItem(CONVERSATION_KEY, 'c1')
+    const { client } = renderZone()
+    client.setQueryData(['jobs', 'assistant-choices'], [{ id: 'j1', title: 'Old job' }])
+    const closed = vi.fn()
+    window.addEventListener('mikasa:reset', closed)
+    await openDialog()
+    await userEvent.type(screen.getByLabelText(/type DELETE/i), 'DELETE')
+    await userEvent.click(screen.getByRole('button', { name: 'Delete everything' }))
+
+    expect(await screen.findByText('Home')).toBeInTheDocument()
+    expect(localStorage.getItem(CONVERSATION_KEY)).toBeNull()
+    expect(client.getQueryData(['jobs', 'assistant-choices'])).toBeUndefined()
+    expect(closed).toHaveBeenCalledTimes(1)
+    window.removeEventListener('mikasa:reset', closed)
   })
 
   it('keeps the dialog open and shows the error when it fails', async () => {
