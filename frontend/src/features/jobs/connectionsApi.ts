@@ -1,0 +1,48 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@/api/client'
+import type { components } from '@/api/schema'
+
+export type Connection = components['schemas']['ConnectionOut']
+export type RecordConnection = Partial<components['schemas']['RecordIn']>
+
+export const STATUS_LABEL: Record<Connection['status'], string> = {
+  pending: 'Pending',
+  accepted: 'Accepted',
+  messaged: 'Messaged',
+  gave_up: 'Gave up',
+}
+
+/** The job's recorded connection requests (005 FR-019). HireTitan never sends any. */
+export function useJobConnections(jobId: string) {
+  return useQuery({
+    queryKey: ['connections', 'job', jobId],
+    queryFn: () => apiFetch<Connection[]>(`/jobs/${jobId}/connections`),
+  })
+}
+
+function useRefresh(jobId: string) {
+  const client = useQueryClient()
+  return () => {
+    void client.invalidateQueries({ queryKey: ['connections'] })
+    void client.invalidateQueries({ queryKey: ['drafts', jobId] })
+    void client.invalidateQueries({ queryKey: ['jobs'] })
+  }
+}
+
+export function useRecordConnection(jobId: string) {
+  const refresh = useRefresh(jobId)
+  return useMutation({
+    mutationFn: (body: RecordConnection) =>
+      apiFetch(`/jobs/${jobId}/connections`, { method: 'POST', json: body }),
+    onSuccess: refresh,
+  })
+}
+
+/** Undo of the recording itself: 004's outreach undo, which removes the request (FR-006). */
+export function useUndoRecording(jobId: string) {
+  const refresh = useRefresh(jobId)
+  return useMutation({
+    mutationFn: (recordId: string) => apiFetch(`/outreach/${recordId}/undo`, { method: 'POST' }),
+    onSuccess: refresh,
+  })
+}

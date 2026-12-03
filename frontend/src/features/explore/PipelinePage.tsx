@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ApplicationsNotice } from '@/features/home/ApplicationsNotice'
+import { ConnectionNotices } from '@/features/home/ConnectionNotices'
 import { ReviewNotice } from '@/features/home/ReviewNotice'
 import { InterviewPanel } from '@/features/jobs/interview/InterviewPanel'
 import { LeaveGuard } from '@/features/jobs/interview/LeaveGuard'
@@ -269,6 +270,7 @@ export function PipelinePage() {
       <h1 className="text-2xl font-semibold">Jobs</h1>
       <ReviewNotice />
       <ApplicationsNotice />
+      <ConnectionNotices />
       <LeaveGuard when={registry.any} />
       <HomeTabs />
       <OverviewLayout label="Pipeline overview" overview={<PipelineChart />} overviewFirst>

@@ -41,6 +41,7 @@ from hiretitan.mail.application.ports import (
     MailUnavailableError,
     ReadEmail,
 )
+from hiretitan.mail.domain.acceptances import acceptance_in
 from hiretitan.mail.domain.alert_checks import merge
 from hiretitan.mail.domain.confirmations.email import confirmation_in
 from hiretitan.mail.domain.mime import Flat, UnreadableMessageError, flatten_message
@@ -109,6 +110,8 @@ class _Totals:
     ai_down: bool = False  # the AI could not be asked: do not try again in this check
     sites: frozenset[str] = frozenset()  # built-in sites switched on: their domains count too
     confirmation_senders: frozenset[str] = frozenset()  # addresses of confirmation senders (004)
+    connection_senders: frozenset[str] = frozenset()  # addresses that send acceptances (005)
+    acceptances: int = 0  # acceptance emails taken so far in this check
 
 
 class _Nothing(Exception):
@@ -146,6 +149,7 @@ def read_email_flat(
     site: str,
     listed: bool = True,
     confirmation_sender: bool = False,
+    connection_sender: bool = False,
 ) -> tuple[ReadEmail, Flat | None]:
     """One email in, what the fixed readers made of it, and the flattened email whenever the AI may
     read it too (FR-013b): an email from a listed sender, or site-domain mail in which a reader
@@ -158,6 +162,27 @@ def read_email_flat(
         flat = flatten_message(raw)
     except UnreadableMessageError:
         return ReadEmail(message_id, sender, received_at, "unreadable", None, [], []), None
+    if connection_sender:
+        # 005: only an acceptance is read, by a fixed reader with no AI; any other mail from this
+        # sender keeps its message id and nothing else (FR-013)
+        accepted, acceptance = acceptance_in(raw, flat)
+        if acceptance is not None:
+            words = acceptance.name + chr(10) + (acceptance.headline or "")
+            signals = [
+                {
+                    "rule_id": f.rule_id,
+                    "severity": f.severity,
+                    "excerpt": "",
+                    "location": f.location,
+                }
+                for f in screen(words)
+            ]
+            email = ReadEmail(message_id, sender, received_at, "read", "acceptance", [], signals)
+            return replace(email, acceptance=acceptance, connection=True), None
+        outcome, reader = ("unreadable", None) if accepted else ("no_jobs", "ignored")
+        return ReadEmail(
+            message_id, sender, received_at, outcome, reader, [], [], connection=True
+        ), None
     signals = _signals(flat)
     _kind, confirmation = confirmation_in(raw, flat, site, received_at)
     if confirmation is not None:  # an application, read with no AI (004 FR-004)
@@ -280,6 +305,7 @@ async def _flush(deps: CheckDeps, state: _Totals, search_run_id: UUID, check_id:
         now=deps.clock.now(),
     )
     state.emails = []
+    state.acceptances += counts.acceptances
     async with deps.sessions() as session:
         await MailChecksRepo(session).set_counts(
             check_id,
@@ -288,6 +314,7 @@ async def _flush(deps: CheckDeps, state: _Totals, search_run_id: UUID, check_id:
             read=state.read,
             unreadable=state.unreadable,
             more_remaining=state.more_remaining,
+            acceptances=state.acceptances,
         )
         await session.commit()
     await _publish(
@@ -357,6 +384,7 @@ async def _read_one(
             site,
             listed,
             raw.sender in totals.confirmation_senders,
+            raw.sender in totals.connection_senders,
         )
         if flat is not None and email.reader == PENDING:
             email = await _ask_confirmation_ai(deps, totals, email, raw.raw, flat, site)
@@ -391,6 +419,7 @@ async def _finish(
             read=totals.read,
             unreadable=totals.unreadable,
             more_remaining=totals.more_remaining,
+            acceptances=totals.acceptances,
             ended=ended,
         )
         await session.commit()
@@ -418,6 +447,9 @@ async def run_check(deps: CheckDeps, state: CheckState) -> CheckState:
             site_of = {s.address: s.site for s in senders}
             totals.confirmation_senders = frozenset(
                 s.address for s in senders if s.purpose == "application_update"
+            )
+            totals.connection_senders = frozenset(
+                s.address for s in senders if s.purpose == "connection_update"
             )
             totals.sites = frozenset(s.site for s in senders if s.built_in)
             await ConnectionRepo(session).mark_check_started(now)

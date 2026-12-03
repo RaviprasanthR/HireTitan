@@ -3,6 +3,7 @@ import { BackButton } from '@/components/BackButton'
 import { StageChip } from '@/components/StageChip'
 import { OutreachHistory } from '@/features/drafts/OutreachHistory'
 import { formatDate, newWorkMode, useJob } from '@/features/explore/api'
+import { ConnectionsSection } from './ConnectionsSection'
 import { JobDetails } from './JobDetails'
 import { LeaveGuard } from './interview/LeaveGuard'
 import { useUnsavedRegistry } from './interview/unsaved'
@@ -42,6 +43,7 @@ export function JobDetailPage() {
         {stage && <StageChip stage={stage} />}
       </header>
       <OutreachHistory jobId={id} />
+      <ConnectionsSection jobId={id} />
       <JobDetails id={id} registry={registry} />
     </section>
   )

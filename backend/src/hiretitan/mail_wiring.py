@@ -14,9 +14,11 @@ from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from hiretitan.connections_wiring import SqlAcceptanceSink
 from hiretitan.mail.application.connection import ConnectionService, Publish
 from hiretitan.mail.application.consents import PendingConsents
 from hiretitan.mail.application.ports import (
+    AcceptanceSink,
     AlreadyResolvedError,
     CheckAbandonedError,
     CheckNotReadyError,
@@ -133,7 +135,7 @@ def build_check_deps(
     return CheckDeps(
         sessions=sessions,
         reader=build_reader(settings, sessions, publish),
-        sink=SqlAlertSink(sessions, synonyms, tech_names),
+        sink=SqlAlertSink(sessions, synonyms, tech_names, SqlAcceptanceSink()),
         runs=SqlCheckRuns(sessions, enqueue),
         clock=clock,
         publish=publish,
@@ -229,10 +231,12 @@ class SqlAlertSink:
         sessions: async_sessionmaker[AsyncSession],
         synonyms: Mapping[str, tuple[str, ...]],
         tech_names: TechTable,
+        acceptances: AcceptanceSink | None = None,
     ) -> None:
         self._sessions = sessions
         self._synonyms = synonyms
         self._tech_names = tech_names
+        self._acceptances = acceptances
 
     async def store(
         self,
@@ -255,6 +259,7 @@ class SqlAlertSink:
             reads = ReadMessagesRepo(session)
             postings: list[AlertPosting] = []
             changed = 0
+            taken = 0
             for email in emails:
                 changed += await _record_application_email(session, email, mail_check_id, now)
                 message_id = await reads.record(
@@ -267,10 +272,13 @@ class SqlAlertSink:
                     email.injection_signals,
                     mail_check_id,
                     now,
-                    purpose="application_update"
+                    purpose="connection_update"
+                    if email.connection
+                    else "application_update"
                     if email.confirmation or email.application_kind
                     else "job_alert",
                 )
+                taken += await self._take_acceptance(session, email, mail_check_id, now)
                 postings.extend(
                     AlertPosting(
                         title=job.title,
@@ -306,7 +314,29 @@ class SqlAlertSink:
             possible_duplicates=counts.possible_duplicates,
             in_pipeline_titles=counts.in_pipeline_titles,
             applications_changed=changed,
+            acceptances=taken,
         )
+
+    async def _take_acceptance(
+        self, session: AsyncSession, email: ReadEmail, mail_check_id: UUID, now: datetime
+    ) -> int:
+        """One acceptance in its own savepoint: a failure skips that email, never the batch."""
+        if email.acceptance is None or self._acceptances is None:
+            return 0
+        try:
+            async with session.begin_nested():
+                outcome = await self._acceptances.take(
+                    session,
+                    message_id=email.message_id,
+                    mail_check_id=mail_check_id,
+                    received_at=email.received_at,
+                    acceptance=email.acceptance,
+                    now=now,
+                )
+        except IntegrityError as error:
+            _log.warning("acceptance skipped: %s", type(error.orig).__name__)
+            return 0
+        return 0 if outcome == "unchanged" else 1
 
 
 async def _record_application_email(

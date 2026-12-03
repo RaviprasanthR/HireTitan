@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { TypingDots } from './TypingDots'
 import { MikasaAvatar } from './MikasaAvatar'
 import { MikasaPanel } from './MikasaPanel'
+import { PREPARE_EVENT, type PreparedRequest, RESET_EVENT } from './prepared'
 
 /** How long after a page opens Mikasa asks if you need help, once per visit (sessionStorage). */
 export const GREETING_DELAY_MS = 4000
@@ -28,6 +29,24 @@ const GREETING_TEXT = 'Hi, I’m Mikasa. Need a hand with your job search?'
 export function MikasaDock() {
   const [open, setOpen] = useState(false)
   const [greeting, setGreeting] = useState<Greeting>('hidden')
+  const [prepared, setPrepared] = useState<PreparedRequest | null>(null)
+  // a Home notice asks Mikasa something for the person: open the chat and send it (005 FR-014)
+  useEffect(() => {
+    const onPrepare = (event: Event) => {
+      setPrepared((event as CustomEvent<PreparedRequest>).detail)
+      setOpen(true)
+    }
+    const onReset = () => {
+      setPrepared(null)
+      setOpen(false) // the panel unmounts, so its conversation and forms go with it
+    }
+    window.addEventListener(PREPARE_EVENT, onPrepare)
+    window.addEventListener(RESET_EVENT, onReset)
+    return () => {
+      window.removeEventListener(PREPARE_EVENT, onPrepare)
+      window.removeEventListener(RESET_EVENT, onReset)
+    }
+  }, [])
   // a short offer of help, never stealing the focus: she types for a moment (and hops to catch
   // the eye), then the words arrive; once answered, or the chat opened, it stays away this visit
   useEffect(() => {
@@ -85,7 +104,13 @@ export function MikasaDock() {
       <p role="status" className="sr-only">
         {greeting === 'shown' && !open ? GREETING_TEXT : ''}
       </p>
-      {open && <MikasaPanel onClose={() => setOpen(false)} />}
+      {open && (
+        <MikasaPanel
+          onClose={() => setOpen(false)}
+          prepared={prepared}
+          onPrepared={() => setPrepared(null)}
+        />
+      )}
       {greeting !== 'hidden' && !open && (
         // no buttons (Ravi, 2026-11-26): a click on it opens the chat (the Mikasa button does the
         // same for the keyboard), and it fades away by itself

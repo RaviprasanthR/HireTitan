@@ -17,6 +17,7 @@ from sqlalchemy.sql.elements import ColumnElement
 from hiretitan.actions.refs import Ref
 from hiretitan.actions.spec import ActionContext, ActionError, ActionSpec, ReadResult
 from hiretitan.actions.text import bounded
+from hiretitan.connections.infra.repos import ConnectionRequestsRepo
 from hiretitan.drafts.infra.repos import KeywordsRepo
 from hiretitan.search.domain.normalize import canonical_url
 from hiretitan.search.infra.interviews_repo import InterviewsRepo
@@ -150,6 +151,18 @@ async def get_job(ctx: ActionContext, args: JobArgs) -> ReadResult | ActionError
     item["sources"] = sorted(sources)
     item["link"] = bounded(row.canonical_url, 500).text or None
     item["has_description"] = bool(row.description.strip())
+    # 005: the job's connection requests, by contact ref only (002b FR-022: no names)
+    item["connections"] = [
+        {
+            "contact": str(Ref("contact", r.contact_id)) if r.contact_id else None,
+            "status": r.status,
+            "sent_on": r.sent_on.isoformat(),
+            "accepted_on": r.accepted_on.isoformat() if r.accepted_on else None,
+            "messaged_on": r.messaged_on.isoformat() if r.messaged_on else None,
+            "closed_on": r.closed_on.isoformat() if r.closed_on else None,
+        }
+        for r in await ConnectionRequestsRepo(ctx.session).for_job(row.id)
+    ]
     keywords = await KeywordsRepo(ctx.session).get(row.id)
     if keywords is not None:
         summary = bounded(keywords.role_summary, 160)

@@ -38,6 +38,19 @@ EXCLUDED: Final[Mapping[str, Excluded]] = {
     "POST /drafts/{draft_id}/sent/ask-dismissed": Excluded(
         "/", "The question under a draft is answered there."
     ),
+    # 005: connection notices are answered where they are shown
+    "POST /connections/{request_id}/notice-answered": Excluded(
+        "/", "A connection notice is answered on Home."
+    ),
+    "POST /connections/acceptances/{acceptance_id}/resolve": Excluded(
+        "/", "Which request an acceptance email was for is chosen from the notice on Home."
+    ),
+    "POST /connections/acceptances/{acceptance_id}/dismiss": Excluded(
+        "/", "An acceptance email is dismissed from the notice on Home."
+    ),
+    "POST /jobs/{job_id}/outreach": Excluded(
+        "/", "A message with no draft is recorded on its job; a draft is marked sent in chat."
+    ),
     "POST /data/delete-all": Excluded("/settings", "Delete all my data is yours to do."),
     "PUT /settings/ai-key": Excluded("/settings", "The AI key is set in Settings."),
     "DELETE /settings/ai-key": Excluded("/settings", "The AI key is removed in Settings."),

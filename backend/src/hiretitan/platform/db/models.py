@@ -20,6 +20,7 @@ MODEL_MODULES: tuple[str, ...] = (
     "hiretitan.drafts.infra.models",
     "hiretitan.mail.infra.models",
     "hiretitan.assistant.infra.models",
+    "hiretitan.connections.infra.models",
 )
 
 

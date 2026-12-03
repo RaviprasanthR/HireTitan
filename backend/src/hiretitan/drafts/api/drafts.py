@@ -29,6 +29,7 @@ from hiretitan.drafts.application.sent import (
     Purpose,
     SentError,
     SentStore,
+    record_outreach,
     record_sent,
     undo_sent,
 )
@@ -139,6 +140,14 @@ class SentIn(BaseModel):
     contact_id: UUID | None = None
     new_contact: NewContactIn | None = None  # someone not yet a contact (004 FR-024)
     add_company: bool = False  # the person agreed to add the job's company to the list
+    sent_on: date | None = None
+
+
+class OutreachIn(BaseModel):
+    """A LinkedIn message the person sent, recorded with no draft (005 R5)."""
+
+    channel: Literal["linkedin_message"]
+    contact_id: UUID | None = None
     sent_on: date | None = None
 
 
@@ -510,6 +519,30 @@ def create_drafts_router(deps: DraftsApiDeps) -> APIRouter:
                 raise _sent_problem(error) from error
             await session.commit()
         return Response(status_code=204)
+
+    @router.post("/jobs/{job_id}/outreach", status_code=201)
+    async def record_message(job_id: UUID, body: OutreachIn) -> SentOut:
+        """The person sent a LinkedIn message themselves; HireTitan only records it (005 R5)."""
+        now = deps.clock.now()
+        async with deps.sessions() as session:
+            try:
+                done = await record_outreach(
+                    sent_store(session),
+                    job_id,
+                    channel=body.channel,
+                    purpose=None,
+                    contact_id=body.contact_id,
+                    sent_on=body.sent_on,
+                    today=now.date(),
+                    now=now,
+                    recorded_by="job_page",
+                )
+            except SentError as error:
+                raise _sent_problem(error) from error
+            await session.commit()
+        return SentOut(
+            record_id=done.record_id, job_state=done.job_state, undo_until=done.undo_until
+        )
 
     @router.get("/jobs/{job_id}/outreach")
     async def job_outreach(job_id: UUID) -> OutreachList:

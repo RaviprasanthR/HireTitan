@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Any, Protocol
 from uuid import UUID
 
+from hiretitan.mail.domain.acceptances import Acceptance
 from hiretitan.mail.domain.alerts import AlertJob
 from hiretitan.mail.domain.confirmations.readers import ConfirmationJob
 
@@ -74,6 +75,7 @@ class SinkCounts:
     possible_duplicates: int = 0
     in_pipeline_titles: tuple[str, ...] = ()
     applications_changed: int = 0  # jobs created or moved to applied by confirmations (004)
+    acceptances: int = 0  # acceptance emails taken (005)
 
     @property
     def found(self) -> int:
@@ -94,6 +96,9 @@ class ReadEmail:
     # an application confirmation a fixed reader read (004); its job goes to In pipeline
     confirmation: ConfirmationJob | None = None
     application_kind: str | None = None  # "unsure": maybe an application, never marked (FR-008)
+    # 005: an acceptance a fixed reader read; `connection` marks any mail of the acceptance sender
+    acceptance: Acceptance | None = None
+    connection: bool = False
 
 
 class AlertBatchSink(Protocol):
@@ -266,6 +271,23 @@ class AlreadyResolvedError(Exception):
 
 class NotACandidateError(Exception):
     """The job chosen is not one of the jobs the confirmation could match."""
+
+
+class AcceptanceSink(Protocol):
+    """Hands one acceptance the reader found to the connections module (005 T016), inside the
+    batch's transaction. Returns the outcome: matched, ambiguous, unmatched or unchanged. Only the
+    name, headline and profile link go across, never the email."""
+
+    async def take(
+        self,
+        session: Any,
+        *,
+        message_id: str,
+        mail_check_id: UUID,
+        received_at: datetime,
+        acceptance: Acceptance,
+        now: datetime,
+    ) -> str: ...
 
 
 class ApplicationsPort(Protocol):

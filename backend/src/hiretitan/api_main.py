@@ -26,6 +26,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Lifespan, Message, Receive, Scope, Send
 
 from hiretitan.assistant_wiring import action_services, assistant_routers
+from hiretitan.connections.api.connections import ConnectionsApiDeps, create_connections_router
+from hiretitan.connections_wiring import SqlNoticeStore, SqlRequestStore
 from hiretitan.drafts.api.drafts import DraftsApiDeps, create_drafts_router
 from hiretitan.drafts.api.resumes import create_resumes_router as create_tailored_router
 from hiretitan.drafts_wiring import (
@@ -326,6 +328,15 @@ def build_app(settings: Settings | None = None) -> FastAPI:
                 contacts=SqlContacts(deps.sessions),
                 provider=provider,
                 sent=SqlSentStore,
+                clock=clock,
+            )
+        ),
+        create_connections_router(
+            ConnectionsApiDeps(
+                sessions=deps.sessions,
+                sent=SqlSentStore,
+                store=SqlRequestStore,
+                notices=SqlNoticeStore,
                 clock=clock,
             )
         ),

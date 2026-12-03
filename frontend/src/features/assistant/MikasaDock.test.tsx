@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetMikasa, prepareMikasa } from './prepared'
 import { GREETING_DELAY_MS, GREETING_SHOW_MS, GREETING_TYPING_MS, MikasaDock } from './MikasaDock'
 
 const greet = () => act(() => vi.advanceTimersByTime(GREETING_DELAY_MS))
@@ -99,5 +100,66 @@ describe('MikasaDock greeting', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mikasa' }))
     act(() => vi.advanceTimersByTime(GREETING_DELAY_MS))
     expect(screen.queryByTestId('mikasa-greeting')).toBeNull()
+  })
+})
+
+describe('MikasaDock prepared request (005 FR-014)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('opens the chat and sends a request a Home notice prepared, once', async () => {
+    const turns: string[] = []
+    const json = (body: unknown) =>
+      new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.includes('/assistant/status')) return json({ available: true, reason: null })
+        if (url.includes('/turns') && init?.method === 'POST') {
+          turns.push(String(init.body))
+          return new Response('event: done\ndata: {"text":"ok"}\n\n', {
+            headers: { 'Content-Type': 'text/event-stream' },
+          })
+        }
+        if (init?.method === 'POST') return json({ id: 'conv1' })
+        return json([])
+      }),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <MikasaDock />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    act(() => prepareMikasa({ text: 'Write a LinkedIn message to Dana Fernandes.' }))
+
+    expect(await screen.findByRole('complementary', { name: 'Mikasa' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(turns).toHaveLength(1))
+    expect(turns[0]).toContain('Write a LinkedIn message to Dana Fernandes.')
+  })
+})
+
+describe('MikasaDock reset (delete all my data)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('closes the chat when her data is wiped, so no old conversation stays on screen', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('[]', { headers: { 'Content-Type': 'application/json' } })),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <MikasaDock />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Mikasa' }))
+    expect(await screen.findByRole('complementary', { name: 'Mikasa' })).toBeInTheDocument()
+
+    act(() => forgetMikasa())
+
+    expect(screen.queryByRole('complementary', { name: 'Mikasa' })).toBeNull()
   })
 })

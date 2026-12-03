@@ -54,11 +54,13 @@ class ConnectionRepo:
             "connected_at": now,
             "last_error": None,
         }
-        # One statement, so a double click cannot hit the unique provider twice.
+        # One statement, so a double click cannot hit the unique (provider, role) twice.
         await self._session.execute(
             pg_insert(MailConnectionRow)
             .values(provider="gmail", **values)
-            .on_conflict_do_update(index_elements=[MailConnectionRow.provider], set_=values)
+            .on_conflict_do_update(
+                index_elements=[MailConnectionRow.provider, MailConnectionRow.role], set_=values
+            )
         )
         row = await self.get()
         assert row is not None
@@ -266,6 +268,7 @@ class MailChecksRepo:
         read: int,
         unreadable: int,
         more_remaining: bool,
+        acceptances: int = 0,
     ) -> None:
         """The running totals, written after every batch so the page can show progress."""
         await self._session.execute(
@@ -277,6 +280,7 @@ class MailChecksRepo:
                 emails_read=read,
                 emails_unreadable=unreadable,
                 more_remaining=more_remaining,
+                acceptances=acceptances,
             )
         )
 
@@ -290,6 +294,7 @@ class MailChecksRepo:
         unreadable: int,
         more_remaining: bool,
         ended: str,
+        acceptances: int = 0,
     ) -> None:
         await self._session.execute(
             update(MailCheckRow)
@@ -300,6 +305,7 @@ class MailChecksRepo:
                 emails_read=read,
                 emails_unreadable=unreadable,
                 more_remaining=more_remaining,
+                acceptances=acceptances,
                 ended=ended,
             )
         )

@@ -52,7 +52,7 @@ async def test_an_alert_from_an_address_not_on_the_list_but_on_a_site_domain_is_
 async def test_mail_from_a_site_that_is_not_a_job_alert_is_dropped_quietly(env: Env) -> None:
     llm = FakeLlm()  # nothing scripted: the AI must not be asked about it
     with_ai(env, llm)
-    env.add("unknown-01", as_sender="invitations@linkedin.com")  # a layout no reader knows
+    env.add("unknown-01", as_sender="messages-noreply@linkedin.com")  # a layout no reader knows
 
     run_id = await env.check()
 
@@ -69,7 +69,7 @@ async def test_mail_from_a_site_that_is_not_a_job_alert_is_dropped_quietly(env: 
 
 
 async def test_a_dropped_email_is_not_looked_at_again(env: Env) -> None:
-    env.add("unknown-01", as_sender="invitations@linkedin.com")
+    env.add("unknown-01", as_sender="messages-noreply@linkedin.com")
     await env.check()
     env.gmail.fetched.clear()
 

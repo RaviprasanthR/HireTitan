@@ -18,6 +18,7 @@ containers =
     hiretitan.search
     hiretitan.drafts
     hiretitan.assistant
+    hiretitan.connections
 layers =
     api
     (workflow)
@@ -37,6 +38,7 @@ source_modules =
     hiretitan.drafts.domain
     hiretitan.mail.domain
     hiretitan.assistant.domain
+    hiretitan.connections.domain
 forbidden_modules =
     fastapi
     starlette
@@ -168,6 +170,7 @@ forbidden_modules =
     hiretitan.drafts
     hiretitan.mail
     hiretitan.assistant
+    hiretitan.connections
     hiretitan.actions
 
 # 5. Feature 002b (FR-022, research R9): contacts and notes are the person's own data and never
@@ -271,6 +274,32 @@ source_modules =
     hiretitan.search
     hiretitan.drafts
     hiretitan.mail
+    hiretitan.connections
 forbidden_modules =
     hiretitan.assistant
     hiretitan.actions
+
+# 11. Feature 005: connections uses the drafts, search and mail modules only through their
+#     application layer (plan.md, Structure Decision).
+[importlinter:contract:connections-boundary]
+name = connections uses other modules only through their application layer
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    hiretitan.connections
+forbidden_modules =
+    hiretitan.profile
+    hiretitan.preferences
+    hiretitan.setup
+    hiretitan.search.domain
+    hiretitan.search.infra
+    hiretitan.search.workflow
+    hiretitan.search.api
+    hiretitan.drafts.domain
+    hiretitan.drafts.infra
+    hiretitan.drafts.workflow
+    hiretitan.drafts.api
+    hiretitan.mail.domain
+    hiretitan.mail.infra
+    hiretitan.mail.workflow
+    hiretitan.mail.api

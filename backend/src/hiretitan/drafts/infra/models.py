@@ -34,7 +34,7 @@ DRAFT_SOURCES = ("ai", "fallback")
 DOCUMENT_MAX_BYTES = 64 * 1024
 OUTREACH_CHANNELS = ("email", "linkedin_message", "connection_request")  # 004
 OUTREACH_PURPOSES = ("application", "question")
-RECORDED_BY = ("mikasa", "draft_page", "sent_card")
+RECORDED_BY = ("mikasa", "draft_page", "sent_card", "job_page")  # 005 adds job_page
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:

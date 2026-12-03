@@ -26,12 +26,13 @@ from hiretitan.mail.domain.senders import SITES
 from hiretitan.platform.db import APP_SCHEMA, Base, IdTimestampMixin
 
 CONNECTION_STATES = ("connected", "needs_reconnect")
-PURPOSES = ("job_alert", "application_update")  # 004 adds confirmations
+PURPOSES = ("job_alert", "application_update", "connection_update")  # 004, 005
 READING_KINDS = ("confirmation", "alert", "unsure")
 READING_CHANGES = ("created", "moved", "matched", "left_for_person", "none")
 READ_BY = ("fixed", "ai")
 READ_OUTCOMES = ("read", "no_jobs", "unreadable", "needs_ai")
 CHECK_TRIGGERS = ("daily", "button", "search_now")
+ROLES = ("job_search", "linkedin")  # 005 R6: no linkedin row means the same account
 CHECK_ENDINGS = ("finished", "stopped", "access_ended", "gmail_unavailable", "failed")
 
 
@@ -40,18 +41,20 @@ def _in(column: str, values: tuple[str, ...]) -> str:
 
 
 class MailConnectionRow(IdTimestampMixin, Base):
-    """The person's link to their mailbox. One row at most; no row means not connected."""
+    """The person's link to a mailbox, one per role (005 R6); no row means not connected."""
 
     __tablename__ = "mail_connection"
     __table_args__ = (
-        UniqueConstraint("provider"),
+        UniqueConstraint("provider", "role", name="uq_mail_connection_provider_role"),
         CheckConstraint(_in("provider", ("gmail",)), name="provider_values"),
+        CheckConstraint(_in("role", ROLES), name="role_values"),
         CheckConstraint(_in("state", CONNECTION_STATES), name="state_values"),
         CheckConstraint("char_length(address) BETWEEN 3 AND 320", name="address_length"),
         CheckConstraint("char_length(last_error) <= 300", name="last_error_length"),
     )
 
     provider: Mapped[str] = mapped_column(Text)
+    role: Mapped[str] = mapped_column(Text, server_default=text("'job_search'"))
     address: Mapped[str] = mapped_column(Text)
     state: Mapped[str] = mapped_column(Text)
     connected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -97,6 +100,8 @@ class MailCheckRow(IdTimestampMixin, Base):
             " OR emails_listed = emails_skipped + emails_read + emails_unreadable",
             name="finished_counts_add_up",
         ),
+        CheckConstraint("jsonb_typeof(accounts) = 'array'", name="accounts_array"),
+        CheckConstraint("acceptances >= 0", name="acceptances_not_negative"),
     )
 
     search_run_id: Mapped[UUID] = mapped_column(
@@ -110,6 +115,11 @@ class MailCheckRow(IdTimestampMixin, Base):
     emails_unreadable: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     more_remaining: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     ended: Mapped[str | None] = mapped_column(Text)
+    # 005 FR-024: per account {role, ended}; acceptances read in this check
+    accounts: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, server_default=text("'[]'::jsonb")
+    )
+    acceptances: Mapped[int] = mapped_column(Integer, server_default=text("0"))
 
 
 class MailReadMessageRow(IdTimestampMixin, Base):

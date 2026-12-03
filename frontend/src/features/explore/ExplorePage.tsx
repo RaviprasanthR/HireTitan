@@ -11,6 +11,7 @@ import { PasteJobDialog } from '@/features/jobs/PasteJobDialog'
 import { firstMissingStep, setupIsDone } from '@/features/home/setup'
 import { DuplicatesPanel } from './DuplicatesPanel'
 import { ApplicationsNotice } from '@/features/home/ApplicationsNotice'
+import { ConnectionNotices } from '@/features/home/ConnectionNotices'
 import { ReviewNotice } from '@/features/home/ReviewNotice'
 import { HomeTabs } from './HomeTabs'
 import { Pill } from './Pill'
@@ -394,6 +395,7 @@ export function ExplorePage() {
       </div>
       <ReviewNotice />
       <ApplicationsNotice />
+      <ConnectionNotices />
       <HomeTabs />
       {adding && <PasteJobDialog onClose={() => setAdding(false)} />}
       {setupDone && <SearchPanel />}

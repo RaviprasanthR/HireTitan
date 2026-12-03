@@ -5,6 +5,7 @@ from __future__ import annotations
 from hiretitan.actions import (
     companies,
     company_changes,
+    connections,
     contacts,
     drafts,
     interview_changes,
@@ -45,6 +46,7 @@ def build_catalogue() -> Catalogue:
         *risky_profile.CHANGES,
         *drafts.CHANGES,
         *outreach.CHANGES,
+        *connections.CHANGES,
     ):
         catalogue.register(spec)
     return catalogue

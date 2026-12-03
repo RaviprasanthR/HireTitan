@@ -5,6 +5,9 @@ draft is an application or a question (the person says which, FR-022); a referra
 LinkedIn message and a connection request a connection request, both inquiries (FR-023). A job
 already applied keeps its state; the outreach is still kept on the job. Every record can be
 undone for 7 days. Nothing here commits.
+
+005 (R3): outreach can be recorded with no draft at all, such as a connection request sent without
+a note; ``record_outreach`` is that entry point and ``record_sent`` calls it.
 """
 
 from __future__ import annotations
@@ -56,6 +59,7 @@ class Recorded:
     record_id: UUID
     job_state: str
     undo_until: datetime
+    contact_id: UUID | None = None
 
 
 class SentStore(Protocol):
@@ -70,7 +74,8 @@ class SentStore(Protocol):
     async def add_record(
         self,
         *,
-        draft: SentDraft,
+        job_id: UUID,
+        draft: SentDraft | None,
         contact_id: UUID | None,
         channel: str,
         purpose: str | None,
@@ -143,9 +148,44 @@ async def record_sent(
         raise SentError("not_found", "That draft does not exist.")
     if draft.sent_on is not None:  # a double click, or the page and Mikasa both recording it
         raise SentError("already_recorded", "This draft is already recorded as sent.")
+    recorded = await record_outreach(
+        store,
+        draft.job_id,
+        channel=CHANNEL_OF_KIND[draft.kind],
+        purpose=purpose,
+        contact_id=contact_id,
+        sent_on=sent_on,
+        today=today,
+        now=now,
+        recorded_by=recorded_by,
+        new_contact=new_contact,
+        add_company=add_company,
+        draft=draft,
+    )
+    await store.set_draft_sent(draft.id, sent_on or today)
+    return recorded
+
+
+async def record_outreach(
+    store: SentStore,
+    job_id: UUID,
+    *,
+    channel: str,
+    purpose: Purpose | None,
+    contact_id: UUID | None,
+    sent_on: date | None,
+    today: date,
+    now: datetime,
+    recorded_by: str,
+    new_contact: NewContact | None = None,
+    add_company: bool = False,
+    draft: SentDraft | None = None,
+) -> Recorded:
+    """Record outreach the person sent, with or without a draft (005 FR-003..FR-005)."""
+    if channel not in CHANNEL_OF_KIND.values():
+        raise SentError("invalid_channel", "That is not a way HireTitan records outreach.")
     if new_contact is not None and contact_id is not None:
         raise SentError("contact_or_new_contact", "Pick a contact or name a new one, not both.")
-    channel = CHANNEL_OF_KIND[draft.kind]
     if channel == "email" and purpose is None:
         raise SentError("purpose_needed", "Was the email an application or a question?")
     if channel != "email":
@@ -153,18 +193,19 @@ async def record_sent(
     day = sent_on or today
     if day > today:
         raise SentError("future_date", "The date cannot be in the future.")
-    before = await store.job_status(draft.job_id)
+    before = await store.job_status(job_id)
     if before is None:
         raise SentError("not_found", "That job does not exist.")
     if new_contact is not None:
         # FR-024: the person's own contact, added to the job's company (a same-name one is
         # reused); made only once every other check passed, so a refusal leaves nothing behind
-        contact_id = await store.contact_for_job(draft.job_id, new_contact, add_company=add_company)
+        contact_id = await store.contact_for_job(job_id, new_contact, add_company=add_company)
     target = _target(channel, purpose, before["state"])
     if target is not None:
-        await store.set_job_status(draft.job_id, target[0], day, target[1])
+        await store.set_job_status(job_id, target[0], day, target[1])
     undo_until = now + timedelta(days=UNDO_DAYS)
     record_id = await store.add_record(
+        job_id=job_id,
         draft=draft,
         contact_id=contact_id,
         channel=channel,
@@ -174,8 +215,7 @@ async def record_sent(
         before=before,
         undo_until=undo_until,
     )
-    await store.set_draft_sent(draft.id, day)
-    return Recorded(record_id, target[0] if target else before["state"], undo_until)
+    return Recorded(record_id, target[0] if target else before["state"], undo_until, contact_id)
 
 
 async def undo_sent(store: SentStore, record_id: UUID, now: datetime) -> None:

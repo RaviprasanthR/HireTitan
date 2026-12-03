@@ -1,0 +1,29 @@
+From: Someone Else via LinkedIn <invitations@linkedin.com>
+To: jobseeker@example.invalid
+Subject: Dana accepted your invitation, explore their network
+Date: Wed, 02 Dec 2026 09:30:00 +0530
+Message-ID: <synthetic-accept-name-mismatch@example.invalid>
+X-LinkedIn-Class: INVITE-ACCEPT
+X-LinkedIn-Template: email_accept_invite_single_01
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<table><tr><td><a href="https://www.linkedin.com/comm/feed/">Feed</a></td>
+<td><a href="https://www.linkedin.com/comm/messaging/">Messaging</a></td>
+<td><a href="https://www.linkedin.com/comm/mynetwork/">My Network</a></td></tr></table>
+<p>Dana has accepted your invitation</p>
+<table><tr><td><a href="https://in.linkedin.com/comm/in/dana-fernandes-4b3c2d?midToken=X&trk=eml_pic"><img src="https://media.example.invalid/p.jpg" alt=""></a></td>
+<td><a href="https://in.linkedin.com/comm/in/dana-fernandes-4b3c2d?midToken=X&trk=eml_name">Dana Fernandes</a>
+<p>Staff Engineer at Acme Corp</p></td></tr></table>
+<a href="https://www.linkedin.com/comm/messaging/compose/123?trk=btn">Message</a>
+
+<p style="font-size:12px">Suggestions from Dana's network</p>
+<table><tr><td><a href="https://in.linkedin.com/comm/in/anil-menon-9z8y7?midToken=X&trk=s1">Anil Menon</a></td></tr>
+<tr><td>Product Designer at Globex</td></tr><tr><td>3 mutual connections</td></tr>
+<tr><td><a href="https://www.linkedin.com/comm/people/invite-accept?send-invite=1">Connect</a></td></tr></table>
+<table><tr><td><a href="https://in.linkedin.com/comm/in/priya-rao-7a6b5c?midToken=X&trk=s2">Priya Rao</a></td></tr>
+<tr><td>Engineering Manager at Initech</td></tr><tr><td>5 mutual connections</td></tr></table>
+
+<p style="font-size:11px">You are receiving LinkedIn notification emails. Unsubscribe</p>
+</body></html>

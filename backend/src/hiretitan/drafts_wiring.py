@@ -14,6 +14,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from hiretitan.connections.infra.repos import ConnectionRequestsRepo
 from hiretitan.drafts.application.ports import (
     ConfirmedProfile,
     ContactInfo,
@@ -39,7 +40,7 @@ from hiretitan.search.application.discovery import add_company as add_listed_com
 from hiretitan.search.domain.contacts import check_contact, name_key
 from hiretitan.search.domain.job_state import JobState
 from hiretitan.search.domain.tech_names import TechTable
-from hiretitan.search.infra.models import CompanyRow, JobRow
+from hiretitan.search.infra.models import CompanyRow, ContactRow, JobRow
 from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
 
 
@@ -176,6 +177,19 @@ def _day(value: Any) -> date | None:
     return date.fromisoformat(value) if value else None
 
 
+async def job_company_id(session: AsyncSession, job: JobRow) -> UUID | None:
+    """The job's company, or the listed company with its name (case-insensitive)."""
+    if job.company_id is not None:
+        return job.company_id
+    known: UUID | None = await session.scalar(
+        select(CompanyRow.id).where(
+            func.lower(CompanyRow.name) == job.company_name.lower(),
+            CompanyRow.deleted_at.is_(None),
+        )
+    )
+    return known
+
+
 class SqlSentStore:
     """``SentStore`` (004 FR-020..FR-026): drafts and outreach records here, the job's status in
     the search module's table. One session, so a recording is all or nothing."""
@@ -213,7 +227,8 @@ class SqlSentStore:
     async def add_record(
         self,
         *,
-        draft: SentDraft,
+        job_id: UUID,
+        draft: SentDraft | None,
         contact_id: UUID | None,
         channel: str,
         purpose: str | None,
@@ -223,8 +238,8 @@ class SqlSentStore:
         undo_until: datetime,
     ) -> UUID:
         row = OutreachRecordRow(
-            job_id=draft.job_id,
-            draft_id=draft.id,
+            job_id=job_id,
+            draft_id=None if draft is None else draft.id,
             contact_id=contact_id,
             channel=channel,
             purpose=purpose,
@@ -235,7 +250,32 @@ class SqlSentStore:
         )
         self._session.add(row)
         await self._session.flush()
+        if channel == "connection_request":  # 005: every recorded request is followed up
+            name = await self._recipient_name(contact_id, draft)
+            if name:
+                await ConnectionRequestsRepo(self._session).add_for_record(
+                    record_id=row.id,
+                    job_id=job_id,
+                    contact_id=contact_id,
+                    contact_name=name,
+                    sent_on=sent_on,
+                )
+        elif channel == "linkedin_message" and contact_id is not None:
+            # 005 FR-008: a message to someone who accepted moves that request to Messaged
+            await ConnectionRequestsRepo(self._session).message_accepted(
+                job_id, contact_id, sent_on, undo_until
+            )
         return row.id
+
+    async def _recipient_name(self, contact_id: UUID | None, draft: SentDraft | None) -> str | None:
+        if contact_id is not None:
+            contact = await self._session.get(ContactRow, contact_id)
+            if contact is not None:
+                return contact.name
+        if draft is not None:
+            row = await self._session.get(OutreachDraftRow, draft.id)
+            return None if row is None else row.recipient_name
+        return None
 
     async def set_draft_sent(self, draft_id: UUID, sent_on: date | None) -> None:
         row = await self._session.get_one(OutreachDraftRow, draft_id)
@@ -262,6 +302,27 @@ class SqlSentStore:
         row = await self._session.get_one(OutreachRecordRow, record_id)
         row.undone_at = now
         await self._session.flush()
+        # 005 FR-006: undoing a recorded request removes it, and a contact added only for it
+        repo = ConnectionRequestsRepo(self._session)
+        request = await repo.remove_for_record(record_id)
+        if request is not None and request.contact_id is not None:
+            await self._remove_if_added_for(request.contact_id, row)
+        if row.channel == "linkedin_message" and row.contact_id is not None:
+            await repo.unmessage(row.job_id, row.contact_id, row.undo_until)  # FR-008, R5
+
+    async def _remove_if_added_for(self, contact_id: UUID, record: OutreachRecordRow) -> None:
+        # shortcut: "added for it" means made in the same transaction (now() is the transaction's
+        # start) and used by no other outreach; upgrade to a stored flag if contacts gain sources
+        contact = await self._session.get(ContactRow, contact_id)
+        if contact is None or contact.created_at != record.created_at:
+            return
+        others = await self._session.scalar(
+            select(func.count())
+            .select_from(OutreachRecordRow)
+            .where(OutreachRecordRow.contact_id == contact_id, OutreachRecordRow.id != record.id)
+        )
+        if not others:
+            await ContactsRepo(self._session).remove(contact_id)
 
     async def contact_for_job(
         self, job_id: UUID, contact: NewContact, *, add_company: bool
@@ -274,15 +335,7 @@ class SqlSentStore:
             raise SentError(
                 "invalid_contact", issues[0].message if issues else "Check the contact."
             )
-        company_id = job.company_id
-        if company_id is None:
-            known = await self._session.scalar(
-                select(CompanyRow.id).where(
-                    func.lower(CompanyRow.name) == job.company_name.lower(),
-                    CompanyRow.deleted_at.is_(None),
-                )
-            )
-            company_id = known
+        company_id = await job_company_id(self._session, job)
         if company_id is None:
             if not add_company:
                 raise SentError(

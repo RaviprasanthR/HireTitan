@@ -22,6 +22,7 @@ import { Composer } from './Composer'
 import { ConfirmCard } from './ConfirmCard'
 import { ConversationList } from './ConversationList'
 import { PasteForm } from './PasteForm'
+import type { PreparedRequest } from './prepared'
 import { MikasaAvatar } from './MikasaAvatar'
 import { QuickActions, StatusForm } from './QuickActions'
 import { SentQuestions } from './SentQuestions'
@@ -132,7 +133,15 @@ function Message({ message, acts }: { message: StoredMessage; acts: Acts }) {
 }
 
 /** Mikasa's panel: beside the page, never over it (FR-001). */
-export function MikasaPanel({ onClose }: { onClose: () => void }) {
+export function MikasaPanel({
+  onClose,
+  prepared = null,
+  onPrepared = () => undefined,
+}: {
+  onClose: () => void
+  prepared?: PreparedRequest | null
+  onPrepared?: () => void
+}) {
   const client = useQueryClient()
   const { pathname } = useLocation()
   const status = useAssistantStatus(true)
@@ -167,6 +176,13 @@ export function MikasaPanel({ onClose }: { onClose: () => void }) {
   }, [messages.data, live])
 
   const available = status.data?.available ?? false
+  // a request prepared by a Home notice is sent once, as the person's own words (005 FR-014)
+  useEffect(() => {
+    if (!prepared || !status.data) return
+    onPrepared()
+    if (status.data.available) void send(prepared.text)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prepared, status.data])
   const reason = status.data?.reason ?? null
 
   async function send(text: string) {

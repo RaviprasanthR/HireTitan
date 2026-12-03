@@ -26,7 +26,7 @@ class SenderOut(BaseModel):
     id: UUID
     address: str
     site: str
-    purpose: str  # job_alert, or application_update for confirmations (004 FR-002)
+    purpose: str  # job_alert, application_update (004 FR-002) or connection_update (005)
     built_in: bool
     enabled: bool
 

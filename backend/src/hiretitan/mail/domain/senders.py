@@ -40,7 +40,7 @@ class SenderError(ValueError):
 class SeedSender:
     site: str
     address: str
-    purpose: str = "job_alert"  # or "application_update" (004 FR-002)
+    purpose: str = "job_alert"  # or "application_update" (004 FR-002), "connection_update" (005)
 
 
 def normalize_address(raw: str) -> str:
@@ -53,7 +53,8 @@ def normalize_address(raw: str) -> str:
 
 def parse_seed(raw: Any) -> tuple[SeedSender, ...]:
     """The shipped list: ``senders`` maps a built-in site to its job-alert addresses, and
-    ``confirmations`` (004) maps a site to the addresses that send application confirmations."""
+    ``confirmations`` (004) maps a site to the addresses that send application confirmations, and
+    ``connection_updates`` (005) to those that send "accepted your invitation" mail."""
     senders = raw.get("senders") if isinstance(raw, dict) else None
     if not isinstance(senders, dict) or not senders:
         raise SenderError("The sender list must map each site to its addresses.")
@@ -62,7 +63,14 @@ def parse_seed(raw: Any) -> tuple[SeedSender, ...]:
         raise SenderError("confirmations must map each site to its addresses.")
     found: list[SeedSender] = []
     seen: set[str] = set()
-    groups = [("job_alert", senders), ("application_update", confirmations)]
+    connection_updates = raw.get("connection_updates") or {}
+    if not isinstance(connection_updates, dict):
+        raise SenderError("connection_updates must map each site to its addresses.")
+    groups = [
+        ("job_alert", senders),
+        ("application_update", confirmations),
+        ("connection_update", connection_updates),
+    ]
     for purpose, site, addresses in ((p, s, a) for p, g in groups for s, a in g.items()):
         if site not in SITES or site == "other":
             raise SenderError(f"{site!r} is not a built-in site.")

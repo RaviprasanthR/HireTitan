@@ -31,3 +31,9 @@ confirmations:
     - team@hi.wellfound.com
   workable:
     - noreply@candidates.workablemail.com
+
+# Connection updates (feature 005, FR-013): "<name> accepted your invitation" emails. Only those are
+# read; everything else this address sends (invitations received) is ignored and not stored.
+connection_updates:
+  linkedin:
+    - invitations@linkedin.com

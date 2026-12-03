@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from email import policy
 from email.message import EmailMessage
 from email.parser import BytesParser
@@ -22,6 +22,7 @@ MAX_LINES: Final = 5000
 MAX_LINE_CHARS: Final = 1000
 MAX_LINKS: Final = 500
 MAX_HIDDEN: Final = 50
+MAX_CLASS_CHARS: Final = 40
 MAX_DEPTH: Final = 100  # alert emails nest tables a dozen deep; more is hostile or broken
 MAX_TAGS: Final = 100_000
 HREF_MAX: Final = 2000
@@ -85,6 +86,7 @@ class Flat:
     lines: list[Line] = field(default_factory=list)
     links: list[Link] = field(default_factory=list)
     hidden: list[str] = field(default_factory=list)
+    linkedin_class: str | None = None  # the X-LinkedIn-Class header, the only header exposed (R1)
 
 
 def clean(text: str) -> str:
@@ -269,9 +271,11 @@ def flatten_message(raw: bytes) -> Flat:
         Exception
     ) as error:  # the parser is lenient, but a hostile message must not crash a check
         raise UnreadableMessageError("The email could not be parsed.") from error
+    linkedin_class = clean(str(message.get("X-LinkedIn-Class") or ""))[:MAX_CLASS_CHARS] or None
     if body is None or not isinstance(body, EmailMessage):
-        return Flat("none")
+        return Flat("none", linkedin_class=linkedin_class)
     content = _content(body)
-    return (
+    flat = (
         _flatten_html(content) if body.get_content_type() == "text/html" else _flatten_text(content)
     )
+    return replace(flat, linkedin_class=linkedin_class)
