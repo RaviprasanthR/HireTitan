@@ -1,12 +1,16 @@
-import { Logo } from '@/components/Logo'
 import { cn } from '@/lib/utils'
 
-/** The logo and the app name. */
+/** The Climb logo, animated once on load (the C rolls in, the L and the arrow draw, the I drops).
+ *  The app name is in the picture, so it carries the alt text. The picture has room above and
+ *  below for the drop, so it pulls into the bar's padding to keep the bar slim. */
 export function AppName({ className }: { className?: string }) {
   return (
-    <span className={cn('ht-appname inline-flex items-center gap-2', className)}>
-      <Logo className="h-[1.5em]" />
-      <span className="ht-wordmark text-xl font-bold tracking-tight">Climb</span>
+    <span className="ht-appname">
+      <img
+        src="/climb-logo-animated.svg"
+        alt="Climb"
+        className={cn('-my-2 h-12 w-auto', className)}
+      />
     </span>
   )
 }

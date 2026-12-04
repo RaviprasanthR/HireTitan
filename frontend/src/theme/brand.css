@@ -1,68 +1,7 @@
-/* The brand (DESIGN.md, Logo): the mark in the flat lavender accent, the name in solid text. No
-   glow, and no gradient at rest; the name takes a colour sweep only on hover (below). */
-.ht-wordmark {
-  color: var(--ht-text);
-}
-
-/* The logo has thickness: flat copies of the shape sit behind the front face in 3D, so a turn
-   shows a solid edge in a darker step of the accent. */
-.ht-logo-3d {
-  position: relative;
-  display: inline-block;
-  transform-style: preserve-3d;
-}
-.ht-logo-edge, .ht-logo-back {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  width: 100%;
-  fill: color-mix(in srgb, var(--ht-accent) 55%, var(--ht-background));
-}
-
-/* Hovering the logo or the name turns the logo once around its vertical axis; while a progress ring
-   or a setup step is on screen (html[data-working]) it keeps turning. Not for people who ask for
-   less motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .ht-logo-3d {
-    transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-    transform: perspective(300px) rotateY(0deg);
-  }
-  .ht-appname:hover .ht-logo-3d {
-    transform: perspective(300px) rotateY(360deg);
-  }
-  html[data-working] .ht-logo-3d {
-    animation: ht-logo-spin 2s linear infinite;
-  }
-  @keyframes ht-logo-spin {
-    to {
-      transform: perspective(300px) rotateY(360deg);
-    }
-  }
-}
-
-/* Hovering the name sends a band of colour through the letters, left to right, and the name settles
-   back to plain text. The text stays real text (selectable, readable); only its paint moves. */
-@media (prefers-reduced-motion: no-preference) {
-  .ht-appname .ht-wordmark {
-    background-image: linear-gradient(
-      100deg,
-      var(--ht-text) 0%,
-      var(--ht-text) 38%,
-      #c2a8f8 44%,
-      #82aef7 50%,
-      #5eead4 56%,
-      var(--ht-text) 62%,
-      var(--ht-text) 100%
-    );
-    background-size: 280% 100%;
-    background-position: 100% 0;
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    transition: background-position 1.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .ht-appname:hover .ht-wordmark {
-    background-position: 0% 0;
-  }
+/* The brand: the Climb logo, recoloured to the theme (text, blue and green tokens) and drawn
+   straight on the page. Flat: no badge, no glow, no gradient. The animated file plays once when
+   the page loads, so it is used only where the app opens (the setup page). */
+.ht-appname {
+  display: inline-flex;
+  align-items: center;
 }

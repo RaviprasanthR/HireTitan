@@ -5,56 +5,37 @@ import { describe, expect, it } from 'vitest'
 import { AppName } from './AppName'
 
 describe('AppName', () => {
-  it('shows the app name once', () => {
+  it('shows the animated Climb logo, named for screen readers', () => {
     render(<AppName />)
 
-    expect(screen.getAllByText('Climb')).toHaveLength(1)
+    expect(screen.getByRole('img', { name: 'Climb' })).toHaveAttribute(
+      'src',
+      '/climb-logo-animated.svg',
+    )
   })
 
-  it('shows the logo (a pin with a tie) before the name, hidden from screen readers', () => {
-    const { container } = render(<AppName />)
-
-    const logo = container.querySelector('svg[data-logo]')
-    expect(logo).not.toBeNull()
-    expect(logo).toHaveAttribute('aria-hidden', 'true')
-    expect(container.firstElementChild?.firstElementChild).toBe(logo?.closest('.ht-logo-3d'))
-  })
-
-  it('test_FR003_logo_is_flat_accent', () => {
-    const { container } = render(<AppName />)
-
-    const logo = container.querySelector('svg[data-logo]')
-    expect(logo?.querySelector('linearGradient')).toBeNull()
-    expect(logo?.querySelector('path')).toHaveAttribute('fill', 'var(--ht-accent)')
-  })
-
-  it('test_FR003_wordmark_is_solid_text', () => {
-    render(<AppName />)
-
-    expect(screen.getByText('Climb')).toHaveClass('ht-wordmark')
-  })
-
-  it('the tab shows the logo as its icon', () => {
+  it('ships the logo and the favicon', () => {
+    for (const file of ['climb-logo-animated.svg', 'favicon.svg']) {
+      expect(existsSync(resolve(process.cwd(), 'public', file))).toBe(true)
+    }
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
-
     expect(html).toContain('href="/favicon.svg"')
-    expect(existsSync(resolve(process.cwd(), 'public/favicon.svg'))).toBe(true)
-  })
-})
-
-describe('brand.css', () => {
-  it('test_FR003_logo_has_no_glow_and_the_name_is_coloured_only_on_hover', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/theme/brand.css'), 'utf8')
-    expect(css).not.toMatch(/drop-shadow|box-shadow|text-shadow/)
-    // the colour sweep through the name exists only inside the no-reduced-motion block
-    const sweep = css.slice(css.indexOf('Hovering the name'))
-    expect(sweep).toContain('prefers-reduced-motion: no-preference')
-    expect(css.slice(0, css.indexOf('Hovering the name'))).not.toMatch(/gradient\(/)
   })
 
   it('test_FR002_favicon_is_the_flat_climb_mark', () => {
     const svg = readFileSync(resolve(process.cwd(), 'public/favicon.svg'), 'utf8').toLowerCase()
     expect(svg).not.toContain('gradient')
-    expect(svg).toContain('#0e1b33') // the navy C of the Climb logo
+    expect(svg).toContain('#a99ce6') // the accent
+  })
+
+  it('the logo files use the theme colours, not the original navy', () => {
+    const svg = readFileSync(resolve(process.cwd(), 'public/climb-logo-animated.svg'), 'utf8')
+    expect(svg.toLowerCase()).toContain('#e6e8ec')
+    expect(svg.toLowerCase()).not.toContain('#0e1b33')
+  })
+
+  it('test_FR003_the_brand_has_no_glow_and_no_gradient', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/theme/brand.css'), 'utf8')
+    expect(css).not.toMatch(/drop-shadow|box-shadow|text-shadow|gradient\(/)
   })
 })

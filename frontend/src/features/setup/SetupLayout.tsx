@@ -42,7 +42,7 @@ export function SetupLayout({
             </Link>
           )}
           <header className="space-y-3">
-            <AppName className="text-3xl" />
+            <AppName className="h-24" />
             {step !== undefined && (
               <div className="space-y-1">
                 <p className="text-sm text-muted-small">

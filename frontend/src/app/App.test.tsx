@@ -17,6 +17,6 @@ describe('App', () => {
     )
     render(<App />)
     expect(await screen.findByTestId('app-root')).toBeInTheDocument()
-    expect(screen.getByText('Climb')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Climb' })).toBeInTheDocument()
   })
 })
