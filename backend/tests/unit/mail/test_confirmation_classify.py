@@ -21,6 +21,30 @@ CONFIRMATIONS = [
         ["We have received your application for Data Engineer."],
     ),
     ("Your application to Globex", ["You applied to Senior Engineer at Globex."]),
+    # LinkedIn adds "next steps" with similar jobs after the confirmation; they do not overrule it
+    (
+        "Jane, your application was sent to Acme",
+        [
+            "Your application was sent to Acme",
+            "Software Engineer",
+            "Acme · India (Remote)",
+            "Applied on November 27, 2026",
+            "Now, take these next steps for more success",
+            "View similar jobs you may be interested in",
+        ],
+    ),
+    (  # Greenhouse
+        "Acme - Thank You for Applying",
+        ["Hey Jane!", "Thank you for applying for the Backend Engineer role at Acme!"],
+    ),
+    (  # Ashby
+        "We've got your application for Backend Engineer role at Acme",
+        [
+            "Hi Jane,",
+            "Applying for jobs takes time and effort, so thanks for spending some of yours.",
+            "Your application for Backend Engineer is in.",
+        ],
+    ),
 ]
 
 ALERTS = [
@@ -54,6 +78,12 @@ ALERTS = [
     ("Your application was withdrawn", ["You withdrew your application to Acme."]),
     ("Invitation to apply", ["We think you'd be a great fit. Apply now"]),
     ("Jane, are you still looking?", ["Recommended for you"]),
+    # invitation wording before the confirmation line still wins (FR-006)
+    (
+        "Jane, your application was sent to Acme",
+        ["Jobs you may be interested in", "Your application was sent to Acme"],
+    ),
+    ("Your application was sent to Acme. Apply now to more", ["Your application was sent"]),
 ]
 
 

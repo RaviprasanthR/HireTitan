@@ -3,7 +3,9 @@ FR-006, research R2)? Pure.
 
 Only the subject and the opening lines are looked at, so a footer offering "similar jobs" cannot
 turn a confirmation into an alert. Invitation wording wins: recording an application the person
-never made is the worst mistake this feature can make.
+never made is the worst mistake this feature can make. The one exception: a subject that says the
+application was sent, with nothing inviting before the line that says so, is a confirmation even
+when "similar jobs" follow it (LinkedIn's "next steps" block).
 """
 
 from __future__ import annotations
@@ -21,7 +23,9 @@ _CONFIRMED: Final = re.compile(
     r"|thanks? (?:you )?for applying"
     r"|(?:we(?:'ve| have)? )?received your application"
     r"|application received"
-    r"|\byou applied (?:to|for)\b",
+    r"|\byou applied (?:to|for)\b"
+    r"|we(?:'ve| have) got your application"
+    r"|your application for .{1,200}? is in\b",
     re.IGNORECASE,
 )
 _INVITES: Final = re.compile(
@@ -38,8 +42,23 @@ _INVITES: Final = re.compile(
 )
 
 
+def _confirmed_first(subject: str, lines: Sequence[str]) -> bool:
+    """The subject confirms and invites nothing, and no line before the confirming one invites."""
+    if not _CONFIRMED.search(subject) or _INVITES.search(subject):
+        return False
+    for line in lines:
+        if _CONFIRMED.search(line):
+            return True
+        if _INVITES.search(line):
+            return False
+    return False
+
+
 def classify(subject: str, lines: Sequence[str]) -> Kind:
-    text = "\n".join([subject, *lines[:OPENING_LINES]])
+    opening = lines[:OPENING_LINES]
+    if _confirmed_first(subject, opening):
+        return "confirmation"
+    text = "\n".join([subject, *opening])
     if _INVITES.search(text):
         return "alert"
     if _CONFIRMED.search(text):

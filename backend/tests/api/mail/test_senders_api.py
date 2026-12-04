@@ -183,6 +183,8 @@ async def test_004_FR002_confirmation_senders_are_built_in_and_can_be_switched_o
         "jobs-noreply@linkedin.com": "linkedin",
         "team@hi.wellfound.com": "wellfound",
         "noreply@candidates.workablemail.com": "workable",
+        "no-reply@us.greenhouse-mail.io": "greenhouse",
+        "no-reply@ashbyhq.com": "ashby",
     }
     one = confirmations["team@hi.wellfound.com"]
     switched = await env.client.patch(f"/api/v1/mail/senders/{one['id']}", json={"enabled": False})

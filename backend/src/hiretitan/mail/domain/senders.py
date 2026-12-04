@@ -23,6 +23,8 @@ SITES: Final = (
     "cutshort",
     "wellfound",  # 004: application confirmations
     "workable",  # 004: application confirmations from career sites run on Workable
+    "greenhouse",  # career sites run on Greenhouse
+    "ashby",  # career sites run on Ashby
     "other",
 )
 ADDRESS_MAX: Final = 320

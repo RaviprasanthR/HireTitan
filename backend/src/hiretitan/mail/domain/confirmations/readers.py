@@ -38,6 +38,8 @@ VIA_OF_PLATFORM: Final = {
     "linkedin": "linkedin",
     "wellfound": "wellfound",
     "workable": "company_site",
+    "greenhouse": "company_site",
+    "ashby": "company_site",
 }
 
 
@@ -146,11 +148,59 @@ def _workable(
     )
 
 
+_GREENHOUSE_SUBJECT: Final = re.compile(r"^(?P<company>.+?) - Thank you for applying\s*$", re.I)
+_GREENHOUSE_TITLE: Final = re.compile(
+    r"applying (?:for|to) the (?P<title>.+?) (?:role|position|job) at ", re.I
+)
+
+
+def _greenhouse(
+    subject: str, lines: Sequence[str], links: Sequence[Link], received: datetime
+) -> ConfirmationJob | None:
+    found = _GREENHOUSE_SUBJECT.search(subject.strip())
+    if not found:
+        return None
+    title = next((m["title"] for line in lines if (m := _GREENHOUSE_TITLE.search(line))), None)
+    return ConfirmationJob(
+        company=found["company"][:COMPANY_MAX],
+        title=_fit(title, TITLE_MAX),
+        place=None,
+        applied_on=received.date(),
+        platform="greenhouse",
+        applied_via="company_site",
+    )
+
+
+_ASHBY_SUBJECT: Final = re.compile(
+    r"got your application for (?:the )?(?P<title>.+?) (?:role|position|job) at "
+    r"(?P<company>.+?)\s*$",
+    re.I,
+)
+
+
+def _ashby(
+    subject: str, lines: Sequence[str], links: Sequence[Link], received: datetime
+) -> ConfirmationJob | None:
+    found = _ASHBY_SUBJECT.search(subject.strip())
+    if not found:
+        return None
+    return ConfirmationJob(
+        company=found["company"][:COMPANY_MAX],
+        title=_fit(found["title"], TITLE_MAX),
+        place=None,
+        applied_on=received.date(),
+        platform="ashby",
+        applied_via="company_site",
+    )
+
+
 Reader = Callable[[str, Sequence[str], Sequence[Link], datetime], ConfirmationJob | None]
 READERS: Final[dict[str, Reader]] = {
     "linkedin": _linkedin,
     "wellfound": _wellfound,
     "workable": _workable,
+    "greenhouse": _greenhouse,
+    "ashby": _ashby,
 }
 
 

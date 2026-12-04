@@ -70,7 +70,42 @@ def test_US1_AS4_workable_is_the_company_site() -> None:
     assert (job.platform, job.applied_via) == ("workable", "company_site")
 
 
+GREENHOUSE = [
+    "Hey Jane!",
+    "Thank you for applying for the Senior Engineer, Software role at Acme!",
+    "Our recruitment team is reviewing all applications.",
+]
+ASHBY = [
+    "Hi Jane,",
+    "Thanks for spending some of yours on applying to Acme.",
+    "Your application for Senior Software Engineer - Developer Tools & AI is in.",
+]
+
+
+def test_FR002_greenhouse_is_the_company_site() -> None:
+    job = read_confirmation("greenhouse", "Acme - Thank You for Applying", GREENHOUSE, [], RECEIVED)
+
+    assert job is not None
+    assert (job.company, job.title, job.place) == ("Acme", "Senior Engineer, Software", None)
+    assert job.applied_on == RECEIVED.date()
+    assert (job.platform, job.applied_via) == ("greenhouse", "company_site")
+
+
+def test_FR002_ashby_takes_the_role_and_company_from_the_subject() -> None:
+    subject = (
+        "We've got your application for Senior Software Engineer - Developer Tools & AI "
+        "role at Acme"
+    )
+    job = read_confirmation("ashby", subject, ASHBY, [], RECEIVED)
+
+    assert job is not None
+    assert (job.company, job.title) == ("Acme", "Senior Software Engineer - Developer Tools & AI")
+    assert (job.platform, job.applied_via) == ("ashby", "company_site")
+
+
 def test_FR004_a_layout_the_reader_does_not_know_is_not_guessed() -> None:
+    assert read_confirmation("greenhouse", "Thank you", GREENHOUSE, [], RECEIVED) is None
+    assert read_confirmation("ashby", "Your application", ASHBY, [], RECEIVED) is None
     assert read_confirmation("linkedin", "Your application was sent", ["Hi"], [], RECEIVED) is None
     assert read_confirmation("wellfound", "Hello", WELLFOUND, [], RECEIVED) is None
     assert read_confirmation("other", "Thanks for applying to Acme", WORKABLE, [], RECEIVED) is None

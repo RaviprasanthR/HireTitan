@@ -14,6 +14,10 @@ const SITE_NAMES: Record<string, string> = {
   foundit: 'Foundit',
   instahyre: 'Instahyre',
   cutshort: 'Cutshort',
+  wellfound: 'Wellfound',
+  workable: 'Workable',
+  greenhouse: 'Greenhouse',
+  ashby: 'Ashby',
 }
 const FIELD = 'w-full rounded-md border border-muted-foreground bg-background px-3 py-2 text-sm'
 // the server's plain-address rule (lower-cased first); the server stays the judge

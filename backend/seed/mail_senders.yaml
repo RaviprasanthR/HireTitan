@@ -31,6 +31,10 @@ confirmations:
     - team@hi.wellfound.com
   workable:
     - noreply@candidates.workablemail.com
+  greenhouse:
+    - no-reply@us.greenhouse-mail.io
+  ashby:
+    - no-reply@ashbyhq.com
 
 # Connection updates (feature 005, FR-013): "<name> accepted your invitation" emails. Only those are
 # read; everything else this address sends (invitations received) is ignored and not stored.

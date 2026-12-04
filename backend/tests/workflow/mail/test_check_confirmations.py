@@ -42,7 +42,7 @@ async def test_SC001_known_confirmations_become_applied_jobs_with_no_ai(env: Env
         jobs = {j.company_name: j for j in await session.scalars(select(JobRow))}
         readings = list(await session.scalars(select(ApplicationReadingRow)))
         purposes = set(await session.scalars(select(MailReadMessageRow.purpose)))
-    assert set(jobs) == {"Acme", "Initech", "Globex"}
+    assert set(jobs) == {"Acme", "Initech", "Globex", "Umbrella Inc.", "Hooli", "Stark Labs"}
     acme, initech, globex = jobs["Acme"], jobs["Initech"], jobs["Globex"]
     assert (acme.state, acme.applied_on, acme.applied_via) == (
         "applied",
@@ -55,6 +55,18 @@ async def test_SC001_known_confirmations_become_applied_jobs_with_no_ai(env: Env
     assert (initech.applied_via, initech.pay_text) == ("wellfound", "₹1500-2500K")
     assert initech.applied_on == date(2026, 11, 17)  # "You applied today" (FR-005)
     assert (globex.title, globex.applied_via) == ("Backend Engineer", "company_site")
+    # LinkedIn's "similar jobs" block after the confirmation does not make it an alert
+    umbrella = jobs["Umbrella Inc."]
+    assert (umbrella.state, umbrella.title, umbrella.applied_on) == (
+        "applied",
+        "Platform Engineer",
+        date(2026, 11, 17),
+    )
+    assert (jobs["Hooli"].title, jobs["Hooli"].applied_via) == (
+        "Senior Engineer, Software",
+        "company_site",
+    )
+    assert jobs["Stark Labs"].title == "Senior Software Engineer - Developer Tools & AI"
     assert {r.change for r in readings} == {"created"}
     assert {r.read_by for r in readings} == {"fixed"}
     assert purposes == {"application_update"}
@@ -70,5 +82,5 @@ async def test_FR003_a_confirmation_read_again_changes_nothing(env: Env) -> None
     await env.check()
 
     async with env.sessions() as session:
-        assert len(list(await session.scalars(select(JobRow)))) == 3
-        assert len(list(await session.scalars(select(ApplicationReadingRow)))) == 3
+        assert len(list(await session.scalars(select(JobRow)))) == 6
+        assert len(list(await session.scalars(select(ApplicationReadingRow)))) == 6
