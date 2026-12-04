@@ -123,5 +123,5 @@ async def get_suggestions(
         if _key(skill) not in taken:
             taken.add(_key(skill))
             skills.append(skill)
-    years = years_of_experience(content.experience, today or date.today())
+    years = years_of_experience(content.experience, today or datetime.now().astimezone().date())
     return Suggestions(roles, tuple(skills[:MAX_SKILL_SUGGESTIONS]), years)

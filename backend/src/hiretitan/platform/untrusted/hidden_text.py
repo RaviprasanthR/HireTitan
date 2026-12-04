@@ -11,6 +11,7 @@ white / tiny / off-page tricks cover the common attacks (the attack set guards r
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections import Counter
 from collections.abc import Sequence
@@ -204,7 +205,7 @@ def _has_columns(rows: list[list[Char]]) -> bool:
     PDF's own order reads correctly. A few right-aligned dates do not make columns."""
     places: Counter[int] = Counter()
     for row in rows:
-        for before, after in zip(row, row[1:], strict=False):
+        for before, after in itertools.pairwise(row):
             if after["x0"] - before["x1"] > _COLUMN_GAP:
                 places[int((before["x1"] + after["x0"]) / 20)] += 1
     return bool(places) and max(places.values()) >= max(8, int(len(rows) * 0.4))

@@ -166,7 +166,7 @@ async def test_suggestions_include_years_of_experience_from_the_profile_dates(
 
     suggestions = await get_suggestions(repo, VersionsRepo(db_session), today=date(2026, 12, 1))
 
-    # Jan 2015 - Jun 2018 (42 months) and Mar 2019 - Dec 2026 (94 months) = 136 months, to half a year
+    # Jan 2015 - Jun 2018 (42 months) + Mar 2019 - Dec 2026 (94 months) = 136 months, half-year
     assert suggestions.years_experience == Decimal("11.5")
 
 
