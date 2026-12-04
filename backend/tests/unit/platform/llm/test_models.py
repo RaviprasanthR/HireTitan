@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.platform.llm.models import ModelCatalog, UnknownModelError
+from climb.platform.llm.models import ModelCatalog, UnknownModelError
 
 
 def test_FR031_tier_resolves_to_model() -> None:

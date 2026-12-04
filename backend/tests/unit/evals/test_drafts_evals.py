@@ -16,9 +16,9 @@ from evals.drafts.runner import (
 )
 from evals.run import main
 
-from hiretitan.drafts_wiring import tech_terms
-from hiretitan.platform.llm.port import LlmRequest, LlmResult, Usage
-from hiretitan.search.domain.tech_names import TechName
+from climb.drafts_wiring import tech_terms
+from climb.platform.llm.port import LlmRequest, LlmResult, Usage
+from climb.search.domain.tech_names import TechName
 
 
 class AnyAnswerLlm:
@@ -164,10 +164,10 @@ def _candidates() -> Any:
 
     from evals.drafts.runner import CANDIDATES
 
-    from hiretitan import prompts as hiretitan_prompts
-    from hiretitan.platform.llm.prompts import PromptRegistry
+    from climb import prompts as climb_prompts
+    from climb.platform.llm.prompts import PromptRegistry
 
-    return PromptRegistry(CANDIDATES), PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+    return PromptRegistry(CANDIDATES), PromptRegistry(Path(climb_prompts.__file__).parent)
 
 
 @pytest.mark.parametrize("name", DRAFT_PROMPTS)
@@ -193,7 +193,7 @@ def test_004_candidate_v2_keeps_the_v1_schema_and_placeholders(name: str) -> Non
     ("name", "field"), [("draft_email", "closing"), ("draft_referral_message", "easy_out")]
 )
 def test_004_candidate_v2_shows_a_closing_the_tone_check_accepts(name: str, field: str) -> None:
-    from hiretitan.drafts.domain.tone import DECLINE_PHRASES
+    from climb.drafts.domain.tone import DECLINE_PHRASES
 
     system = (
         _candidates()[0]

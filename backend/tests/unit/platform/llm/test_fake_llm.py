@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
-from hiretitan.platform.llm.fake import FakeLlm, FakeLlmScriptExhaustedError
-from hiretitan.platform.llm.port import (
+from climb.platform.llm.fake import FakeLlm, FakeLlmScriptExhaustedError
+from climb.platform.llm.port import (
     AiUnavailable,
     LlmRequest,
     LlmResult,

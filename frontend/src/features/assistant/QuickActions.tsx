@@ -32,7 +32,7 @@ function problemText(error: unknown): string {
 
 /**
  * The chat's first way in (FR-029, amended 2026-11-24): five quick actions, each with a small
- * form. They run HireTitan's own actions; nothing here calls the AI. Shown as Mikasa's message in
+ * form. They run Climb's own actions; nothing here calls the AI. Shown as Mikasa's message in
  * the chat, and hidden while the person types (Ravi, 2026-11-28).
  */
 export function QuickActions({

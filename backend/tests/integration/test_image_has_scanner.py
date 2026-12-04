@@ -1,9 +1,9 @@
 """T014: the runtime image carries the pinned career-ops providers and a Node to run them.
 
-Needs Docker and a built image, so it only runs when ``HIRETITAN_IMAGE_TESTS=1``:
+Needs Docker and a built image, so it only runs when ``CLIMB_IMAGE_TESTS=1``:
 
-    docker build -t hiretitan:test .
-    HIRETITAN_IMAGE_TESTS=1 HIRETITAN_IMAGE=hiretitan:test \
+    docker build -t climb:test .
+    CLIMB_IMAGE_TESTS=1 CLIMB_IMAGE=climb:test \
         pytest tests/integration/test_image_has_scanner.py
 """
 
@@ -16,11 +16,11 @@ import subprocess
 import pytest
 
 PINNED_COMMIT = "115bc9873e3d43e23883f3c8f16436617facc62c"  # career-ops-v1.38.0
-IMAGE = os.environ.get("HIRETITAN_IMAGE", "hiretitan:test")
+IMAGE = os.environ.get("CLIMB_IMAGE", "climb:test")
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("HIRETITAN_IMAGE_TESTS") != "1",
-    reason="needs Docker and a built image (set HIRETITAN_IMAGE_TESTS=1)",
+    os.environ.get("CLIMB_IMAGE_TESTS") != "1",
+    reason="needs Docker and a built image (set CLIMB_IMAGE_TESTS=1)",
 )
 
 
@@ -47,7 +47,7 @@ def test_R1_pinned_career_ops_present_and_runs_help() -> None:
 
 def test_R1_runner_answers_with_no_boards() -> None:
     runner = (
-        "$(python -c 'import hiretitan.search.infra.careerops as m, pathlib;"
+        "$(python -c 'import climb.search.infra.careerops as m, pathlib;"
         ' print(pathlib.Path(m.__file__).with_name("runner.mjs"))\')'
     )
     result = in_image(f"CAREER_OPS_DIR=/opt/career-ops node {runner}", stdin='{"boards": []}')
@@ -59,7 +59,7 @@ def test_R1_every_enabled_provider_loads_in_the_image() -> None:
     """Pruning the checkout must not break a provider's imports. A board address that no provider
     accepts gives a normal error, never 'not installed'."""
     runner = (
-        "$(python -c 'import hiretitan.search.infra.careerops as m, pathlib;"
+        "$(python -c 'import climb.search.infra.careerops as m, pathlib;"
         ' print(pathlib.Path(m.__file__).with_name("runner.mjs"))\')'
     )
     providers = [
@@ -76,7 +76,7 @@ def test_R1_every_enabled_provider_loads_in_the_image() -> None:
         for name in providers
     ]
     result = in_image(
-        f"HIRETITAN_BOARD_TIMEOUT_MS=15000 CAREER_OPS_DIR=/opt/career-ops node {runner}",
+        f"CLIMB_BOARD_TIMEOUT_MS=15000 CAREER_OPS_DIR=/opt/career-ops node {runner}",
         stdin=json.dumps({"boards": boards}),
     )
     assert result.returncode == 0, result.stderr

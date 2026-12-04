@@ -14,12 +14,12 @@ import httpx
 import pytest
 import respx
 
-from hiretitan.mail.application.ports import (
+from climb.mail.application.ports import (
     GoogleSecrets,
     MailAccessEndedError,
     MailUnavailableError,
 )
-from hiretitan.mail.infra.gmail_client import GmailClient, GmailProfile
+from climb.mail.infra.gmail_client import GmailClient, GmailProfile
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "gmail"
 PROFILE_URL = "https://gmail.googleapis.com/gmail/v1/users/me/profile"
@@ -58,7 +58,7 @@ class Ended:
 
 
 def make_client(refresh_token: str | None = "1//the-refresh-token") -> tuple[GmailClient, Ended]:
-    from hiretitan.mail.infra.google_oauth import GoogleOAuth
+    from climb.mail.infra.google_oauth import GoogleOAuth
 
     ended = Ended()
     client = GmailClient(

@@ -14,16 +14,16 @@
 
 - Q: Should the optional AI extras, Story 6 (AI relevance check) and Story 7 (scoring), be built as part of feature 002, or moved to a later feature? → A: Moved to a later feature; 002 ends at Story 5. (The relevance check was later brought back as an automatic step of every search; see the third answer. Scoring stays later.)
 - Q: Should the optional free job boards (RemoteOK, Remotive, Himalayas, We Work Remotely, Arbeitnow, HN "Who's hiring") be in 002 or added later with the other extra sources? → A: Later, in the "more sources" feature; 002 searches the company list and paste only.
-- Q: How should HireTitan decide which fetched jobs are relevant enough to show? → A: Irrelevant jobs are never shown ("we dont need irrelavant jobs, thats extra noise"). Rules first: the approved title words and exclusions drop obvious noise for free; then the AI judges the remaining jobs on each search, with the cost shown first. With no key or no budget left, rules alone decide. Skipped jobs are kept with their reason and can be looked at and restored from the search summary.
-- Q: Before each search, should HireTitan ask to confirm the estimated AI cost? → A: No upfront estimate gate ("our cost estimation is not perfect, its just assumption, lets not rely on it"). A search works through the companies in **batches**; each batch's relevant jobs appear in Explore as soon as it finishes, the actual cost so far is shown live, and the search stops cleanly when the monthly budget is reached or the AI provider reports the account is out of credit, showing the provider's message. Finished batches are kept, and the next search continues with the companies not yet read. The relevance check uses the most token-efficient model that passes its evaluation, and receives only the parts of a posting it needs.
+- Q: How should Climb decide which fetched jobs are relevant enough to show? → A: Irrelevant jobs are never shown ("we dont need irrelavant jobs, thats extra noise"). Rules first: the approved title words and exclusions drop obvious noise for free; then the AI judges the remaining jobs on each search, with the cost shown first. With no key or no budget left, rules alone decide. Skipped jobs are kept with their reason and can be looked at and restored from the search summary.
+- Q: Before each search, should Climb ask to confirm the estimated AI cost? → A: No upfront estimate gate ("our cost estimation is not perfect, its just assumption, lets not rely on it"). A search works through the companies in **batches**; each batch's relevant jobs appear in Explore as soon as it finishes, the actual cost so far is shown live, and the search stops cleanly when the monthly budget is reached or the AI provider reports the account is out of credit, showing the provider's message. Finished batches are kept, and the next search continues with the companies not yet read. The relevance check uses the most token-efficient model that passes its evaluation, and receives only the parts of a posting it needs.
 
 ## User Scenarios & Testing *(mandatory)*
 
-HireTitan already knows who the user is (the confirmed profile) and what they want (job preferences). This feature turns that into a short list of real, open, relevant jobs. The person presses **Search now**; HireTitan works through the companies on its list in batches, reads their job boards and careers pages, removes duplicates, drops what is clearly unrelated using the person's approved search rules, asks the AI to judge the jobs that are left, and shows only the relevant ones on the home page (the **Explore** list), newest first, each with the reason it was shown. Jobs that were skipped are not shown in Explore but are kept with their reason, so the person can check them and bring one back. HireTitan never applies to a job, sends a message or contacts anyone.
+Climb already knows who the user is (the confirmed profile) and what they want (job preferences). This feature turns that into a short list of real, open, relevant jobs. The person presses **Search now**; Climb works through the companies on its list in batches, reads their job boards and careers pages, removes duplicates, drops what is clearly unrelated using the person's approved search rules, asks the AI to judge the jobs that are left, and shows only the relevant ones on the home page (the **Explore** list), newest first, each with the reason it was shown. Jobs that were skipped are not shown in Explore but are kept with their reason, so the person can check them and bring one back. Climb never applies to a job, sends a message or contacts anyone.
 
 ### User Story 1 - Search now and see relevant jobs on the home page (Priority: P1)
 
-After setup, the person presses **Search now**. HireTitan works through the shipped list of companies in batches. For each batch it reads the companies' job boards, keeps only jobs that pass the approved rules, has the AI judge those against the confirmed profile and preferences, and adds the relevant ones to Explore as soon as the batch is done, showing the AI cost spent so far. Explore is one list, newest first, each job with its title, company, location, work mode, posted date, where it was found, and why it was shown.
+After setup, the person presses **Search now**. Climb works through the shipped list of companies in batches. For each batch it reads the companies' job boards, keeps only jobs that pass the approved rules, has the AI judge those against the confirmed profile and preferences, and adds the relevant ones to Explore as soon as the batch is done, showing the AI cost spent so far. Explore is one list, newest first, each job with its title, company, location, work mode, posted date, where it was found, and why it was shown.
 
 **Why this priority**: This is the first moment the app does real job-search work, and the thing the person asked for. Without it nothing else in the feature has a place to show up.
 
@@ -47,7 +47,7 @@ After setup, the person presses **Search now**. HireTitan works through the ship
 
 ### User Story 2 - Approve the search rules (Priority: P1)
 
-HireTitan proposes **search rules** from the confirmed profile and preferences: job-title words to look for and to avoid, synonyms, stack keywords, locations and work mode, blocked locations, and the oldest posting to show. The person reads them, edits them by hand and approves them. A search runs only from approved rules. When the profile or preferences change, the app proposes updated rules and changes nothing until the person approves.
+Climb proposes **search rules** from the confirmed profile and preferences: job-title words to look for and to avoid, synonyms, stack keywords, locations and work mode, blocked locations, and the oldest posting to show. The person reads them, edits them by hand and approves them. A search runs only from approved rules. When the profile or preferences change, the app proposes updated rules and changes nothing until the person approves.
 
 **Why this priority**: The rules decide what is fetched, what is skipped for free, and what the AI is asked to judge, so the person must own them. It is P1 because Story 1 cannot start without approved rules.
 
@@ -66,7 +66,7 @@ HireTitan proposes **search rules** from the confirmed profile and preferences: 
 
 ### User Story 3 - See and manage the companies being searched (Priority: P2)
 
-HireTitan ships a list of companies with their careers pages, and the person can see it. They can add their own companies (by careers link), hide built-in ones, edit entries, delete their own entries, and import or export the list as a spreadsheet file. For a company added by the person, HireTitan finds the matching job board and asks the person to confirm the match before using it. Companies whose board cannot be read automatically go to a **check manually** list with their careers link and the date they were last checked.
+Climb ships a list of companies with their careers pages, and the person can see it. They can add their own companies (by careers link), hide built-in ones, edit entries, delete their own entries, and import or export the list as a spreadsheet file. For a company added by the person, Climb finds the matching job board and asks the person to confirm the match before using it. Companies whose board cannot be read automatically go to a **check manually** list with their careers link and the date they were last checked.
 
 **Why this priority**: The built-in list gives a first search something to read, so Story 1 works without this. Letting the person shape the list makes the results theirs.
 
@@ -85,9 +85,9 @@ HireTitan ships a list of companies with their careers pages, and the person can
 
 ### User Story 4 - Add a job by hand (Priority: P2)
 
-The person pastes a job link and its description into HireTitan. Because the person chose it, the job goes straight into Explore, deduplicated against the jobs already there.
+The person pastes a job link and its description into Climb. Because the person chose it, the job goes straight into Explore, deduplicated against the jobs already there.
 
-**Why this priority**: Many good jobs come from friends, recruiters or boards HireTitan may not read. Paste always works, even when no source does.
+**Why this priority**: Many good jobs come from friends, recruiters or boards Climb may not read. Paste always works, even when no source does.
 
 **Independent Test**: Paste a job link and description for a job that is also in Explore from a search; Explore still shows it once, with both sources noted.
 
@@ -95,14 +95,14 @@ The person pastes a job link and its description into HireTitan. Because the per
 
 1. **Given** the person pastes a link and description, **When** they save it, **Then** it appears in Explore with the reason "added by you".
 2. **Given** the pasted job is already in Explore from a search, **When** it is saved, **Then** Explore shows one job with both sources, not two.
-3. **Given** the pasted text contains instructions aimed at an AI, **When** it is saved, **Then** it is treated as plain text, a warning is shown, and nothing in it changes how HireTitan behaves.
+3. **Given** the pasted text contains instructions aimed at an AI, **When** it is saved, **Then** it is treated as plain text, a warning is shown, and nothing in it changes how Climb behaves.
 4. **Given** the link or description is missing, **When** the person tries to save, **Then** a clear message says what is missing and nothing is saved.
 
 ---
 
 ### User Story 5 - Mark a job as applied (Priority: P2)
 
-The person opens a job from Explore, applies on the company's own site, and comes back and presses **I applied**. The job moves from Explore to the **Applied** list with the date. HireTitan only records what the person tells it; it never applies itself. The Applied list is the same list that the later applications feature fills from the person's Gmail and extends with statuses, reminders and contacts.
+The person opens a job from Explore, applies on the company's own site, and comes back and presses **I applied**. The job moves from Explore to the **Applied** list with the date. Climb only records what the person tells it; it never applies itself. The Applied list is the same list that the later applications feature fills from the person's Gmail and extends with statuses, reminders and contacts.
 
 **Why this priority**: Without it, jobs the person already applied to keep showing up in Explore, and there is no record of what they sent. It is small and needed before the list is useful day to day.
 
@@ -113,7 +113,7 @@ The person opens a job from Explore, applies on the company's own site, and come
 1. **Given** a job in Explore, **When** the person presses I applied, **Then** it leaves Explore and appears in Applied with the date (today by default, editable) and a link to the posting.
 2. **Given** a job in Applied, **When** a later search finds it again, **Then** it stays in Applied and is not judged again, skipped or listed twice.
 3. **Given** a job was marked applied by mistake, **When** the person undoes it, **Then** it returns to Explore.
-4. **Given** the person applied to a job HireTitan never found, **When** they add it by pasting it (Story 4), **Then** they can mark it applied straight away.
+4. **Given** the person applied to a job Climb never found, **When** they add it by pasting it (Story 4), **Then** they can mark it applied straight away.
 
 ---
 

@@ -16,7 +16,7 @@ function said(item: Outreach) {
 }
 
 /** What the person recorded sending for this job, newest first, each with Undo (004 FR-025).
- * HireTitan never sends anything; these are the person's own notes. */
+ * Climb never sends anything; these are the person's own notes. */
 export function OutreachHistory({ jobId }: { jobId: string }) {
   const outreach = useOutreach(jobId)
   const undo = useUndoOutreach(jobId)

@@ -14,24 +14,24 @@ import pytest
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.runtime.domain.run_state import RunStatus
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.search.api.runs import SearchRunsApiDeps, create_search_runs_router
-from hiretitan.search.application.synonyms_seed import load_title_synonyms
-from hiretitan.search.domain.rules import RuleItem, SearchRules
-from hiretitan.search.domain.rules_serialization import rules_to_dict
-from hiretitan.search.infra.models import SearchRunRow
-from hiretitan.search.infra.repos import (
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.platform.runtime.domain.run_state import RunStatus
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.search.api.runs import SearchRunsApiDeps, create_search_runs_router
+from climb.search.application.synonyms_seed import load_title_synonyms
+from climb.search.domain.rules import RuleItem, SearchRules
+from climb.search.domain.rules_serialization import rules_to_dict
+from climb.search.infra.models import SearchRunRow
+from climb.search.infra.repos import (
     CompaniesRepo,
     DecisionsRepo,
     JobsRepo,
     RuleSetsRepo,
     SearchRunsRepo,
 )
-from hiretitan.search_wiring import ProfileAndPreferencesSource
+from climb.search_wiring import ProfileAndPreferencesSource
 
 SEED = Path(__file__).resolve().parents[3] / "seed" / "title_synonyms.yaml"
 NOW = datetime(2026, 11, 6, 9, tzinfo=UTC)

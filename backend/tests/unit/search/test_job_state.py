@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from hiretitan.search.domain.job_state import (
+from climb.search.domain.job_state import (
     IllegalJobTransitionError,
     JobState,
     apply_found_again,

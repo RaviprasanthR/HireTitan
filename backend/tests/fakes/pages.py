@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hiretitan.search.application.ports import PageFetch
+from climb.search.application.ports import PageFetch
 
 
 class FakePages:

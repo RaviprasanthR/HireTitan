@@ -12,7 +12,7 @@ const CHOICES: { kind: DraftKind; label: string }[] = [
 ]
 
 /**
- * "Act on this job": drafts for the person to copy and send themselves. HireTitan never sends
+ * "Act on this job": drafts for the person to copy and send themselves. Climb never sends
  * anything (constitution I). The tailored resume joins this row in a later step.
  */
 export function ActOnJob({ jobId, title }: { jobId: string; title: string }) {
@@ -21,7 +21,7 @@ export function ActOnJob({ jobId, title }: { jobId: string; title: string }) {
     <Section
       title="Act on this job"
       icon={Send}
-      hint="Drafts for you to copy and send yourself. HireTitan never sends anything."
+      hint="Drafts for you to copy and send yourself. Climb never sends anything."
       label={`Act on ${title}`}
     >
       <div className="flex flex-wrap gap-2">

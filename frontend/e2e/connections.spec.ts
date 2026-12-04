@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 
 // Quickstart 1 of feature 005, part 1: record a connection request on a job page, see it Pending,
 // then Undo it. Runs against the compose stack with the synthetic company list (.e2e/seed). Nothing
-// is ever sent: HireTitan only records what the person did on LinkedIn.
+// is ever sent: Climb only records what the person did on LinkedIn.
 
 const resume = fileURLToPath(
   new URL('../../backend/tests/fixtures/resumes/synthetic-mid-2page.pdf', import.meta.url),
@@ -73,7 +73,7 @@ test('US1_record_a_connection_request_and_undo', async ({ page, request }) => {
 
 // Quickstart 3 and 5 of feature 005, part 2: a synthetic acceptance email in the fake mailbox turns
 // the recorded request Accepted, Home asks about the message, "Write the message" opens Mikasa with
-// the request, and recording the LinkedIn message by hand moves it to Messaged. HireTitan sends
+// the request, and recording the LinkedIn message by hand moves it to Messaged. Climb sends
 // nothing: the message is recorded after the person sent it on LinkedIn.
 test('US2_acceptance_email_to_messaged', async ({ page, request }) => {
   test.setTimeout(240_000)

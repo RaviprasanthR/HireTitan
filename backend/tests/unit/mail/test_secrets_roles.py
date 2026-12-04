@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hiretitan.mail.infra.secrets_file import SecretsFile
+from climb.mail.infra.secrets_file import SecretsFile
 
 CLIENT_ID = "1234567890-abcdefghij.apps.googleusercontent.invalid"
 CLIENT_SECRET = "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"

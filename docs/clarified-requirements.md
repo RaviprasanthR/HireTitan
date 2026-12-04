@@ -1,4 +1,4 @@
-# HireTitan: clarified requirements baseline
+# Climb: clarified requirements baseline
 
 Status: **APPROVED by Ravi 2026-11-03** · Date: 2026-11-03 · Source: Q&A session 2026-11-03 (answers to `docs/archive/specs-v0/06-analysis-and-questions.md` themes)
 
@@ -6,7 +6,7 @@ This replaces the assumptions in `docs/archive/specs-v0/01`–`05` wherever they
 
 ## 1. Product
 
-- **Name:** HireTitan (repo `github.com/RaviprasanthR/HireTitan`). **Private now, public at first release, MIT licence** *(Claude's call; Ravi: "doesn't matter")*.
+- **Name:** Climb (repo `github.com/RaviprasanthR/Climb`). **Private now, public at first release, MIT licence** *(Claude's call; Ravi: "doesn't matter")*.
 - **Who uses it: anyone.** Each person clones it and runs their own copy: **self-hosted, one user per install**. No accounts or login. Each user's resume, data and API key stay on their own machine.
 - **Nothing about any specific person is built in.** Target roles, locations, pay floor, stack, company preferences and blocked cities are all **user settings** set during onboarding. (Ravi's own rules from career-ops become just *their* settings.)
 - **Region:** global (any country, currency, city), with **India-friendly defaults** (INR/LPA pay format, Indian cities, Indian sources supported out of the box).
@@ -39,15 +39,15 @@ This replaces the assumptions in `docs/archive/specs-v0/01`–`05` wherever they
 ## 4. Sources
 
 - **career-ops is a required dependency**: its portal scanner is a core job source.
-  - *(Claude's interpretation)* HireTitan **bundles career-ops at a pinned version in its Docker image** and **manages its own career-ops data folder** inside HireTitan's data volume. It writes the scanner config from the user's approved search rules and preferences, so users never configure career-ops by hand. **Before relying on this, check that career-ops' licence allows redistribution.**
+  - *(Claude's interpretation)* Climb **bundles career-ops at a pinned version in its Docker image** and **manages its own career-ops data folder** inside Climb's data volume. It writes the scanner config from the user's approved search rules and preferences, so users never configure career-ops by hand. **Before relying on this, check that career-ops' licence allows redistribution.**
   - Users with an existing career-ops setup can import from it (read-only).
 - **Manual paste** (URL + JD text) is always available.
-- **Built-in curated company list** (Ravi's answer: "hardcoded, our internal source, updated later"): HireTitan ships a versioned data file of companies + careers URLs, seeded from Ravi's Google Sheet (names + careers URLs) and updated through project releases. The app resolves each careers URL to its ATS (Greenhouse, Lever, Ashby, …) and scans it through the bundled career-ops scanner using **public job-board APIs**. Users can add their own companies and hide built-in ones locally *(Claude's call)*. No Google Sheets integration in the app.
+- **Built-in curated company list** (Ravi's answer: "hardcoded, our internal source, updated later"): Climb ships a versioned data file of companies + careers URLs, seeded from Ravi's Google Sheet (names + careers URLs) and updated through project releases. The app resolves each careers URL to its ATS (Greenhouse, Lever, Ashby, …) and scans it through the bundled career-ops scanner using **public job-board APIs**. Users can add their own companies and hide built-in ones locally *(Claude's call)*. No Google Sheets integration in the app.
   - **One global list** (not per region), currently 62 Chennai companies from Ravi's sheet. Only **name, city, website, careers URL and the resolved board** are shipped; the sheet's HR contacts and notes are **dropped** (third-party personal data).
   - Recon 2026-11-03 (career-ops `discover-ats.mjs`, preview only): **14/62 resolved** to a public board with live jobs (Greenhouse, SmartRecruiters, Recruitee, Rippling, BambooHR, Workday); 2 of these are doubtful matches; ~27 boards were found with 0 jobs (wrong or empty); ~20 had no supported ATS.
   - So: the project **resolves each built-in company once and ships the result** (vendor + board id) in the list file, **verified by a maintainer**; user-added companies get auto-discovery plus a **user confirmation** of the match *(Claude's call)*.
   - **Stored in a PostgreSQL `companies` table** (Ravi, 2026-11-03: "store the list of companies … in a psql table so that i can update it later"). The repo's seed file (Ravi's sheet, company columns only) is loaded into the table on install, and the table is what the app uses from then on. Companies can be **added, edited, hidden and deleted in the app**. Shipped list updates in later releases are merged in **without overwriting the user's edits**; each row records its origin (`built_in` / `user`) and whether the user changed it. **CSV import/export** on the companies screen, so the list can be maintained in a spreadsheet and loaded back *(Claude's call)*.
-  - **Companies without a supported board:** HireTitan **fetches the company's own public careers page** (honours robots.txt, slow rate, caching) and **AI-extracts the job list**; if that fails (JS-only page, blocked), the company goes to a **"check manually" list** with its careers link and a "last checked" date.
+  - **Companies without a supported board:** Climb **fetches the company's own public careers page** (honours robots.txt, slow rate, caching) and **AI-extracts the job list**; if that fails (JS-only page, blocked), the company goes to a **"check manually" list** with its careers link and a "last checked" date.
 - **career-ops' free boards** (RemoteOK, Remotive, Himalayas, We Work Remotely, Arbeitnow, HN "Who's hiring") are **optional sources** the user can enable.
 - **Job-alert emails** in the user's own Gmail (**read-only**): Naukri, LinkedIn, Indeed, Cutshort, Instahyre, foundit. This is the only route to those platforms: none offers a public job-search API to job seekers (checked 2026-11-03). Full JDs from those sites are pasted by the user, never fetched.
 - **Aggregator APIs with the user's own free key**, each optional: Adzuna, Jooble, Careerjet. Each must be checked in the plan phase for India coverage, rate limits, attribution and storage terms.
@@ -62,7 +62,7 @@ This replaces the assumptions in `docs/archive/specs-v0/01`–`05` wherever they
 
 ## 5. Application tracking
 
-- **One Applied list, two ways in** (Ravi, 2026-11-05). (1) Feature 002 adds "I applied" on a job in the Explore list: the person applies on the company's site themselves and marks it in HireTitan. (2) Feature 003 fills the same list from the person's **Gmail (read-only)**: application confirmation emails ("Thank you for applying…") are read and turned into applied entries, matched against jobs already in the list, and shown for the person to confirm. Same access route and OAuth setup as the job-alert emails (§4).
+- **One Applied list, two ways in** (Ravi, 2026-11-05). (1) Feature 002 adds "I applied" on a job in the Explore list: the person applies on the company's site themselves and marks it in Climb. (2) Feature 003 fills the same list from the person's **Gmail (read-only)**: application confirmation emails ("Thank you for applying…") are read and turned into applied entries, matched against jobs already in the list, and shown for the person to confirm. Same access route and OAuth setup as the job-alert emails (§4).
 - Statuses as in the old design, plus **`no_response`**: **auto-marked after N days** with no update (default N = 21 *(Claude's call)*, user-configurable); the user can reopen it.
 - Fields: **channel** (company site, job board, LinkedIn, referral, recruiter inbound, email, other), **referral details** (who, asked when, referred when), **recruiter/contacts** (name, phone/email, call notes), **offer details** (base/fixed, variable, total, currency, joining date, deadline).
 - **Follow-up reminders:** default +7 and +14 days after applying, and +3 business days after each interview round with no update (all configurable).

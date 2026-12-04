@@ -142,7 +142,7 @@ describe('DraftPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Connection request' }))
 
     expect(
-      await screen.findByText('HireTitan never sends this. Copy it and send it yourself.'),
+      await screen.findByText('Climb never sends this. Copy it and send it yourself.'),
     ).toBeInTheDocument()
   })
 
@@ -222,7 +222,7 @@ describe('DraftPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Connection request' }))
 
     expect(await screen.findByRole('note')).toHaveTextContent(
-      'This posting contains text that looks like instructions to an AI. HireTitan ignored it.',
+      'This posting contains text that looks like instructions to an AI. Climb ignored it.',
     )
   })
 

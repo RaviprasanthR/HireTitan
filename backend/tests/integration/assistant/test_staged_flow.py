@@ -17,14 +17,14 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.drafts_env import DraftsEnv, make_env
 
-from hiretitan import prompts as hiretitan_prompts
-from hiretitan.assistant.application.ports import DraftRefusedError, StagedRefusedError
-from hiretitan.assistant.infra.models import MessageRow
-from hiretitan.drafts.infra.models import OutreachDraftRow
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.search.infra.models import JobRow
-from hiretitan.staged_wiring import StagedFlowImpl
+from climb import prompts as climb_prompts
+from climb.assistant.application.ports import DraftRefusedError, StagedRefusedError
+from climb.assistant.infra.models import MessageRow
+from climb.drafts.infra.models import OutreachDraftRow
+from climb.platform.llm.port import AiUnavailable
+from climb.platform.llm.prompts import PromptRegistry
+from climb.search.infra.models import JobRow
+from climb.staged_wiring import StagedFlowImpl
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 POST = (
@@ -67,7 +67,7 @@ class Flow:
 
 @pytest.fixture
 async def flow(sessions: async_sessionmaker[AsyncSession]) -> Flow:
-    from hiretitan.assistant.infra.repos import ConversationsRepo
+    from climb.assistant.infra.repos import ConversationsRepo
 
     env = await make_env(sessions)
     async with sessions() as session:
@@ -82,7 +82,7 @@ async def flow(sessions: async_sessionmaker[AsyncSession]) -> Flow:
     impl = StagedFlowImpl(
         sessions,
         env.llm,
-        PromptRegistry(Path(hiretitan_prompts.__file__).parent),
+        PromptRegistry(Path(climb_prompts.__file__).parent),
         queue,
         "fake",
         lambda: NOW,
@@ -177,7 +177,7 @@ async def test_004_a_post_that_names_no_company_asks_only_for_the_company(flow: 
     texts = await flow.texts()
     assert "company" in texts[-1]
     assert "title" not in texts[-1]
-    assert "hiretitan.invalid" not in {j.company_name for j in await flow.jobs("staged")}
+    assert "climb.invalid" not in {j.company_name for j in await flow.jobs("staged")}
 
 
 async def test_a_bare_link_asks_for_title_and_company(flow: Flow) -> None:
@@ -332,7 +332,7 @@ async def test_a_job_the_person_already_has_is_not_staged_or_asked_about(flow: F
 async def test_004_the_same_post_without_a_link_is_not_added_twice(flow: Flow) -> None:
     """Ravi, 2026-11-29: the same JD pasted in two conversations made two jobs, so Mikasa kept
     asking about the copy he had not applied from."""
-    from hiretitan.assistant.infra.repos import ConversationsRepo
+    from climb.assistant.infra.repos import ConversationsRepo
 
     text = POST.split(" Apply at ")[0]
     flow.env.llm.add(IDENTITY, IDENTITY, task="extract_posting_identity")
@@ -371,7 +371,7 @@ async def test_choosing_with_no_post_is_refused(flow: Flow) -> None:
 async def test_a_draft_that_cannot_start_says_why_and_keeps_the_post(
     sessions: async_sessionmaker[AsyncSession],
 ) -> None:
-    from hiretitan.assistant.infra.repos import ConversationsRepo
+    from climb.assistant.infra.repos import ConversationsRepo
 
     env = await make_env(sessions, with_profile=False)
     async with sessions() as session:
@@ -384,7 +384,7 @@ async def test_a_draft_that_cannot_start_says_why_and_keeps_the_post(
     impl = StagedFlowImpl(
         sessions,
         env.llm,
-        PromptRegistry(Path(hiretitan_prompts.__file__).parent),
+        PromptRegistry(Path(climb_prompts.__file__).parent),
         Queue(),
         "fake",
         lambda: NOW,

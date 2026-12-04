@@ -14,12 +14,12 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionContext, PrivateResult, model_facing
-from hiretitan.profile.infra.repos import ResumeFilesRepo
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.interviews_repo import InterviewsRepo
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo, NotesRepo
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionContext, PrivateResult, model_facing
+from climb.profile.infra.repos import ResumeFilesRepo
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.interviews_repo import InterviewsRepo
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo, NotesRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 PLANTED = (

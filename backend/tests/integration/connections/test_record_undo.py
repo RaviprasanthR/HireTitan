@@ -12,9 +12,9 @@ from tests.integration.connections.test_record_request import (
     requests,
 )
 
-from hiretitan.drafts.application.sent import NewContact, undo_sent
-from hiretitan.drafts_wiring import SqlSentStore
-from hiretitan.search.infra.models import ContactRow, JobRow
+from climb.drafts.application.sent import NewContact, undo_sent
+from climb.drafts_wiring import SqlSentStore
+from climb.search.infra.models import ContactRow, JobRow
 
 
 async def undo(session: AsyncSession, record_id: object) -> None:

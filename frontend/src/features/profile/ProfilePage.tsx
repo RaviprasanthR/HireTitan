@@ -222,7 +222,7 @@ export function ProfilePage({
         !embedded &&
         !waiting && (
           <p className="text-muted-small">
-            Add your resume and HireTitan turns it into a profile you can check and edit. Nothing is
+            Add your resume and Climb turns it into a profile you can check and edit. Nothing is
             saved as your profile until you confirm it.
           </p>
         )

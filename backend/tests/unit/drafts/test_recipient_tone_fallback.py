@@ -5,10 +5,10 @@ from __future__ import annotations
 import pytest
 from tests.fakes.drafts_data import TECH_TERMS, synthetic_profile
 
-from hiretitan.drafts.domain.checks import check_length, check_text
-from hiretitan.drafts.domain.facts import drafting_facts
-from hiretitan.drafts.domain.fallback import connection_fallback, referral_fallback
-from hiretitan.drafts.domain.recipient import (
+from climb.drafts.domain.checks import check_length, check_text
+from climb.drafts.domain.facts import drafting_facts
+from climb.drafts.domain.fallback import connection_fallback, referral_fallback
+from climb.drafts.domain.recipient import (
     clean_typed,
     fill,
     first_name,
@@ -16,7 +16,7 @@ from hiretitan.drafts.domain.recipient import (
     recipient_key,
     unknown_placeholders,
 )
-from hiretitan.drafts.domain.tone import check_tone
+from climb.drafts.domain.tone import check_tone
 
 FACTS = drafting_facts(synthetic_profile())
 

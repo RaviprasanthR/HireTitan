@@ -14,11 +14,11 @@ from sqlalchemy import select
 from tests.integration.connections.test_record_request import a_contact, a_job, record, requests
 from tests.workflow.mail.test_check import Env, the_check
 
-from hiretitan.connections.infra.models import ConnectionAcceptanceRow
-from hiretitan.connections_wiring import SqlAcceptanceSink
-from hiretitan.mail.infra.models import MailReadMessageRow
-from hiretitan.mail.workflow.check import CheckDeps
-from hiretitan.mail_wiring import SqlAlertSink
+from climb.connections.infra.models import ConnectionAcceptanceRow
+from climb.connections_wiring import SqlAcceptanceSink
+from climb.mail.infra.models import MailReadMessageRow
+from climb.mail.workflow.check import CheckDeps
+from climb.mail_wiring import SqlAlertSink
 
 ACCEPTANCES = Path(__file__).resolve().parents[2] / "fixtures" / "mail" / "acceptances"
 

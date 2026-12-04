@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hiretitan.profile.infra.parsing.docx import parse_docx
+from climb.profile.infra.parsing.docx import parse_docx
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "resumes"
 

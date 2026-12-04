@@ -7,8 +7,8 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo, RuleSetsRepo, SearchRunsRepo
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.search.infra.repos import CompaniesRepo, JobsRepo, RuleSetsRepo, SearchRunsRepo
 
 NOW = datetime(2026, 11, 18, 9, tzinfo=UTC)
 

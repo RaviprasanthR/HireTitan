@@ -1,11 +1,11 @@
 ---
 name: commit
-description: "Create a git commit in the HireTitan format `[<branch> - <feature>] - If applied this commit will <change>`. Use whenever committing in this repo, or when asked to write or check a commit message, start a feature branch, or prepare a merge to master."
+description: "Create a git commit in the Climb format `[<branch> - <feature>] - If applied this commit will <change>`. Use whenever committing in this repo, or when asked to write or check a commit message, start a feature branch, or prepare a merge to master."
 argument-hint: "Optional: short feature name or what the change does"
 user-invocable: true
 ---
 
-# HireTitan commit
+# Climb commit
 
 ## User input
 

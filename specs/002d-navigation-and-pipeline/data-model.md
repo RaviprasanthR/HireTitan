@@ -52,7 +52,7 @@ Two migrations, so every task leaves the suite green: the ORM models stop using 
 
 **`0017_no_cost`** (after the cost code is gone), in one transaction:
 
-1. `workflow_runs`: rows with `status = 'paused' AND pause_reason = 'budget_reached'` become `status = 'failed'`, `pause_reason = NULL`, `error = 'Paused by the old AI budget, which HireTitan no longer has. Start it again.'`; then the pause-reason check drops `budget_reached`.
+1. `workflow_runs`: rows with `status = 'paused' AND pause_reason = 'budget_reached'` become `status = 'failed'`, `pause_reason = NULL`, `error = 'Paused by the old AI budget, which Climb no longer has. Start it again.'`; then the pause-reason check drops `budget_reached`.
 2. Drop `settings.budget_cap_usd` (and its check), `llm_calls.cost_usd`, `llm_calls.estimated_cost_usd`, `search_runs.ai_cost_usd`.
 
 Downgrades: `0017` re-adds the dropped columns (`budget_cap_usd` default 25.00, costs default 0) and `budget_reached` in the pause-reason check (failed runs stay failed); `0016` moves any `inquired` job back to `explore`, drops `inquired_on` and its check and narrows the state check.

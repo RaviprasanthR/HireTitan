@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.platform.db import ids
+from climb.platform.db import ids
 
 
 def test_uuid7_increasing_when_clock_is_frozen(monkeypatch: pytest.MonkeyPatch) -> None:

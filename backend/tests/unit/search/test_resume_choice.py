@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from uuid import uuid4
 
-from hiretitan.search.domain.resume_choice import ResumeChoice, choice_from, offerable
+from climb.search.domain.resume_choice import ResumeChoice, choice_from, offerable
 
 FILE_ID = uuid4()
 ADDED = date(2026, 10, 2)

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID
 
-from hiretitan.assistant.domain.fingerprints import fingerprint, stale_targets
+from climb.assistant.domain.fingerprints import fingerprint, stale_targets
 
 
 def test_EC02_fingerprint_changes_with_field() -> None:

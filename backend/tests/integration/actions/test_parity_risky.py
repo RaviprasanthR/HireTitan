@@ -17,22 +17,22 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.mail_env import make_run
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionServices
-from hiretitan.api_main import create_app
-from hiretitan.assistant.application.cards import CardFailedError, confirm_card
-from hiretitan.assistant.application.changes import undo_change
-from hiretitan.assistant.application.ports import ApplyOutcome, CallContext, ToolOutcome
-from hiretitan.assistant.infra.repos import ConversationsRepo, MessagesRepo
-from hiretitan.assistant_wiring import CatalogAdapter, card_units, undo_units
-from hiretitan.mail.application.ports import CheckNotReadyError
-from hiretitan.mail.infra.models import MailSenderRow
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
-from hiretitan.search.infra.models import JobRow, PossibleDuplicateRow
-from hiretitan.search.infra.repos import CompaniesRepo, DecisionsRepo, DuplicatesRepo, JobsRepo
-from hiretitan.search_wiring import SqlResumeLookup
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionServices
+from climb.api_main import create_app
+from climb.assistant.application.cards import CardFailedError, confirm_card
+from climb.assistant.application.changes import undo_change
+from climb.assistant.application.ports import ApplyOutcome, CallContext, ToolOutcome
+from climb.assistant.infra.repos import ConversationsRepo, MessagesRepo
+from climb.assistant_wiring import CatalogAdapter, card_units, undo_units
+from climb.mail.application.ports import CheckNotReadyError
+from climb.mail.infra.models import MailSenderRow
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
+from climb.search.infra.models import JobRow, PossibleDuplicateRow
+from climb.search.infra.repos import CompaniesRepo, DecisionsRepo, DuplicatesRepo, JobsRepo
+from climb.search_wiring import SqlResumeLookup
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 

@@ -59,5 +59,5 @@ No open questions remained in the Technical Context; these are the design decisi
 
 ## R10. Source tags
 
-- **Decision**: A `SourceTag` component maps a source key to a theme token pair (background, text) in `theme.css` for light and dark: LinkedIn, Wellfound, Indeed, Naukri, other job sites, company site or tracking system, email alert, email, pasted, HireTitan search. The label is always text; the existing contrast test covers the new tokens.
+- **Decision**: A `SourceTag` component maps a source key to a theme token pair (background, text) in `theme.css` for light and dark: LinkedIn, Wellfound, Indeed, Naukri, other job sites, company site or tracking system, email alert, email, pasted, Climb search. The label is always text; the existing contrast test covers the new tokens.
 - **Rationale**: FR-017a; one component replaces the grey `Pill` in Explore, In pipeline and the job page.

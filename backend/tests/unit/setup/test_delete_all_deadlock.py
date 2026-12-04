@@ -8,7 +8,7 @@ import pytest
 from psycopg.errors import DeadlockDetected
 from sqlalchemy.exc import OperationalError
 
-from hiretitan.setup_wiring import SqlDeleteAllStore
+from climb.setup_wiring import SqlDeleteAllStore
 
 
 def _deadlock() -> OperationalError:

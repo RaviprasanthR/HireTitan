@@ -1,10 +1,10 @@
-# HireTitan Constitution
+# Climb Constitution
 
 ## Core Principles
 
 ### I. Human in the Loop, No Outbound Actions
 
-- HireTitan MUST NOT send messages, emails, connection requests or job applications, and MUST NOT
+- Climb MUST NOT send messages, emails, connection requests or job applications, and MUST NOT
   contain any adapter capable of doing so. An automated architecture test MUST enforce this.
 - Every AI output that affects what the user sends or searches (drafts, tailored resumes,
   search queries, profile extraction, relevance filtering) MUST be shown to the user and be
@@ -48,13 +48,13 @@ Rationale: job postings and web pages are attacker-controllable input to an AI s
 - Prompts MUST be versioned files; each AI artifact MUST record prompt version and model used.
   From version 2 onward, a prompt MUST pass its evaluation set before becoming active.
 - Every LLM call MUST be logged (provider, model, tokens, latency, outcome).
-- HireTitan MUST NOT estimate, show or cap AI cost: no cost figures, no budget setting and no
+- Climb MUST NOT estimate, show or cap AI cost: no cost figures, no budget setting and no
   budget guard. The only spend stop is the provider's own answer: an out-of-credit or quota
   response MUST pause AI work, keep finished work, and show the provider's message.
 - Features MUST degrade gracefully when a model lacks a capability (e.g. native structured output).
 
 Rationale: users bring their own key and provider; reliability must not depend on one vendor.
-Cost estimates from token counts and price tables proved unreliable, so HireTitan shows none and
+Cost estimates from token counts and price tables proved unreliable, so Climb shows none and
 leaves spending limits to the provider account the user controls.
 
 ### V. Test-First (NON-NEGOTIABLE)
@@ -86,7 +86,7 @@ Rationale: clean boundaries where they pay off, without pattern ceremony that sl
   (read-only), companies' own public careers pages, and user-pasted content.
 - Fetching careers pages MUST honour robots.txt, use conservative rate limits and caching, and
   identify the client honestly.
-- HireTitan MUST NOT scrape, automate or use internal endpoints of sites whose terms forbid it
+- Climb MUST NOT scrape, automate or use internal endpoints of sites whose terms forbid it
   (e.g. LinkedIn, Naukri, Indeed, Cutshort), and MUST NOT use paid scraped-data APIs.
 - Sources MUST be optional and isolated: a failing source MUST NOT affect others or lose data
   already imported.
@@ -102,7 +102,7 @@ Rationale: an open-source tool must not get its users blocked or put them in bre
 - The repository MUST NOT contain personal data; all fixtures and demo data are synthetic.
   Third-party personal data (recruiter names, contacts) MUST NOT ship with the product.
 - Users MUST be able to delete their data completely (per item and entirely).
-- `docker compose up` plus a first-run setup wizard MUST be enough to run HireTitan on Windows,
+- `docker compose up` plus a first-run setup wizard MUST be enough to run Climb on Windows,
   macOS and Linux.
 
 Rationale: anyone must be able to clone it and trust it with their career data.
@@ -113,7 +113,7 @@ Rationale: anyone must be able to clone it and trust it with their career data.
 - AI orchestration: LangGraph (durable state, human-approval interrupts) with direct provider SDK
   calls inside nodes behind the LLM port.
 - Frontend: React + Vite + TypeScript (strict). Web dashboard first; MCP/Claude Code access later.
-- Job sources: career-ops (MIT) bundled at a pinned version in the Docker image, with HireTitan
+- Job sources: career-ops (MIT) bundled at a pinned version in the Docker image, with Climb
   managing its own career-ops data folder; built-in company list shipped as versioned data.
 - Outputs: ATS-friendly PDF and DOCX for tailored resumes.
 - Secrets only from local configuration (setup wizard or environment); never in logs or prompts.

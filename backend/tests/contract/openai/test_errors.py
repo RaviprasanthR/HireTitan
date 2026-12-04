@@ -15,9 +15,9 @@ import httpx2
 import pytest
 from pydantic import BaseModel, SecretStr
 
-from hiretitan.platform.llm.models import ModelCatalog
-from hiretitan.platform.llm.openai_adapter import OpenAiAdapter
-from hiretitan.platform.llm.port import (
+from climb.platform.llm.models import ModelCatalog
+from climb.platform.llm.openai_adapter import OpenAiAdapter
+from climb.platform.llm.port import (
     AiUnavailable,
     LlmRequest,
     RenderedPrompt,

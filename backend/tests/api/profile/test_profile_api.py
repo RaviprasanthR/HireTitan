@@ -16,12 +16,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "workflow" / "profile"))
 from harness import Harness, jane_extraction
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.config.settings import Settings
-from hiretitan.profile.api.profile import create_profile_router
-from hiretitan.profile.api.resumes import ProfileApiDeps
-from hiretitan.profile.application.versions import get_current_profile
-from hiretitan.profile.infra.repos import ResumeFilesRepo, VersionsRepo
+from climb.api_main import create_app
+from climb.platform.config.settings import Settings
+from climb.profile.api.profile import create_profile_router
+from climb.profile.api.resumes import ProfileApiDeps
+from climb.profile.application.versions import get_current_profile
+from climb.profile.infra.repos import ResumeFilesRepo, VersionsRepo
 
 
 @dataclass

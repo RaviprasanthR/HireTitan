@@ -847,7 +847,7 @@ describe('GmailSection: review fixes', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Show senders' }))
     expect(
-      screen.queryByRole('heading', { name: 'Senders HireTitan reads' }),
+      screen.queryByRole('heading', { name: 'Senders Climb reads' }),
     ).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Senders' })).toBeInTheDocument()
   })

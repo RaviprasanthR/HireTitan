@@ -14,10 +14,10 @@ from uuid import UUID
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionContext, ActionError, ReadResult, model_facing
-from hiretitan.drafts.infra.repos import KeywordsRepo
-from hiretitan.search.infra.repos import CompaniesRepo, DecisionsRepo, JobsRepo
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionContext, ActionError, ReadResult, model_facing
+from climb.drafts.infra.repos import KeywordsRepo
+from climb.search.infra.repos import CompaniesRepo, DecisionsRepo, JobsRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 DESCRIPTION = "Distinctive-description-4471: build Python APIs. " * 20
@@ -165,7 +165,7 @@ async def test_FR008_find_job_by_link(db_session: AsyncSession) -> None:
 
 async def test_FR005_unknown_or_bad_ref_is_an_error(db_session: AsyncSession) -> None:
     missing = await run(db_session, "get_job", job="job:0190a1b2-0000-7000-8000-0000000000aa")
-    assert missing == ActionError("not_found", "That job is not in HireTitan.")
+    assert missing == ActionError("not_found", "That job is not in Climb.")
     with pytest.raises(ValueError):
         await run(db_session, "get_job", job="company:0190a1b2-0000-7000-8000-0000000000aa")
 

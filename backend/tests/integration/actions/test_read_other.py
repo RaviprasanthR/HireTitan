@@ -11,12 +11,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from tests.fakes.drafts_env import MY_EMAIL, MY_LINK, MY_NAME, MY_PHONE, synthetic_content
 from tests.fakes.mail_env import make_run
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionContext, ActionError, ReadResult, model_facing
-from hiretitan.mail.infra.models import MailConnectionRow, MailSenderRow
-from hiretitan.profile.infra.repos import VersionsRepo
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, NotesRepo, SearchRunsRepo
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionContext, ActionError, ReadResult, model_facing
+from climb.mail.infra.models import MailConnectionRow, MailSenderRow
+from climb.profile.infra.repos import VersionsRepo
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, NotesRepo, SearchRunsRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 

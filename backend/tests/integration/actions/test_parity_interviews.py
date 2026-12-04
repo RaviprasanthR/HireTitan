@@ -16,22 +16,22 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.api_main import create_app
-from hiretitan.assistant.application.changes import undo_change
-from hiretitan.assistant.application.ports import CallContext, ToolOutcome
-from hiretitan.assistant.infra.repos import ConversationsRepo, MessagesRepo
-from hiretitan.assistant_wiring import CatalogAdapter, undo_units
-from hiretitan.platform.config.settings import Settings
-from hiretitan.profile.infra.repos import ResumeFilesRepo
-from hiretitan.search.api.interviews import SearchInterviewsApiDeps, create_interviews_router
-from hiretitan.search.infra.models import (
+from climb.actions.registry import build_catalogue
+from climb.api_main import create_app
+from climb.assistant.application.changes import undo_change
+from climb.assistant.application.ports import CallContext, ToolOutcome
+from climb.assistant.infra.repos import ConversationsRepo, MessagesRepo
+from climb.assistant_wiring import CatalogAdapter, undo_units
+from climb.platform.config.settings import Settings
+from climb.profile.infra.repos import ResumeFilesRepo
+from climb.search.api.interviews import SearchInterviewsApiDeps, create_interviews_router
+from climb.search.infra.models import (
     InterviewQuestionRow,
     InterviewRoundRow,
     PipelineDetailsRow,
 )
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo
-from hiretitan.search_wiring import SqlResumeLookup
+from climb.search.infra.repos import CompaniesRepo, JobsRepo
+from climb.search_wiring import SqlResumeLookup
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 PRIVATE = ("Philippa Vossberg", "philippa@example.invalid", "Hirequest", "Ottoline", "feedback-77")

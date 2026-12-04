@@ -10,15 +10,15 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from hiretitan.search.application.job_rules import check_recheckable, restore_skipped
-from hiretitan.search.application.pipeline import (
+from climb.search.application.job_rules import check_recheckable, restore_skipped
+from climb.search.application.pipeline import (
     PipelineRuleError,
     mark_applied,
     mark_inquired,
     undo_applied,
     undo_inquired,
 )
-from hiretitan.search.domain.job_state import JobState
+from climb.search.domain.job_state import JobState
 
 TODAY = date(2026, 11, 24)
 

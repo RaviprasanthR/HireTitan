@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.connections.domain.profiles import profile_slug, same_name
+from climb.connections.domain.profiles import profile_slug, same_name
 
 
 @pytest.mark.parametrize(

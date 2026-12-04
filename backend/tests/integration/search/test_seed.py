@@ -9,8 +9,8 @@ import pytest
 import yaml
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.search.application.seed import SeedError, load_seed
-from hiretitan.search.infra.repos import CompaniesRepo
+from climb.search.application.seed import SeedError, load_seed
+from climb.search.infra.repos import CompaniesRepo
 
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "companies"
 V1 = FIXTURES / "seed_v1.yaml"

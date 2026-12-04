@@ -5,9 +5,9 @@ from __future__ import annotations
 from sqlalchemy import select, text
 from tests.workflow.mail.test_check import Env, count, the_check
 
-from hiretitan.mail.infra.models import MailReadMessageRow
-from hiretitan.mail.infra.repos import SendersRepo
-from hiretitan.search.infra.models import JobRow
+from climb.mail.infra.models import MailReadMessageRow
+from climb.mail.infra.repos import SendersRepo
+from climb.search.infra.models import JobRow
 
 
 async def test_US4_AS3_switched_off_site_not_queried(env: Env) -> None:

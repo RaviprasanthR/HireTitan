@@ -15,11 +15,11 @@ import httpx
 import pytest
 import respx
 
-from hiretitan.search.application.ports import DescribeRequest
-from hiretitan.search.infra.careers_page.fetcher import CareersPageFetcher
-from hiretitan.search.infra.descriptions.allowlist import is_allowed
-from hiretitan.search.infra.descriptions.reader import API_GAP_SECONDS, DescriptionReader
-from hiretitan.search.infra.descriptions.vendors import plan
+from climb.search.application.ports import DescribeRequest
+from climb.search.infra.careers_page.fetcher import CareersPageFetcher
+from climb.search.infra.descriptions.allowlist import is_allowed
+from climb.search.infra.descriptions.reader import API_GAP_SECONDS, DescriptionReader
+from climb.search.infra.descriptions.vendors import plan
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "descriptions"
 ROBOTS_OPEN = "User-agent: *\nDisallow: /admin\n"
@@ -384,7 +384,7 @@ async def test_FR029_old_answers_are_dropped_when_new_ones_arrive(
 async def test_FR029_a_body_over_the_size_limit_is_not_kept(
     reader: DescriptionReader, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("hiretitan.search.infra.descriptions.reader.MAX_BODY_BYTES", 200)
+    monkeypatch.setattr("climb.search.infra.descriptions.reader.MAX_BODY_BYTES", 200)
     with respx.mock(assert_all_called=False) as mock:
         mock.get("https://boards-api.greenhouse.io/v1/boards/examplecorp/jobs/4001").respond(
             200, json={"content": "x" * 5000}

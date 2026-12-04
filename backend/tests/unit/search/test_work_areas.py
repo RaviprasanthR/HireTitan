@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.search.application.tables_seed import load_work_areas
-from hiretitan.search.domain.rules import AREAS_MAX, ITEM_TEXT_MAX
-from hiretitan.search.domain.work_areas import avoid_words, guess_areas
+from climb.search.application.tables_seed import load_work_areas
+from climb.search.domain.rules import AREAS_MAX, ITEM_TEXT_MAX
+from climb.search.domain.work_areas import avoid_words, guess_areas
 
 TABLE = load_work_areas(Path(__file__).resolve().parents[3] / "seed" / "work_areas.yaml")
 

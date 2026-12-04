@@ -29,7 +29,7 @@ Expected: all green. `lint-imports` fails if the workflows, prompts or LLM port 
 
 ## 3. Privacy spot-checks
 
-- With contacts present, run a search with `HIRETITAN_LLM=fake`; the fake's recorded requests (`.e2e/fake_llm/calls.jsonl` in the demo stack) contain no contact name, link, email, phone or note text (SC-006).
+- With contacts present, run a search with `CLIMB_LLM=fake`; the fake's recorded requests (`.e2e/fake_llm/calls.jsonl` in the demo stack) contain no contact name, link, email, phone or note text (SC-006).
 - `git grep -n "linkedin.com/in/"` in the repo returns only obvious placeholders (`example`, `jane-example`); no real person appears in any fixture (FR-026).
 
 ## 4. Done when

@@ -13,15 +13,15 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.connections.api.connections import ConnectionsApiDeps, create_connections_router
-from hiretitan.connections.application.acceptances import AcceptanceReading, take_acceptance
-from hiretitan.connections_wiring import SqlNoticeStore, SqlRequestStore
-from hiretitan.drafts_wiring import SqlSentStore
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
+from climb.api_main import create_app
+from climb.connections.api.connections import ConnectionsApiDeps, create_connections_router
+from climb.connections.application.acceptances import AcceptanceReading, take_acceptance
+from climb.connections_wiring import SqlNoticeStore, SqlRequestStore
+from climb.drafts_wiring import SqlSentStore
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
 
 NOW = datetime(2026, 12, 3, 9, tzinfo=UTC)
 EMAIL_AT = datetime(2026, 12, 2, 8, 30, tzinfo=UTC)

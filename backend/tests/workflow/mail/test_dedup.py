@@ -13,16 +13,16 @@ from uuid import UUID
 from sqlalchemy import func, select
 from tests.workflow.mail.test_check import NOW, Env, count, the_run
 
-from hiretitan.mail.infra.models import MailReadMessageRow
-from hiretitan.mail_wiring import mail_run_details
-from hiretitan.search.infra.models import (
+from climb.mail.infra.models import MailReadMessageRow
+from climb.mail_wiring import mail_run_details
+from climb.search.infra.models import (
     AlertSightingRow,
     JobRow,
     JobSourceRow,
     PossibleDuplicateRow,
     RelevanceDecisionRow,
 )
-from hiretitan.search.infra.repos import DuplicatesRepo, JobsRepo
+from climb.search.infra.repos import DuplicatesRepo, JobsRepo
 
 LINKEDIN = "https://www.linkedin.com/jobs/view/3978721496"  # linkedin-01's Data Engineer
 GRANITE = "Granite Insurance Tech"  # cutshort-01's Data Engineer, Gurugram

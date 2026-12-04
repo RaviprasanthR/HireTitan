@@ -6,7 +6,7 @@
 
 - Dev stack as usual: Postgres in Docker, `uv` backend and `npm` frontend, the app on `http://127.0.0.1:8000`, migrations at `0026_assistant`.
 - Setup finished with a confirmed profile (the synthetic demo resume is fine).
-- For the scripted runs: `HIRETITAN_LLM=fake` with the Mikasa script in `backend/tests/fixtures/assistant/`. For a real run: an AI key saved in Settings.
+- For the scripted runs: `CLIMB_LLM=fake` with the Mikasa script in `backend/tests/fixtures/assistant/`. For a real run: an AI key saved in Settings.
 
 ## Automated checks
 
@@ -21,7 +21,7 @@ cd frontend && npm run test -- assistant PasteJobDialog && npm run typecheck && 
 npx playwright test e2e/mikasa.spec.ts
 ```
 
-Expected: all green; `test_SC010_no_private_value_in_any_llm_request` and `test_FR020_description_never_in_model_context` pass; import-linter reports `hiretitan.assistant` inside `contacts-stay-out-of-ai-paths`.
+Expected: all green; `test_SC010_no_private_value_in_any_llm_request` and `test_FR020_description_never_in_model_context` pass; import-linter reports `climb.assistant` inside `contacts-stay-out-of-ai-paths`.
 
 ## Manual walk-through (real model)
 

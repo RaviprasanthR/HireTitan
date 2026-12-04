@@ -16,10 +16,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
-import hiretitan.prompts as hiretitan_prompts
-from hiretitan.platform.llm.port import LlmPort
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.staged_wiring import identity_of, identity_request
+import climb.prompts as climb_prompts
+from climb.platform.llm.port import LlmPort
+from climb.platform.llm.prompts import PromptRegistry
+from climb.staged_wiring import identity_of, identity_request
 
 PROMPT_NAME: Final = "extract_posting_identity"
 CANDIDATES: Final = Path(__file__).parent / "candidates"
@@ -158,7 +158,7 @@ async def evaluate(
     llm: LlmPort, *, tier: str, model: str, prompt_root: Path | None = None
 ) -> IdentityReport:
     """``prompt_root`` is a folder of candidate versions not active yet; its newest is used."""
-    prompts = PromptRegistry(prompt_root or Path(hiretitan_prompts.__file__).parent)
+    prompts = PromptRegistry(prompt_root or Path(climb_prompts.__file__).parent)
     prompt = prompts.load(PROMPT_NAME)
     report = IdentityReport(tier, model, prompt.version.version)
     for case in CASES:

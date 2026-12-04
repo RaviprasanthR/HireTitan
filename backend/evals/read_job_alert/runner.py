@@ -25,18 +25,18 @@ from typing import Any, Final
 
 import yaml
 
-import hiretitan.prompts as hiretitan_prompts
+import climb.prompts as climb_prompts
 from evals.mail_alerts.runner import FIXTURES, EmailScore, score_email
-from hiretitan.mail.application.alert_prompt import shown_links
-from hiretitan.mail.domain.alert_checks import merge
-from hiretitan.mail.domain.alerts import AlertJob, is_boilerplate
-from hiretitan.mail.domain.mime import Flat, flatten_message
-from hiretitan.mail.domain.readers import READERS, read_alert
-from hiretitan.mail.domain.senders import site_for_address
-from hiretitan.mail.workflow.ai_read import PROMPT_NAME, ask_alert_ai
-from hiretitan.platform.llm.infra.calls_repo import LlmCallRecord
-from hiretitan.platform.llm.port import LlmPort
-from hiretitan.platform.llm.prompts import PromptRegistry
+from climb.mail.application.alert_prompt import shown_links
+from climb.mail.domain.alert_checks import merge
+from climb.mail.domain.alerts import AlertJob, is_boilerplate
+from climb.mail.domain.mime import Flat, flatten_message
+from climb.mail.domain.readers import READERS, read_alert
+from climb.mail.domain.senders import site_for_address
+from climb.mail.workflow.ai_read import PROMPT_NAME, ask_alert_ai
+from climb.platform.llm.infra.calls_repo import LlmCallRecord
+from climb.platform.llm.port import LlmPort
+from climb.platform.llm.prompts import PromptRegistry
 
 JOB_RECALL_MIN: Final = 0.95
 COMPANY_FILLED_MIN: Final = 0.95
@@ -152,7 +152,7 @@ async def evaluate(
 ) -> ReadAlertReport:
     """Ask the AI once per email. ``AiUnavailable`` passes up: the caller writes no report."""
     emails = list(emails if emails is not None else load_emails())
-    prompts = PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+    prompts = PromptRegistry(Path(climb_prompts.__file__).parent)
     calls: list[LlmCallRecord] = []
 
     async def record(call: LlmCallRecord) -> None:

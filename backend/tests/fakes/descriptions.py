@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
-from hiretitan.search.application.ports import DescribeRequest, DescriptionResult
+from climb.search.application.ports import DescribeRequest, DescriptionResult
 
 
 @dataclass

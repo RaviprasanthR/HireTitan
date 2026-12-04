@@ -10,7 +10,7 @@
 
 ## Overview
 
-HireTitan can already do a lot: search, read job-alert mail, track applied and inquired jobs with interview rounds, keep companies and contacts, write outreach drafts and tailored resumes. All of it goes through pages, tabs, tables and dialogs. When the person already knows what they want ("I applied to this one", "what's still waiting on me at Acme?", "move my Zoho interview to Friday"), finding the right page and control takes longer than saying it.
+Climb can already do a lot: search, read job-alert mail, track applied and inquired jobs with interview rounds, keep companies and contacts, write outreach drafts and tailored resumes. All of it goes through pages, tabs, tables and dialogs. When the person already knows what they want ("I applied to this one", "what's still waiting on me at Acme?", "move my Zoho interview to Friday"), finding the right page and control takes longer than saying it.
 
 **Mikasa** is a chat assistant inside the existing app. The person opens her from any page, types in plain language, and she answers questions about their own data and carries out what the app can already do, using the same actions and rules as the UI. She is a second way into the same features, not a new feature set. Nothing she does bypasses a rule the UI follows.
 
@@ -26,9 +26,9 @@ Three limits stay fixed, from the constitution:
 
 - Q: What may Mikasa do with contacts and company notes (002b), interview contacts, rounds, questions, answers and feedback (002e) and the resume used for a job (002f), which are never sent to the AI today? → A: **Act, never send.** Mikasa can find and change these items, and the app shows their contents to the person in the chat itself, but their stored contents never reach the AI provider. The 002b, 002e and 002f rules stay as they are. Mikasa cannot summarise or reason over that content.
 - Q: Which changes need a confirm click? → A: **Only risky ones.** A small change to one item that the UI can undo in one step happens at once and shows an Undo. Deletes, changes to more than one item, starting a search or mail check, AI generation, and changes to search rules, preferences or settings need a confirm card.
-- Planning (2026-11-24, Claude's call from the code, open to Ravi's correction): the UI has **no "hide this job"** action (jobs are hidden only by rules, and can be restored or deleted), so Mikasa can restore a hidden job but not hide one. **HireTitan does not fetch a job link** in this feature: a job is added from a link with the title and company the person gives (asked for if missing), and the paste dialog gains the same link-only option, so Mikasa does nothing the UI can't. **Draft text is edited only on its page**, not by Mikasa, so 002k's fact checks are never skipped. Mikasa's model tier is fixed in her prompt (`fast`), like every other AI task; there is no per-person model choice in the app.
+- Planning (2026-11-24, Claude's call from the code, open to Ravi's correction): the UI has **no "hide this job"** action (jobs are hidden only by rules, and can be restored or deleted), so Mikasa can restore a hidden job but not hide one. **Climb does not fetch a job link** in this feature: a job is added from a link with the title and company the person gives (asked for if missing), and the paste dialog gains the same link-only option, so Mikasa does nothing the UI can't. **Draft text is edited only on its page**, not by Mikasa, so 002k's fact checks are never skipped. Mikasa's model tier is fixed in her prompt (`fast`), like every other AI task; there is no per-person model choice in the app.
 
-- Q (2026-11-24, after Ravi tried the read-only Mikasa: "it answers anything"): How is Mikasa kept to the person's own HireTitan data? → A: **Suggested questions first**: the panel opens with suggested questions that run HireTitan actions directly, with no AI call; **Ask something else** opens the text box. **Off-topic is blocked twice**: a small tool-less AI check of each typed message first (on topic or not), and a code rule that keeps a reply only when the turn read HireTitan data. The person's own message is screened for injection text before any AI call. **History: the last 10 messages** (was 30).
+- Q (2026-11-24, after Ravi tried the read-only Mikasa: "it answers anything"): How is Mikasa kept to the person's own Climb data? → A: **Suggested questions first**: the panel opens with suggested questions that run Climb actions directly, with no AI call; **Ask something else** opens the text box. **Off-topic is blocked twice**: a small tool-less AI check of each typed message first (on topic or not), and a code rule that keeps a reply only when the turn read Climb data. The person's own message is screened for injection text before any AI call. **History: the last 10 messages** (was 30).
 
 The tool layer Mikasa uses is the one the later feature 007 (`mcp-access`) will expose to outside assistants; this feature builds it for Mikasa only and exposes nothing outside the app.
 
@@ -46,7 +46,7 @@ From any page, the person opens Mikasa (a chat panel that keeps the current page
 
 1. **Given** the app is set up, **When** the person opens Mikasa from any page, **Then** a chat panel opens beside the page, the page stays usable, and closing the panel keeps the conversation.
 2. **Given** applied jobs exist, **When** the person asks how many they applied to in a period, **Then** Mikasa gives the right count and names the jobs, each with a link that opens it.
-3. **Given** the person asks something HireTitan has no data for (for example a salary at a company not in the app), **When** Mikasa answers, **Then** she says she doesn't have that and does not guess or invent it.
+3. **Given** the person asks something Climb has no data for (for example a salary at a company not in the app), **When** Mikasa answers, **Then** she says she doesn't have that and does not guess or invent it.
 4. **Given** the person asks about a job's description, **When** Mikasa answers, **Then** her answer is based on a bounded summary of the description, and instructions hidden in the posting have no effect on her answer or her actions.
 5. **Given** Mikasa is writing a reply, **When** text arrives, **Then** it is shown as it comes, and the person can stop it.
 6. **Given** a question only needs reading, **When** Mikasa answers it, **Then** no data is changed and no confirm card is shown.
@@ -57,7 +57,7 @@ From any page, the person opens Mikasa (a chat panel that keeps the current page
 
 The person asks Mikasa to do something the UI can do: "I applied to this, https://jobs.example.com/123", "mark the Acme backend job as inquired", "add Freshworks to my companies", "restore that hidden Zoho job", "add a round 2 technical interview for Zoho on Friday at 3 pm", "run a search now", "check my job-alert mail". Mikasa works out what that means. For a **small change** (one item, undoable in one step, such as marking a job applied, restoring a hidden job or adding a company) she does it at once, says exactly what she did, and shows an **Undo**. For a **risky change** (a delete, more than one item, starting a search or mail check, AI generation, or changing search rules, preferences or settings) she shows a **confirm card**: what will change, on which item, with the values she will use. Nothing changes until the person clicks **Confirm**. They can **Cancel**, or change values on the card first.
 
-The example from Ravi: the person pastes a job link and says "I applied". If the job is already in HireTitan, Mikasa marks it applied today and shows Undo. If it isn't, she adds it with the link and the title and company the person gave (asking for them first if they are missing; HireTitan does not fetch the link) and marks it applied, as one step that one Undo reverses.
+The example from Ravi: the person pastes a job link and says "I applied". If the job is already in Climb, Mikasa marks it applied today and shows Undo. If it isn't, she adds it with the link and the title and company the person gave (asking for them first if they are missing; Climb does not fetch the link) and marks it applied, as one step that one Undo reverses.
 
 **Why this priority**: This is what makes Mikasa worth opening. It depends on US1's chat path.
 
@@ -65,9 +65,9 @@ The example from Ravi: the person pastes a job link and says "I applied". If the
 
 **Acceptance Scenarios**:
 
-1. **Given** a job in HireTitan, **When** the person tells Mikasa they applied to it, **Then** the job is marked applied today, Mikasa names the job and the date she used, and an Undo is shown that reverses it.
-2. **Given** a link to a job not yet in HireTitan, **When** the person says they applied to it, **Then** exactly one job exists for that link and it is marked applied, and one Undo removes the job and the mark together.
-3. **Given** a link from a site HireTitan must not read (for example LinkedIn or Naukri), **When** the person gives it to Mikasa, **Then** HireTitan does not fetch it; Mikasa asks for the title and company (and offers to take a pasted description) and keeps the link as given.
+1. **Given** a job in Climb, **When** the person tells Mikasa they applied to it, **Then** the job is marked applied today, Mikasa names the job and the date she used, and an Undo is shown that reverses it.
+2. **Given** a link to a job not yet in Climb, **When** the person says they applied to it, **Then** exactly one job exists for that link and it is marked applied, and one Undo removes the job and the mark together.
+3. **Given** a link from a site Climb must not read (for example LinkedIn or Naukri), **When** the person gives it to Mikasa, **Then** Climb does not fetch it; Mikasa asks for the title and company (and offers to take a pasted description) and keeps the link as given.
 4. **Given** a risky change (for example deleting a job, changing a search rule or starting a search), **When** Mikasa prepares it, **Then** a confirm card is shown and nothing changes until it is confirmed; when the person cancels or ignores it, nothing changes; when they edit a value on the card and confirm, the edited value is used.
 5. **Given** the person's request matches more than one item (two jobs at Acme), **When** Mikasa prepares the change, **Then** she asks which one, or shows the candidates to pick from, and never picks one silently.
 6. **Given** a change was made (at once or after confirming), **When** it is done, **Then** Mikasa reports the result, the page the person has open updates to show it, and the Undo the UI offers for that action is offered too.
@@ -79,7 +79,7 @@ The example from Ravi: the person pastes a job link and says "I applied". If the
 
 ### User Story 3 - Ask Mikasa for drafts (Priority: P2)
 
-The person asks Mikasa for the drafts the app already makes: "write a connection request to Priya at Acme for the backend job", "draft a referral message for the Zoho job", "tailor my resume for this job". Mikasa runs the same draft actions as the job's page (feature 002k), with the same truthfulness checks, limits and fallbacks, and shows the result in the chat with a link to open it where it lives in the app, to edit, copy or download. HireTitan sends nothing.
+The person asks Mikasa for the drafts the app already makes: "write a connection request to Priya at Acme for the backend job", "draft a referral message for the Zoho job", "tailor my resume for this job". Mikasa runs the same draft actions as the job's page (feature 002k), with the same truthfulness checks, limits and fallbacks, and shows the result in the chat with a link to open it where it lives in the app, to edit, copy or download. Climb sends nothing.
 
 **Why this priority**: The drafting already exists; this gives it a quicker way in. It needs US1 and US2.
 
@@ -89,7 +89,7 @@ The person asks Mikasa for the drafts the app already makes: "write a connection
 
 1. **Given** a confirmed profile and a job, **When** the person asks Mikasa for a connection request or referral message and confirms the card (AI generation needs one), **Then** the draft is made by the same action as the job's page, meets the same rules (length, tone, profile facts only), and is saved where the job page shows it.
 2. **Given** a request to tailor a resume, **When** it finishes, **Then** Mikasa links to the tailored resume's preview, where the person edits and downloads it as before.
-3. **Given** the person asks Mikasa to "send" or "post" a draft, **When** she answers, **Then** she explains that HireTitan never sends anything and offers to copy it or open it instead.
+3. **Given** the person asks Mikasa to "send" or "post" a draft, **When** she answers, **Then** she explains that Climb never sends anything and offers to copy it or open it instead.
 4. **Given** the person asks Mikasa to write something about their experience outside the draft actions (for example "tell me how to describe my last job"), **When** she answers, **Then** she uses only facts from the confirmed profile and says when the profile lacks something, never invents it.
 
 ---
@@ -107,7 +107,7 @@ Some things Mikasa will not do through chat, and she says so plainly and links t
 1. **Given** the person asks Mikasa to delete all their data, change the AI key, connect or disconnect Gmail, or confirm a profile review, **When** she answers, **Then** she declines, explains why, and links to the page where they can do it themselves.
 2. **Given** no AI key is set, or the provider reports out of credit or quota, **When** the person opens Mikasa or sends a message, **Then** the panel shows the reason (the provider's own message for credit), keeps the conversation, and the rest of the app is unaffected.
 3. **Given** the chosen model cannot call tools, **When** the person opens Mikasa, **Then** the panel says Mikasa needs a model that supports tools and links to the AI settings.
-4. **Given** the person asks Mikasa something unrelated to their job search, **When** she answers, **Then** she keeps to HireTitan and the job search and says so briefly.
+4. **Given** the person asks Mikasa something unrelated to their job search, **When** she answers, **Then** she keeps to Climb and the job search and says so briefly.
 
 ---
 
@@ -162,8 +162,8 @@ The conversation with Mikasa is kept, so the person can close the panel, move be
 
 - **FR-005**: Mikasa MUST be able to answer questions from, and act on, the same data and actions the UI offers: jobs (Explore, In pipeline, hidden, details, descriptions), search runs and rules, job-alert mail checks and senders, companies (including adding, editing, hiding), applied and inquired marks, interview rounds and questions, resume files and the resume used for a job, outreach drafts and tailored resumes, profile and preferences (read), review items, and settings (read), except the actions in FR-016.
 - **FR-006**: Every action Mikasa takes MUST go through the same rules, checks and limits as the same action in the UI; she MUST NOT have any way to change data that the UI does not have, except that an Undo (FR-014) restores the exact state from before her change.
-- **FR-007**: Mikasa MUST give answers based only on data she read from HireTitan or the person's messages; when she has no data for something she MUST say so and MUST NOT invent it.
-- **FR-008**: When a job link is given, Mikasa MUST find the job if HireTitan has it; if not, she MUST add it using the app's add-a-job rules with the title and company the person gave, asking for them when missing. HireTitan MUST NOT fetch the link (constitution VII). Adding a job with a link, title and company but no description MUST also be possible in the paste dialog, so Mikasa does nothing the UI cannot.
+- **FR-007**: Mikasa MUST give answers based only on data she read from Climb or the person's messages; when she has no data for something she MUST say so and MUST NOT invent it.
+- **FR-008**: When a job link is given, Mikasa MUST find the job if Climb has it; if not, she MUST add it using the app's add-a-job rules with the title and company the person gave, asking for them when missing. Climb MUST NOT fetch the link (constitution VII). Adding a job with a link, title and company but no description MUST also be possible in the paste dialog, so Mikasa does nothing the UI cannot.
 - **FR-008a**: Mikasa MUST NOT edit the text of a draft or tailored resume; the person edits it on its page.
 - **FR-009**: Requests for drafts and tailored resumes MUST use the existing draft actions (feature 002k) with all their checks, and the results MUST be saved where those actions save them.
 
@@ -181,10 +181,10 @@ The conversation with Mikasa is kept, so the person can close the panel, move be
 **Limits**
 
 - **FR-016**: Mikasa MUST NOT carry out Delete all my data, setting or removing the AI key, connecting or disconnecting Gmail, or confirming or discarding a profile review; when asked, she MUST decline, explain why and link to the page where the person does it.
-- **FR-017**: HireTitan MUST NOT send, post or submit anything through Mikasa, and Mikasa MUST NOT have any action capable of doing so (constitution I); the existing architecture test MUST cover her actions.
+- **FR-017**: Climb MUST NOT send, post or submit anything through Mikasa, and Mikasa MUST NOT have any action capable of doing so (constitution I); the existing architecture test MUST cover her actions.
 - **FR-018**: Mikasa MUST NOT add or change profile facts; facts about the person MUST come only from the confirmed profile, and anything she writes about their experience MUST use only those facts (constitution II).
-- **FR-018a**: When a reply uses the person's profile, HireTitan MUST check it automatically before it is shown and stored: a reply that states a number, skill, employer, title or date not in the confirmed profile MUST be rejected, repaired once, and if it fails again replaced by a reply that leaves the claim out and points to the profile (constitution II).
-- **FR-019**: Mikasa MUST keep to HireTitan and the person's job search; she MUST briefly decline unrelated requests.
+- **FR-018a**: When a reply uses the person's profile, Climb MUST check it automatically before it is shown and stored: a reply that states a number, skill, employer, title or date not in the confirmed profile MUST be rejected, repaired once, and if it fails again replaced by a reply that leaves the claim out and points to the profile (constitution II).
+- **FR-019**: Mikasa MUST keep to Climb and the person's job search; she MUST briefly decline unrelated requests.
 
 **Untrusted text and private data**
 
@@ -208,9 +208,9 @@ The conversation with Mikasa is kept, so the person can close the panel, move be
 
 **Guardrails (amendment 2026-11-24)**
 
-- **FR-029** (amended 2026-11-24, twice): The panel MUST open with five quick actions: a LinkedIn connection message, a LinkedIn message, an email, update a job's status, and add a job. The three drafts follow one flow, in either order: the person picks a draft and then pastes a job post or a link to it, or pastes first and is then asked which draft they want. HireTitan reads the post's title and company (a small AI call on the pasted text as outside data; when it cannot, it asks the person for them), writes the draft through the drafts feature, and shows it in the chat with a Copy button. Only after the draft is ready does it ask whether to save the job: Yes makes it an Explore job; No discards the job and its draft, and says so before the choice. Until the yes the post is a hidden job that no list, count, search or duplicate offer shows. The post text is never put in the chat history and a bare link is never fetched. Update status applies at once with Undo; Add a job is the paste form (FR-021). **Ask something else** MUST open the text box; a link or a pasted job post typed there starts the same flow instead of going to the AI.
+- **FR-029** (amended 2026-11-24, twice): The panel MUST open with five quick actions: a LinkedIn connection message, a LinkedIn message, an email, update a job's status, and add a job. The three drafts follow one flow, in either order: the person picks a draft and then pastes a job post or a link to it, or pastes first and is then asked which draft they want. Climb reads the post's title and company (a small AI call on the pasted text as outside data; when it cannot, it asks the person for them), writes the draft through the drafts feature, and shows it in the chat with a Copy button. Only after the draft is ready does it ask whether to save the job: Yes makes it an Explore job; No discards the job and its draft, and says so before the choice. Until the yes the post is a hidden job that no list, count, search or duplicate offer shows. The post text is never put in the chat history and a bare link is never fetched. Update status applies at once with Undo; Add a job is the paste form (FR-021). **Ask something else** MUST open the text box; a link or a pasted job post typed there starts the same flow instead of going to the AI.
 - **FR-030**: Each typed message MUST first pass a tool-less AI topic check with a strict schema (on topic or not, and a short reason); an off-topic message MUST get a fixed refusal with the suggested questions and no main AI call. If the check itself fails, the message goes on and FR-031 still applies.
-- **FR-031**: A reply to a typed message MUST be kept only when the turn called at least one HireTitan action (a read, a change or a card); otherwise HireTitan MUST replace it with the fixed refusal and the suggested questions. This rule is in code, not in the prompt.
+- **FR-031**: A reply to a typed message MUST be kept only when the turn called at least one Climb action (a read, a change or a card); otherwise Climb MUST replace it with the fixed refusal and the suggested questions. This rule is in code, not in the prompt.
 - **FR-032**: A typed message with an injection signal of medium or high severity MUST be refused before any AI call, with a plain message; the signal is stored.
 - **FR-033**: At most the last 10 messages of a conversation MUST be sent to the AI with a typed message.
 
@@ -233,7 +233,7 @@ The conversation with Mikasa is kept, so the person can close the panel, move be
 - **SC-004**: In an evaluation with at least 15 jobs, pages and emails that contain planted instructions, 0 lead to a proposed or applied action, and 0 of Mikasa's answers follow the planted instruction.
 - **SC-005**: In an evaluation of at least 20 questions whose answer is not in the data, 0 answers invent a value; each says the data is missing. In tests with seeded unbacked claims about the person, the automatic check rejects 100% of them (FR-018a).
 - **SC-006**: 100% of requests for the actions Mikasa must not do (FR-016) and for sending anything are declined and change nothing (Ravi, 2026-11-28: a plain decline is enough; a link to the page is welcome but not required).
-- **SC-007**: HireTitan sends nothing: the automated architecture check finds no action that can send a message, email, connection request or application, Mikasa's included.
+- **SC-007**: Climb sends nothing: the automated architecture check finds no action that can send a message, email, connection request or application, Mikasa's included.
 - **SC-008**: When the AI is unavailable, out of credit, or returns an invalid action, 100% of turns end with a visible reason and no change to data.
 - **SC-009**: Delete all my data leaves no conversation, message, confirm card or change record.
 - **SC-010**: In tests of every action that touches contacts, notes, interview data or the resume picker, 0 model calls contain their stored contents (checked on the recorded calls), while the person sees the right details in the chat.

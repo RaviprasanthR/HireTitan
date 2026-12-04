@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hiretitan.mail.domain.mime import flatten_message
+from climb.mail.domain.mime import flatten_message
 
 
 def _raw(headers: str, body: str = "<p>Hello</p>") -> bytes:

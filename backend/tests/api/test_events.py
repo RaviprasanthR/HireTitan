@@ -13,10 +13,10 @@ import uvicorn
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from hiretitan.platform.runtime.api import create_events_router
-from hiretitan.platform.runtime.domain.run_state import RunStatus
-from hiretitan.platform.runtime.events import EventPublisher, run_notifier
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
+from climb.platform.runtime.api import create_events_router
+from climb.platform.runtime.domain.run_state import RunStatus
+from climb.platform.runtime.events import EventPublisher, run_notifier
+from climb.platform.runtime.infra.runs_repo import RunsRepo
 
 
 @asynccontextmanager

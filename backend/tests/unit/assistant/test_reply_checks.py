@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hiretitan.assistant.domain.reply_checks import MIKASA_TEXT_MAX, check_reply
+from climb.assistant.domain.reply_checks import MIKASA_TEXT_MAX, check_reply
 
 JOB = "job:0190a1b2-0000-7000-8000-000000000001"
 OTHER = "job:0190a1b2-0000-7000-8000-0000000000ff"

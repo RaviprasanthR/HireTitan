@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from hiretitan.search.domain.dedup import DedupJob, exact_match, fuzzy_candidates
+from climb.search.domain.dedup import DedupJob, exact_match, fuzzy_candidates
 
 
 def uid(n: int) -> UUID:
@@ -91,7 +91,7 @@ def _job(title: str, city: str | None = "Pune", company: str = "Acme") -> DedupJ
 
 
 def test_same_posting_again_needs_company_city_and_a_near_identical_title() -> None:
-    from hiretitan.search.domain.dedup import same_posting_again
+    from climb.search.domain.dedup import same_posting_again
 
     base = _job("Backend Engineer")
     assert same_posting_again(_job("Backend Engineer"), base)

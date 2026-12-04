@@ -21,7 +21,7 @@ npm test -- --run && npx tsc --noEmit && npx eslint . && npm run build
 npx playwright test               # the job-search journey gains the draft and resume steps
 ```
 
-Expected: all green. `tests/architecture/test_no_send.py` scans `hiretitan.drafts` too. The recorded-call test proves no contact name, role or link, and none of the person's contact details, appear in any request.
+Expected: all green. `tests/architecture/test_no_send.py` scans `climb.drafts` too. The recorded-call test proves no contact name, role or link, and none of the person's contact details, appear in any request.
 
 ## 2. Evaluations (real model, Ravi approves the run)
 

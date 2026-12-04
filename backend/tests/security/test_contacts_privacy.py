@@ -17,13 +17,13 @@ import pytest
 from tests.fakes.resume_files import add_resume_file
 from tests.fakes.search_env import Env, add_company, go, new_search, posting
 
-from hiretitan.platform.llm.port import LlmRequest, LlmResult, Usage
-from hiretitan.search.application.ports import ScanOk
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.domain.interviews import check_contact
-from hiretitan.search.infra.interviews_repo import InterviewsRepo
-from hiretitan.search.infra.pipeline_settings_repo import PipelineSettingsRepo
-from hiretitan.search.infra.repos import ContactsRepo, JobsRepo, NotesRepo
+from climb.platform.llm.port import LlmRequest, LlmResult, Usage
+from climb.search.application.ports import ScanOk
+from climb.search.domain.contacts import ContactFields
+from climb.search.domain.interviews import check_contact
+from climb.search.infra.interviews_repo import InterviewsRepo
+from climb.search.infra.pipeline_settings_repo import PipelineSettingsRepo
+from climb.search.infra.repos import ContactsRepo, JobsRepo, NotesRepo
 
 REPO = Path(__file__).parents[3]
 # Unique strings: if any of them shows up where it should not, a leak is proven.
@@ -190,17 +190,17 @@ async def test_SC005_no_resume_name_in_ai_calls(env: Env) -> None:
 
 
 def test_FR022_workflows_cannot_import_contacts() -> None:
-    graph = grimp.build_graph("hiretitan")
-    ai_paths = ("hiretitan.search.workflow", "hiretitan.prompts", "hiretitan.platform.llm")
+    graph = grimp.build_graph("climb")
+    ai_paths = ("climb.search.workflow", "climb.prompts", "climb.platform.llm")
     contacts_code = (
-        "hiretitan.search.domain.contacts",
-        "hiretitan.search.application.contacts",
-        "hiretitan.search.domain.interviews",
-        "hiretitan.search.application.interviews",
-        "hiretitan.search.infra.interviews_repo",
-        "hiretitan.search.domain.resume_choice",
-        "hiretitan.search.application.resume_choice",
-        "hiretitan.search.infra.pipeline_settings_repo",
+        "climb.search.domain.contacts",
+        "climb.search.application.contacts",
+        "climb.search.domain.interviews",
+        "climb.search.application.interviews",
+        "climb.search.infra.interviews_repo",
+        "climb.search.domain.resume_choice",
+        "climb.search.application.resume_choice",
+        "climb.search.infra.pipeline_settings_repo",
     )
     found = [
         (importer, imported)

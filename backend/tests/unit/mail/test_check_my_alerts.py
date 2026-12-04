@@ -8,8 +8,8 @@ from typing import Any
 
 import yaml
 
-from hiretitan.mail.application.ports import MessagePage, RawMessage
-from hiretitan.mail_counts import count_alerts, render_counts
+from climb.mail.application.ports import MessagePage, RawMessage
+from climb.mail_counts import count_alerts, render_counts
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "mail"
 EMAILS: dict[str, dict[str, Any]] = yaml.safe_load((FIXTURES / "expected.yaml").read_text("utf-8"))[

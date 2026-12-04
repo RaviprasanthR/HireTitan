@@ -5,9 +5,9 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from tests.fakes.search_env import Env, add_company, go, new_search, posting
 
-from hiretitan.search.application.ports import ScanOk
-from hiretitan.search.infra.models import JobRow
-from hiretitan.search.infra.repos import JobsRepo
+from climb.search.application.ports import ScanOk
+from climb.search.infra.models import JobRow
+from climb.search.infra.repos import JobsRepo
 
 
 async def test_FR041_deleted_job_not_readded_by_next_search(env: Env) -> None:

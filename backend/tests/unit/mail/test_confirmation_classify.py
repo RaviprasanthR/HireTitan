@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.mail.domain.confirmations.classify import classify
+from climb.mail.domain.confirmations.classify import classify
 
 CONFIRMATIONS = [
     ("Jane, your application was sent to Acme", ["Your application was sent to Acme"]),

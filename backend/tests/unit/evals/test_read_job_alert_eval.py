@@ -10,9 +10,9 @@ import pytest
 from evals.read_job_alert.runner import COMPANY_FILLED_MIN, JOB_RECALL_MIN, evaluate, load_emails
 from evals.run import main
 
-from hiretitan.mail.application.alert_prompt import shown_links
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.port import AiUnavailable
+from climb.mail.application.alert_prompt import shown_links
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.port import AiUnavailable
 
 
 def perfect() -> list[dict[str, Any]]:

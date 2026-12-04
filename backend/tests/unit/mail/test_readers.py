@@ -14,9 +14,9 @@ from typing import Any
 import pytest
 import yaml
 
-from hiretitan.mail.domain.alerts import JOBS_PER_EMAIL_MAX
-from hiretitan.mail.domain.mime import flatten_message
-from hiretitan.mail.domain.readers import READERS, read_alert
+from climb.mail.domain.alerts import JOBS_PER_EMAIL_MAX
+from climb.mail.domain.mime import flatten_message
+from climb.mail.domain.readers import READERS, read_alert
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "mail"
 SITES = ("linkedin", "naukri", "indeed", "foundit", "instahyre", "cutshort")
@@ -165,8 +165,8 @@ def test_FR013_the_same_posting_twice_in_one_email_is_one_job() -> None:
 def _card(after: list[str]) -> list:  # type: ignore[type-arg]
     from datetime import UTC, datetime
 
-    from hiretitan.mail.domain.mime import Flat, Line, Link
-    from hiretitan.mail.domain.readers import linkedin
+    from climb.mail.domain.mime import Flat, Line, Link
+    from climb.mail.domain.readers import linkedin
 
     lines = [Line("Backend Engineer"), *[Line(t) for t in after]]
     flat = Flat(
@@ -207,7 +207,7 @@ def test_FR013_a_long_sentence_is_not_a_company() -> None:
 
 
 def test_FR013c_a_fixed_reader_never_takes_the_footer_as_a_company_or_place() -> None:
-    from hiretitan.mail.domain.mime import Flat, Line, Link
+    from climb.mail.domain.mime import Flat, Line, Link
 
     flat = Flat(
         source="html",

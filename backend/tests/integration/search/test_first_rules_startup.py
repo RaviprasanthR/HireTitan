@@ -7,15 +7,15 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.platform.clock import FakeClock
-from hiretitan.preferences.application.service import save_preferences
-from hiretitan.preferences.domain.defaults import default_preferences
-from hiretitan.preferences.infra.repo import PreferencesRepo
-from hiretitan.profile.domain.content import Contact, ProfileContent
-from hiretitan.profile.infra.repos import VersionsRepo
-from hiretitan.search.infra.repos import RuleSetsRepo
-from hiretitan.search_wiring import approve_first_rules_at_start
-from hiretitan.setup.infra.settings_repo import SettingsRepo
+from climb.platform.clock import FakeClock
+from climb.preferences.application.service import save_preferences
+from climb.preferences.domain.defaults import default_preferences
+from climb.preferences.infra.repo import PreferencesRepo
+from climb.profile.domain.content import Contact, ProfileContent
+from climb.profile.infra.repos import VersionsRepo
+from climb.search.infra.repos import RuleSetsRepo
+from climb.search_wiring import approve_first_rules_at_start
+from climb.setup.infra.settings_repo import SettingsRepo
 
 CLOCK = FakeClock(datetime(2026, 11, 16, 9, 0, tzinfo=UTC))
 
@@ -95,8 +95,8 @@ async def test_FR003_startup_never_fails_the_api(
 async def test_FR030_recent_titles_come_from_the_profile_newest_first(
     sessions: async_sessionmaker[AsyncSession],
 ) -> None:
-    from hiretitan.profile.domain.content import Experience, YearMonth
-    from hiretitan.search_wiring import ProfileAndPreferencesSource
+    from climb.profile.domain.content import Experience, YearMonth
+    from climb.search_wiring import ProfileAndPreferencesSource
 
     experience = (
         Experience("Old Co", "Junior Developer", start=YearMonth(2019), end=YearMonth(2021)),

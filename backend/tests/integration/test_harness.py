@@ -9,7 +9,7 @@ from pathlib import Path
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.platform.clock import FakeClock
+from climb.platform.clock import FakeClock
 
 
 async def test_real_postgres_16_available(db_session: AsyncSession) -> None:
@@ -36,7 +36,7 @@ async def test_session_is_rolled_back_after_each_test(db_session: AsyncSession) 
 def test_tmp_data_dir_is_isolated_and_configured(tmp_data_dir: Path) -> None:
     assert tmp_data_dir.is_dir()
     assert list(tmp_data_dir.iterdir()) == []
-    assert os.environ["HIRETITAN_DATA_DIR"] == str(tmp_data_dir)
+    assert os.environ["CLIMB_DATA_DIR"] == str(tmp_data_dir)
 
 
 def test_fake_clock_fixture_is_fixed_utc(fake_clock: FakeClock) -> None:

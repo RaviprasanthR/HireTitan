@@ -2,7 +2,7 @@
 
 **Feature**: [spec.md](spec.md) · **Plan**: [plan.md](plan.md) · **Date**: 2026-11-03
 
-PostgreSQL 16, database `hiretitan`, schema `app` (our tables), schema `lg` (LangGraph checkpoints, managed by `langgraph-checkpoint-postgres`) and Procrastinate's own tables. Conventions (architecture §8): UUID primary keys (`uuid7` generated in the app), `created_at` / `updated_at` as `timestamptz` UTC, and every AI-produced row carries `prompt_name`, `prompt_version`, `provider` and `model`.
+PostgreSQL 16, database `climb`, schema `app` (our tables), schema `lg` (LangGraph checkpoints, managed by `langgraph-checkpoint-postgres`) and Procrastinate's own tables. Conventions (architecture §8): UUID primary keys (`uuid7` generated in the app), `created_at` / `updated_at` as `timestamptz` UTC, and every AI-produced row carries `prompt_name`, `prompt_version`, `provider` and `model`.
 
 Ownership: the **profile** module owns `resume_files`, `profile_reviews`, `profiles` and `profile_versions`; **preferences** owns `preferences`; **setup** owns `settings` and data deletion; **platform/runtime** owns `workflow_runs`; **platform/llm** owns `llm_calls` and `provider_status` (platform never imports feature modules, so the budget guard gets the cap through an injected provider).
 

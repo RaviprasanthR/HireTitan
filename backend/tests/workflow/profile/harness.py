@@ -11,19 +11,19 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.runtime.domain.run_state import RunState
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.platform.runtime.runner import WorkflowRunner, resume_run
-from hiretitan.platform.storage.local import LocalFileStorage
-from hiretitan.profile.application.ingest import ingest_file, ingest_text
-from hiretitan.profile.infra.ingest_store import SqlIngestStore
-from hiretitan.profile.infra.parsing.sniff import sniff
-from hiretitan.profile.infra.repos import ResumeFile, ResumeFilesRepo, Review, ReviewsRepo
-from hiretitan.profile.workflow.graph import IngestDeps
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.runtime.domain.run_state import RunState
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.platform.runtime.runner import WorkflowRunner, resume_run
+from climb.platform.storage.local import LocalFileStorage
+from climb.profile.application.ingest import ingest_file, ingest_text
+from climb.profile.infra.ingest_store import SqlIngestStore
+from climb.profile.infra.parsing.sniff import sniff
+from climb.profile.infra.repos import ResumeFile, ResumeFilesRepo, Review, ReviewsRepo
+from climb.profile.workflow.graph import IngestDeps
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "resumes"
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 
 
 def jane_extraction(**overrides: Any) -> dict[str, Any]:
@@ -157,7 +157,7 @@ class Harness:
 
 
 def _inspected(data: bytes):  # type: ignore[no-untyped-def]
-    from hiretitan.profile.application.ingest import Inspected
+    from climb.profile.application.ingest import Inspected
 
     sniffed = sniff(data)
     return Inspected(sniffed.kind, sniffed.page_count)

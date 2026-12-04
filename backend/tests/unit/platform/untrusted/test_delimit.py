@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from hiretitan.platform.untrusted.delimit import delimit
+from climb.platform.untrusted.delimit import delimit
 
 
 def tokens(*values: str) -> Iterator[str]:

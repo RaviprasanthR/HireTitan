@@ -83,7 +83,7 @@ export function ResumeStep({ onboarding, onBack }: { onboarding: Onboarding; onB
               Stop reading the resume and type your profile in yourself?
             </Dialog.Title>
             <Dialog.Description className="text-sm text-muted-small">
-              The resume you added stays saved. HireTitan just stops reading it.
+              The resume you added stays saved. Climb just stops reading it.
             </Dialog.Description>
             <div className="flex flex-wrap gap-3">
               <Button type="button" disabled={busy} onClick={() => void typeItIn(true)}>

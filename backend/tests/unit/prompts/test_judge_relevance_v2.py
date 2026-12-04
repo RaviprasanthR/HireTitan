@@ -5,10 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.prompts.judge_relevance.v2.checks import rule_errors
+from climb.platform.llm.prompts import PromptRegistry
+from climb.prompts.judge_relevance.v2.checks import rule_errors
 
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 TITLE = "Senior Backend Engineer (Python) - Remote - Pune"
 
 

@@ -7,14 +7,14 @@
 # fake mailbox. Run prepare.mjs BEFORE `up`
 # (it recreates those folders; if you run it again later, recreate the containers with --force-recreate).
 x-fake-env: &fake-env
-  HIRETITAN_LLM: fake
-  HIRETITAN_FAKE_LLM_DIR: /fake-llm
-  HIRETITAN_CAREER_OPS: fake
-  HIRETITAN_FAKE_CAREER_OPS_DIR: /fake-career-ops
-  HIRETITAN_SEED_DIR: /seed
-  HIRETITAN_MAIL: fake
-  HIRETITAN_FAKE_GMAIL_DIR: /fake-gmail
-  HIRETITAN_FAKE_LINKEDIN_GMAIL_DIR: /fake-gmail-linkedin
+  CLIMB_LLM: fake
+  CLIMB_FAKE_LLM_DIR: /fake-llm
+  CLIMB_CAREER_OPS: fake
+  CLIMB_FAKE_CAREER_OPS_DIR: /fake-career-ops
+  CLIMB_SEED_DIR: /seed
+  CLIMB_MAIL: fake
+  CLIMB_FAKE_GMAIL_DIR: /fake-gmail
+  CLIMB_FAKE_LINKEDIN_GMAIL_DIR: /fake-gmail-linkedin
 
 services:
   api:

@@ -9,7 +9,7 @@ Four new tables. No existing table changes except the paste rules (R12, a use-ca
 | Column | Type | Rules |
 |---|---|---|
 | `id` | uuid PK | |
-| `title` | text null | first 80 characters of the person's first message, made by HireTitan (not the model) |
+| `title` | text null | first 80 characters of the person's first message, made by Climb (not the model) |
 | `turn_running` | boolean not null default false | set and cleared under a row lock; one turn at a time (EC-01) |
 | `turn_started_at` | timestamptz null | set with `turn_running`; a turn running for more than 120 seconds is treated as ended (a crash or a lost connection), so the conversation never stays stuck |
 | `created_at` | timestamptz not null | |
@@ -45,7 +45,7 @@ A confirm card for one or more risky changes (R7).
 | `state` | text not null | `proposed`, `applying`, `applied`, `cancelled`, `expired`, `failed` (check) |
 | `items` | jsonb not null | list of `{action, args}`, 1 to 25 items, `args` validated by the action's model when written and again on confirm |
 | `fingerprints` | jsonb not null | `{"job:<id>": "<sha256>", …}` from each action's `targets` |
-| `summary` | text not null | what the card says will happen, made by HireTitan from the items (not the model) |
+| `summary` | text not null | what the card says will happen, made by Climb from the items (not the model) |
 | `result` | jsonb null | per item: `ok` and the change id, or the error |
 | `expires_at` | timestamptz not null | created + 30 minutes |
 | `decided_at` | timestamptz null | |

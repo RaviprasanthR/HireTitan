@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.platform.llm.fake import FakeLlm, FakeLlmScriptExhaustedError
-from hiretitan.platform.llm.port import (
+from climb.platform.llm.fake import FakeLlm, FakeLlmScriptExhaustedError
+from climb.platform.llm.port import (
     AiUnavailable,
     ChatMessage,
     ConverseEvent,

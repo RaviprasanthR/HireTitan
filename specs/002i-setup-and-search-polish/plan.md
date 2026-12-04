@@ -47,7 +47,7 @@ Approach: one migration (`0020_first_rules`, an `approved_by` column), two new r
 | **IV. Validated, versioned, provider-agnostic AI** | New prompt version `judge_relevance/v3` with the same schema and checks; the eval set grows with the new cases; v3 is made active only after the report passes (SC-008 rows included) and is committed with the PR. No cost figures. | ✅ | ✅ |
 | **V. Test-first** | Tests first, named after FR/US/SC ids; real Postgres for persistence and the advisory-lock concurrency; fakes only for the description sources (a job source boundary) and the LLM; contract tests with recorded synthetic fixtures for each description source. | ✅ | ✅ |
 | **VI. Lean architecture** | One new port (`DescriptionPort`) at a real boundary (job sources). One callback on the onboarding deps to respect the setup/search boundary. Domain rules (`tech_names.py`, area guess) are pure and covered by the domain import-linter contract. Recorded in Complexity Tracking. | ✅ | ✅ |
-| **VII. Permitted sources only** | Descriptions are read only from the public ATS APIs HireTitan already uses for listings and from companies' own posting pages, through an allowlist (vendor APIs, robots.txt checks dated) and the careers-page fetcher (robots.txt, spacing, cache). No new kind of source. | ✅ | ✅ |
+| **VII. Permitted sources only** | Descriptions are read only from the public ATS APIs Climb already uses for listings and from companies' own posting pages, through an allowlist (vendor APIs, robots.txt checks dated) and the careers-page fetcher (robots.txt, spacing, cache). No new kind of source. | ✅ | ✅ |
 | **VIII. Self-hosted privacy and portability** | Seed files are generic (areas and technology names), no personal data. Descriptions are stored with jobs as today and go with Delete all. | ✅ | ✅ |
 | **Quality gates** | ruff, mypy `--strict`, import-linter, coverage gate, frontend gates incl. `npm run build`, licence and vulnerability checks, Playwright. Reviews per story: Python/FastAPI, database (US1), security (US6), React (US2-US5). Eval report for v3 in the PR. | ✅ | ✅ |
 
@@ -79,7 +79,7 @@ backend/
 ├── alembic/versions/0020_first_rules.py          # search_rule_sets.approved_by + backfill
 ├── seed/work_areas.yaml                          # areas: signals, avoid_in_titles, compatible
 ├── seed/tech_names.yaml                          # languages and frameworks with aliases
-├── src/hiretitan/
+├── src/climb/
 │   ├── api_main.py                               # start-up approve_first_rules; on_completed wiring
 │   ├── search_wiring.py                          # approve_first_rules callback; profile card with
 │   │                                             # profile skills, areas, recent titles (bug fix)
@@ -146,7 +146,7 @@ Review pause after every phase (Ravi's standing rule).
 
 | Item | Why needed | Simpler alternative rejected because |
 |---|---|---|
-| `DescriptionPort` and `search/infra/descriptions/` with per-vendor readers | Jobs reach the AI check with no text today, so relevance is decided on titles (US6 findings). The vendors' public JSON endpoints are the reliable source; Workday and Ashby pages have no text without a browser. | Patching career-ops' providers (upstream, pinned, not patched by HireTitan); a headless browser (heavy image, slow); page reads only (empty for JavaScript-rendered boards, SC-009 would fail). |
+| `DescriptionPort` and `search/infra/descriptions/` with per-vendor readers | Jobs reach the AI check with no text today, so relevance is decided on titles (US6 findings). The vendors' public JSON endpoints are the reliable source; Workday and Ashby pages have no text without a browser. | Patching career-ops' providers (upstream, pinned, not patched by Climb); a headless browser (heavy image, slow); page reads only (empty for JavaScript-rendered boards, SC-009 would fail). |
 | `OnboardingApiDeps.on_completed` callback | `setup` must trigger a `search` use case without importing it (import-linter boundary). | Calling search from setup (breaks the boundary); a frontend follow-up call (leaves the dead end when it fails or an old tab finishes setup). |
 | Start-up hook for the first approval | Installs that finished setup before this feature (Ravi's) must get rules without the person doing anything, and a `GET` must not write. | Approving inside `GET /status` (a read that writes). |
 | Two reviewed seed files | Area avoid words and technology names must be deterministic, explainable and reviewable, like `title_synonyms.yaml`. | Asking the AI (adds calls, a prompt gate and cost to setup and to every search). |

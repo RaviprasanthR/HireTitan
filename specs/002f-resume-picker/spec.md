@@ -6,13 +6,13 @@
 
 **Status**: Draft
 
-**Input**: User description: "002f resume picker: when a person marks a pipeline job as applied (or inquired), they can pick which of their stored resume files they used, and the In pipeline list and the job's details show that resume. Today nothing records which resume was used. It overlaps feature 005 (tailored resume), so keep 002f to choosing and showing an existing stored resume file only: HireTitan never generates, sends or uploads anything. Resume files already live in the app (Profile page, resume files list). The resume is optional."
+**Input**: User description: "002f resume picker: when a person marks a pipeline job as applied (or inquired), they can pick which of their stored resume files they used, and the In pipeline list and the job's details show that resume. Today nothing records which resume was used. It overlaps feature 005 (tailored resume), so keep 002f to choosing and showing an existing stored resume file only: Climb never generates, sends or uploads anything. Resume files already live in the app (Profile page, resume files list). The resume is optional."
 
 ## Overview
 
-A person who is job hunting keeps more than one version of their resume: one for backend roles, one for a lead role, an older one. Months later, when a recruiter calls, they cannot tell which version a company received. HireTitan already stores the resume files the person uploaded, but a job in the pipeline records nothing about them.
+A person who is job hunting keeps more than one version of their resume: one for backend roles, one for a lead role, an older one. Months later, when a recruiter calls, they cannot tell which version a company received. Climb already stores the resume files the person uploaded, but a job in the pipeline records nothing about them.
 
-This feature lets the person say which stored resume file they used for a job, when they mark it applied or inquired or any time later, and shows that resume wherever the pipeline job is shown. It is a label the person sets. HireTitan does not attach, send, generate or change any resume (those are features 004 and 005, and the constitution forbids sending).
+This feature lets the person say which stored resume file they used for a job, when they mark it applied or inquired or any time later, and shows that resume wherever the pipeline job is shown. It is a label the person sets. Climb does not attach, send, generate or change any resume (those are features 004 and 005, and the constitution forbids sending).
 
 ## Clarifications
 
@@ -47,7 +47,7 @@ When the person marks a job as applied or inquired, the control where they can a
 
 ### User Story 2 - See the resume in the pipeline (Priority: P1)
 
-The In pipeline list has a **Resume** column showing the name of the resume used for each job, or a dash when none was chosen. The job's details (the expanded row and the job's own page) show the same resume, with the day it was added to HireTitan.
+The In pipeline list has a **Resume** column showing the name of the resume used for each job, or a dash when none was chosen. The job's details (the expanded row and the job's own page) show the same resume, with the day it was added to Climb.
 
 **Why this priority**: Recording a choice is only useful if the person can see it again when a recruiter calls.
 
@@ -146,9 +146,9 @@ The resume choice stays consistent when other things change. If the person remov
 
 ## Assumptions
 
-- Only the resume files already stored in HireTitan can be chosen; this feature adds no way to upload, create, tailor or attach resumes (features 004 and 005).
-- The Resume used choice is a record for the person's own reference. HireTitan reads nothing from, and sends nothing to, any site or recruiter.
-- The choice starts on the person's last choice when marking a job (Ravi's choice, 2026-11-15), not on a resume HireTitan picks. Because the choice is visible beside the date at the moment of marking, a stale value is easy to see and change. The remembered choice is a small local setting: it is cleared by Delete all, and reset to None when its resume file is removed.
+- Only the resume files already stored in Climb can be chosen; this feature adds no way to upload, create, tailor or attach resumes (features 004 and 005).
+- The Resume used choice is a record for the person's own reference. Climb reads nothing from, and sends nothing to, any site or recruiter.
+- The choice starts on the person's last choice when marking a job (Ravi's choice, 2026-11-15), not on a resume Climb picks. Because the choice is visible beside the date at the moment of marking, a stale value is easy to see and change. The remembered choice is a small local setting: it is cleared by Delete all, and reset to None when its resume file is removed.
 - When a resume file is removed, jobs keep its name as a plain note (Ravi's choice, 2026-11-15) so the person still remembers which version they sent. Complete removal stays available, as constitution principle VIII requires: the removal confirmation offers "also clear the name from those jobs" (off by default), and each note can be cleared per job. The note never links to the removed file or its content, and goes with the job or with Delete all.
 - A person who has no stored resume file (profile typed in by hand) simply does not see the choice; their pipeline works as before.
 - Opening or downloading the stored file from the pipeline is out of scope; the name and the added day are shown.

@@ -7,7 +7,7 @@ import time
 from sqlalchemy import func, select
 from tests.workflow.mail.test_check import Env, the_check
 
-from hiretitan.search.infra.models import JobRow
+from climb.search.infra.models import JobRow
 
 BOUND_SECONDS = 120.0
 

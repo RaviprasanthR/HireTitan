@@ -5,7 +5,7 @@
 * ``db_engine`` / ``db_session``: an async engine for the session, and per test an
   ``AsyncSession`` inside an outer transaction that is rolled back afterwards.
   ``session.commit()`` in code under test only releases a savepoint.
-* ``tmp_data_dir``: an empty data dir, also exported as ``HIRETITAN_DATA_DIR``.
+* ``tmp_data_dir``: an empty data dir, also exported as ``CLIMB_DATA_DIR``.
 * ``fake_clock``: a ``FakeClock`` fixed at 2026-11-04 09:00 UTC.
 """
 
@@ -25,9 +25,9 @@ from sqlalchemy import create_engine, make_url, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from testcontainers.community.postgres import PostgresContainer
 
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.db import create_engine as create_engine_for
-from hiretitan.platform.db import session_factory
+from climb.platform.clock import FakeClock
+from climb.platform.db import create_engine as create_engine_for
+from climb.platform.db import session_factory
 
 BACKEND = Path(__file__).resolve().parents[1]
 POSTGRES_IMAGE = "postgres:16"
@@ -111,7 +111,7 @@ async def db_session(db_engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 def tmp_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     data_dir = tmp_path / "data"
     data_dir.mkdir()
-    monkeypatch.setenv("HIRETITAN_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("CLIMB_DATA_DIR", str(data_dir))
     return data_dir
 
 
@@ -149,12 +149,12 @@ from typing import Any  # noqa: E402
 from harness import PROMPTS, Harness  # noqa: E402
 from langgraph.checkpoint.base import BaseCheckpointSaver  # noqa: E402
 
-from hiretitan.platform.llm.fake import FakeLlm  # noqa: E402
-from hiretitan.platform.llm.prompts import PromptRegistry  # noqa: E402
-from hiretitan.platform.runtime.checkpointer import open_checkpointer  # noqa: E402
-from hiretitan.platform.runtime.runner import WorkflowRunner  # noqa: E402
-from hiretitan.platform.storage.local import LocalFileStorage  # noqa: E402
-from hiretitan.profile.workflow.graph import IngestDeps, profile_ingest_workflow  # noqa: E402
+from climb.platform.llm.fake import FakeLlm  # noqa: E402
+from climb.platform.llm.prompts import PromptRegistry  # noqa: E402
+from climb.platform.runtime.checkpointer import open_checkpointer  # noqa: E402
+from climb.platform.runtime.runner import WorkflowRunner  # noqa: E402
+from climb.platform.storage.local import LocalFileStorage  # noqa: E402
+from climb.profile.workflow.graph import IngestDeps, profile_ingest_workflow  # noqa: E402
 
 
 @pytest.fixture

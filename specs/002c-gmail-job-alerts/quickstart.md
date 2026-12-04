@@ -8,7 +8,7 @@ From `backend/`:
 
 ```bash
 uv run pytest tests/unit/mail tests/contract/gmail tests/integration/mail tests/api/mail tests/workflow/mail -q
-uv run pytest tests/architecture -q        # no-send scan covers hiretitan.mail; allowlist; import contracts
+uv run pytest tests/architecture -q        # no-send scan covers climb.mail; allowlist; import contracts
 uv run python -m evals.run mail_alerts     # SC-002 on the synthetic alerts, readers only, no AI, no key
 ```
 
@@ -21,8 +21,8 @@ From `frontend/`: `npm test`, `npm run build`, then the Playwright journey (§4)
 Use a Google account you are happy to test with.
 
 1. In Google Cloud Console create a project, enable the **Gmail API**, configure the OAuth consent screen as **External** in **Testing**, add your own address under **Test users**.
-2. Create an **OAuth client ID** of type **Web application**; add the redirect URI shown in HireTitan's Settings (`http://localhost:8000/api/v1/mail/google/callback` by default).
-3. In HireTitan → Settings → Gmail: paste the client id and secret, press **Connect**, approve in Google's window.
+2. Create an **OAuth client ID** of type **Web application**; add the redirect URI shown in Climb's Settings (`http://localhost:8000/api/v1/mail/google/callback` by default).
+3. In Climb → Settings → Gmail: paste the client id and secret, press **Connect**, approve in Google's window.
 
 Expected: Settings shows "Connected as <address>"; Google's consent screen listed only "Read your email messages and settings" (read-only); `<data_dir>/secrets/gmail.json` exists and its contents appear in no log. Time from step 1 to connected: under 15 minutes.
 
@@ -42,7 +42,7 @@ Optional, counts only: `uv run python scripts/check_my_alerts.py` prints, per se
 
 ## 4. Playwright (scripted Gmail, no account)
 
-The e2e stack sets `HIRETITAN_MAIL=fake` with `.e2e/fake_gmail/` holding synthetic Gmail API answers. The journey: connect (the fake consent returns at once), check mail, see alert jobs in Explore with their site, a repeated job once, a left-out job restored from the summary, disconnect.
+The e2e stack sets `CLIMB_MAIL=fake` with `.e2e/fake_gmail/` holding synthetic Gmail API answers. The journey: connect (the fake consent returns at once), check mail, see alert jobs in Explore with their site, a repeated job once, a left-out job restored from the summary, disconnect.
 
 ## 5. Disconnect and delete
 

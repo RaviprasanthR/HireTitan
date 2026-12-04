@@ -1,4 +1,4 @@
-"""Baseline: schema ``app`` for HireTitan's tables.
+"""Baseline: schema ``app`` for Climb's tables.
 
 Revision ID: 0001
 Revises:

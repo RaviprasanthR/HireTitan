@@ -5,9 +5,9 @@ from __future__ import annotations
 from decimal import Decimal
 from pathlib import Path
 
-from hiretitan.search.application.tables_seed import load_work_areas
-from hiretitan.search.domain.proposer import PlaceInput, ProposalInput, propose_rules
-from hiretitan.search.domain.rules import (
+from climb.search.application.tables_seed import load_work_areas
+from climb.search.domain.proposer import PlaceInput, ProposalInput, propose_rules
+from climb.search.domain.rules import (
     STACK_KEYWORDS_MAX,
     TITLE_WORDS_MAX,
     SearchRules,
@@ -154,7 +154,7 @@ def test_FR031_without_a_table_nothing_changes() -> None:
 
 
 def test_FR031_avoid_words_stay_within_the_limit() -> None:
-    from hiretitan.search.domain.rules import TITLE_AVOID_MAX
+    from climb.search.domain.rules import TITLE_AVOID_MAX
 
     # a QA person: every other area's words are proposed, and still fit
     source = _input(target_roles=("QA Engineer",), key_skills=("Selenium",), profile_skills=())

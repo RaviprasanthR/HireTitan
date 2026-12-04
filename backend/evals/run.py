@@ -21,21 +21,21 @@ from typing import Any, Final
 import yaml
 from pydantic import BaseModel
 
-import hiretitan.prompts as hiretitan_prompts
+import climb.prompts as climb_prompts
 from evals.extract_profile.cases import CASES_DIR, EXPECTED_DIR
 from evals.mail_alerts.runner import evaluate as evaluate_mail_alerts
 from evals.mail_alerts.runner import render_report as render_mail_alerts
-from hiretitan.platform.llm.infra.calls_repo import LlmCallRecord
-from hiretitan.platform.llm.models import ModelCatalog, UnknownModelError
-from hiretitan.platform.llm.port import AiUnavailable, LlmPort, LlmRequest
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.platform.llm.validation import ValidatedLlm
-from hiretitan.platform.untrusted.delimit import delimit
-from hiretitan.platform.untrusted.mask_contacts import mask_contacts
-from hiretitan.platform.untrusted.sanitize import sanitize
-from hiretitan.profile.infra.parsing.docx import parse_docx
-from hiretitan.profile.infra.parsing.pdf import parse_pdf
-from hiretitan.profile.workflow.nodes import PROMPT_NAME, extraction_task_spec
+from climb.platform.llm.infra.calls_repo import LlmCallRecord
+from climb.platform.llm.models import ModelCatalog, UnknownModelError
+from climb.platform.llm.port import AiUnavailable, LlmPort, LlmRequest
+from climb.platform.llm.prompts import PromptRegistry
+from climb.platform.llm.validation import ValidatedLlm
+from climb.platform.untrusted.delimit import delimit
+from climb.platform.untrusted.mask_contacts import mask_contacts
+from climb.platform.untrusted.sanitize import sanitize
+from climb.profile.infra.parsing.docx import parse_docx
+from climb.profile.infra.parsing.pdf import parse_pdf
+from climb.profile.workflow.nodes import PROMPT_NAME, extraction_task_spec
 
 REPORTS_DIR: Final = Path(__file__).resolve().parent / "reports"
 FIELDS: Final = ("employers", "titles", "dates", "skills", "education")
@@ -160,7 +160,7 @@ def p95(values: Sequence[int]) -> int:
 
 # ---- running one model --------------------------------------------------------------------
 def _registry() -> PromptRegistry:
-    return PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+    return PromptRegistry(Path(climb_prompts.__file__).parent)
 
 
 @dataclass(frozen=True, slots=True)
@@ -310,8 +310,8 @@ def resolve_model(spec: str, catalog: ModelCatalog) -> tuple[str, str]:
 
 
 def _real_llm_for(catalog: ModelCatalog) -> Callable[[str], LlmPort]:
-    from hiretitan.platform.config.settings import Settings
-    from hiretitan.platform.llm.openai_adapter import OpenAiAdapter
+    from climb.platform.config.settings import Settings
+    from climb.platform.llm.openai_adapter import OpenAiAdapter
 
     def build(model: str) -> LlmPort:
         key = Settings().openai_api_key

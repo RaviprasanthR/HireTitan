@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hiretitan.profile.infra.parsing.pdf import parse_pdf
+from climb.profile.infra.parsing.pdf import parse_pdf
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "resumes"
 
@@ -77,7 +77,7 @@ def test_fewer_than_200_visible_characters_is_no_text() -> None:
 
 
 def test_dash_bullets_need_a_space_so_negative_numbers_are_kept() -> None:
-    from hiretitan.profile.infra.parsing.pdf import _normalize_bullets
+    from climb.profile.infra.parsing.pdf import _normalize_bullets
 
     text = "- Built APIs\n* Led a team\n-5% churn\n(cid:127) Shipped\nPlain line"
     assert _normalize_bullets(text).splitlines() == [

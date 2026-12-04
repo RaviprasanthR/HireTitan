@@ -7,8 +7,8 @@ from datetime import date
 from sqlalchemy import select
 from tests.fakes.search_env import Env, add_company, go, new_search, posting
 
-from hiretitan.search.application.ports import ScanOk
-from hiretitan.search.infra.models import JobRow
+from climb.search.application.ports import ScanOk
+from climb.search.infra.models import JobRow
 
 
 async def test_SC006_search_again_keeps_inquired_jobs(env: Env) -> None:

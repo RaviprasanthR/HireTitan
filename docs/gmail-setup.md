@@ -1,15 +1,15 @@
 # Connect Gmail (job alerts)
 
-HireTitan can read the **job-alert emails** that LinkedIn, Naukri, Indeed, foundit, Instahyre and
+Climb can read the **job-alert emails** that LinkedIn, Naukri, Indeed, foundit, Instahyre and
 Cutshort send you, and add those jobs to Explore. This page is the one-time setup.
 
 > **Draft.** Google changes its console now and then, so the menu names below may differ a little.
 > The steps will be checked against a real Google account before the feature is released.
 
-## What HireTitan can and cannot do with your mailbox
+## What Climb can and cannot do with your mailbox
 
 - It asks Google for **read-only** access (`gmail.readonly`) and nothing wider. If Google ever
-  grants more than that, HireTitan refuses it and hands it back at once.
+  grants more than that, Climb refuses it and hands it back at once.
 - It only asks Gmail for mail **from the sender addresses on the list in Settings, and from each
   job site's own domain** (for example `naukri.com`), from the **last 24 hours** of each check. Mail
   from a site's domain that holds no job alert is dropped. You can switch any site off, or add your
@@ -20,7 +20,7 @@ Cutshort send you, and add those jobs to Explore. This page is the one-time setu
   of every job, because the sites change their email layouts often. The email's text (cleaned up,
   never your Google sign-in) goes to your AI provider for that. A company or place the AI names
   that is not written in the email is dropped, and the email's footer ("This email was intended
-  for ...") is never taken as a value. Without a key, HireTitan's own readers read the emails.
+  for ...") is never taken as a value. Without a key, Climb's own readers read the emails.
 - **Read the last day again** (Settings → Gmail, after the first check) reads the last 24 hours of
   alerts once more, so jobs found earlier get the company and place a better reading finds.
 - Your Google client ID, client secret and sign-in token stay in your own data folder
@@ -37,7 +37,7 @@ Google: the client stays in "Testing" mode with you as its only user.
 ## Steps
 
 1. **Create a project.** Open <https://console.cloud.google.com/>, then *Select a project* →
-   *New project*. Name it anything (for example `HireTitan`).
+   *New project*. Name it anything (for example `Climb`).
 2. **Turn on the Gmail API.** *APIs & Services* → *Library* → search *Gmail API* → *Enable*.
 3. **Set up the consent screen.** *APIs & Services* → *OAuth consent screen* (or *Google Auth
    platform* → *Branding*). Choose user type **External**, give the app a name and your email, and
@@ -49,9 +49,9 @@ Google: the client stays in "Testing" mode with you as its only user.
 6. **Create the client.** *APIs & Services* → *Credentials* → *Create credentials* →
    *OAuth client ID* → application type **Web application**.
 7. **Register the redirect address.** Under *Authorised redirect URIs* add the address that
-   HireTitan shows in **Settings → Gmail job alerts** (by default
+   Climb shows in **Settings → Gmail job alerts** (by default
    `http://localhost:8000/api/v1/mail/google/callback`). It must match exactly.
-8. **Give HireTitan the two values.** In Settings → Gmail job alerts, either press **Load
+8. **Give Climb the two values.** In Settings → Gmail job alerts, either press **Load
    client_secret.json** and choose the JSON file you downloaded in step 6 (Google offers a
    *Download JSON* button when the client is created), or paste the **Client ID** and **Client
    secret** by hand. The file is read in your browser and only the two values are used. Press
@@ -60,7 +60,7 @@ Google: the client stays in "Testing" mode with you as its only user.
    first step lists these Google pages with links and a **Copy** button for the redirect address.
 9. **Allow access in Google.** Google warns that the app is not verified; that is expected for your
    own client in Testing mode. Choose *Continue*, check that the only permission listed is
-   *View your email messages and settings*, and allow it. You land back in HireTitan, which says
+   *View your email messages and settings*, and allow it. You land back in Climb, which says
    *Connected as your@address*.
 
 You can set the two values as the environment variables `GOOGLE_OAUTH_CLIENT_ID` and
@@ -70,15 +70,15 @@ environment and does not ask for them.
 ## Good to know
 
 - **Every 7 days in Testing mode.** Google ends the sign-in of an app in Testing mode after 7 days.
-  HireTitan then shows *Gmail access has ended. Connect again.* in Settings; press **Reconnect
+  Climb then shows *Gmail access has ended. Connect again.* in Settings; press **Reconnect
   Gmail**. Nothing already found is lost.
 - **Changed the client?** Use *Change client ID and secret* in Settings, then connect again. A
-  sign-in belongs to the client that made it, so HireTitan forgets the old one.
+  sign-in belongs to the client that made it, so Climb forgets the old one.
 - **A wrong redirect address** shows a Google error page (`redirect_uri_mismatch`): fix the address
   in the Google console so it matches Settings exactly.
 
 ## Disconnecting from Google's side
 
-Disconnect in HireTitan is enough. To check or remove it from Google too, open
+Disconnect in Climb is enough. To check or remove it from Google too, open
 <https://myaccount.google.com/permissions> (*Sign-in with Google* / *Third-party apps with account
 access*) and make sure the app you created is no longer listed, or remove it there.

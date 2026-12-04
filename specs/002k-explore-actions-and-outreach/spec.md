@@ -10,21 +10,21 @@
 
 ## Overview
 
-Each row in the Explore list currently carries a **Resume used** choice, **I applied**, **I inquired** and **Other date**. Most jobs in Explore are not applied to at all, so the resume choice and the date button read as noise and the two buttons that matter are hard to find. At the same time, the person has to leave HireTitan to write the two messages that most improve their odds on a job they like (a short connection request to someone at the company, and a polite referral ask) and to rework their resume for the job description.
+Each row in the Explore list currently carries a **Resume used** choice, **I applied**, **I inquired** and **Other date**. Most jobs in Explore are not applied to at all, so the resume choice and the date button read as noise and the two buttons that matter are hard to find. At the same time, the person has to leave Climb to write the two messages that most improve their odds on a job they like (a short connection request to someone at the company, and a polite referral ask) and to rework their resume for the job description.
 
 This feature does two things:
 
 1. It **simplifies the Explore row** to the two decisions the person makes there (**I applied**, **I inquired**) and moves the resume choice and the custom date into the row's details, where they stay available, so nothing that is recorded today is lost.
 2. It adds **three actions on a job** that each produce a draft for the person to read, edit and copy or download: a LinkedIn **connection request** of at most 200 characters, a **referral message** that is polite and not pushy, and an **ATS-friendly tailored resume** for that job's description.
 
-These are a first, narrow slice of the planned outreach drafts (feature 004) and tailored resume (feature 005) in `docs/clarified-requirements.md` §6 and §7. HireTitan only drafts. It never sends a message, opens LinkedIn, contacts anyone or submits anything, and every fact in a draft comes from the person's own confirmed profile (constitution I and II). This feature adds no job sources.
+These are a first, narrow slice of the planned outreach drafts (feature 004) and tailored resume (feature 005) in `docs/clarified-requirements.md` §6 and §7. Climb only drafts. It never sends a message, opens LinkedIn, contacts anyone or submits anything, and every fact in a draft comes from the person's own confirmed profile (constitution I and II). This feature adds no job sources.
 
 ## Clarifications
 
 ### Session 2026-11-17
 
 - Q: Where do **Resume used** and **Other date** go when they leave the Explore row? → A: Into the row's details (the expanded row), and they stay in the In pipeline view. The Explore row keeps only **I applied** and **I inquired**; the record of which resume was used and the applied date is kept.
-- Q: Who are the two LinkedIn messages written to? → A: A person at the job's company. The person picks one of the contacts HireTitan already holds for that company (feature 002b), or types a name and role.
+- Q: Who are the two LinkedIn messages written to? → A: A person at the job's company. The person picks one of the contacts Climb already holds for that company (feature 002b), or types a name and role.
 - Q: What does the tailored resume produce? → A: A complete tailored resume built from the person's confirmed profile only (reordering, selecting and rewording, with the job description's keywords where the profile backs them), which the person can preview, edit and download as PDF or DOCX. Not a list of suggestions.
 - Q (planning, 2026-11-17): What is the date button called once it leaves the row? → A: **Pick a date** (was **Other date**, which Ravi found confusing); behaviour unchanged.
 
@@ -50,7 +50,7 @@ In the Explore list, each job row shows only the job's facts and two actions: **
 
 ### User Story 2 - Draft a LinkedIn connection request (Priority: P1)
 
-On a job (in the expanded Explore row and in the job's details), the person chooses **Connection request**, picks who it is for (one of the contacts HireTitan holds for that company, or a typed name and role), and gets a short draft of **200 characters or fewer** that introduces them and mentions the job. They can edit it, see the character count, and copy it. HireTitan does not send it, open LinkedIn or contact anyone.
+On a job (in the expanded Explore row and in the job's details), the person chooses **Connection request**, picks who it is for (one of the contacts Climb holds for that company, or a typed name and role), and gets a short draft of **200 characters or fewer** that introduces them and mentions the job. They can edit it, see the character count, and copy it. Climb does not send it, open LinkedIn or contact anyone.
 
 **Why this priority**: It is the cheapest outreach action and the most requested. It proves the whole drafting path (contact choice, grounding, limits, review) that the referral message reuses.
 
@@ -61,7 +61,7 @@ On a job (in the expanded Explore row and in the job's details), the person choo
 1. **Given** a job whose company has contacts, **When** the person chooses Connection request, **Then** they can pick one of those contacts or type a name and role, and a draft addressed to that person is produced.
 2. **Given** a draft is produced, **When** it is shown, **Then** it is at most 200 characters, a live count is shown, and the person can edit it (the count updates, and going over 200 is flagged).
 3. **Given** a draft mentions the person's experience, **When** it is shown, **Then** every skill, employer, number and date in it comes from the confirmed profile, and the profile facts it used are listed beside it.
-4. **Given** the model's output is too long or contains a fact that is not in the profile, **When** HireTitan checks it, **Then** it is rejected, one repair is attempted, and if that also fails the person sees a plain message and a basic template filled only with profile facts, never a silent failure.
+4. **Given** the model's output is too long or contains a fact that is not in the profile, **When** Climb checks it, **Then** it is rejected, one repair is attempted, and if that also fails the person sees a plain message and a basic template filled only with profile facts, never a silent failure.
 5. **Given** the person has no confirmed profile yet, **When** they choose Connection request, **Then** they are told to finish their profile first and nothing is drafted.
 6. **Given** the AI is unavailable or out of credit, **When** the person chooses Connection request, **Then** they see the reason, keep everything else working, and can retry later.
 7. **Given** a draft was made, **When** the person leaves and returns to the job, **Then** the last draft is still there to reuse or regenerate; regenerating replaces it only after the person asks.
@@ -87,7 +87,7 @@ On the same job, the person chooses **Referral message**, picks the same kind of
 
 ### User Story 4 - Tailor my resume to this job (Priority: P2)
 
-On a job, the person chooses **Tailor my resume**. HireTitan builds an ATS-friendly version of their confirmed profile for that job's description: it chooses and orders the relevant experience and skills, rewrites the summary and bullets with the same facts and numbers, and uses the job description's keywords where the profile backs them. The person sees the whole document in a preview they can edit freely, with an **ATS keyword match** (the job's keywords found, and the ones missing because the profile does not back them). They then download it as **PDF** or **DOCX**. The tailored resume is kept with the job.
+On a job, the person chooses **Tailor my resume**. Climb builds an ATS-friendly version of their confirmed profile for that job's description: it chooses and orders the relevant experience and skills, rewrites the summary and bullets with the same facts and numbers, and uses the job description's keywords where the profile backs them. The person sees the whole document in a preview they can edit freely, with an **ATS keyword match** (the job's keywords found, and the ones missing because the profile does not back them). They then download it as **PDF** or **DOCX**. The tailored resume is kept with the job.
 
 **Why this priority**: High value, but the largest piece (document model, preview, two output formats), so it comes after the drafts that share its grounding checks.
 
@@ -97,7 +97,7 @@ On a job, the person chooses **Tailor my resume**. HireTitan builds an ATS-frien
 
 1. **Given** a confirmed profile and a job with a description, **When** the person chooses Tailor my resume, **Then** a full resume preview for that job is produced and shown for review before anything is saved or downloaded.
 2. **Given** a tailored resume is produced, **When** it is checked, **Then** every employer, title, date, number and skill in it appears in the confirmed profile; a resume with anything else is rejected and repaired once, then replaced by a plain reordering of the profile with no rewording, with a message.
-3. **Given** the preview is shown, **When** the person edits any part freely and saves, **Then** the saved version contains their edits, and HireTitan does not change them back.
+3. **Given** the preview is shown, **When** the person edits any part freely and saves, **Then** the saved version contains their edits, and Climb does not change them back.
 4. **Given** the job description names keywords, **When** the preview is shown, **Then** it lists the keywords matched and the keywords missing, and only keywords the profile backs appear in the resume text.
 5. **Given** the person is happy with the preview, **When** they choose **Download PDF** or **Download DOCX**, **Then** a single-column, ATS-friendly file is produced with standard section headings and no tables, images or text boxes.
 6. **Given** a tailored resume was saved, **When** the person returns to the job later, **Then** they can reopen, edit, download or delete it; it is linked to that job and listed on the Profile page under **Tailored resumes**.
@@ -133,7 +133,7 @@ On a job, the person chooses **Tailor my resume**. HireTitan builds an ATS-frien
 
 **Drafts, shared rules**
 
-- **FR-004**: HireTitan MUST NOT send, post or submit any draft or resume, MUST NOT open or read LinkedIn, and MUST NOT contain anything capable of doing so (constitution I). Every draft is shown to the person, who can edit it before using it.
+- **FR-004**: Climb MUST NOT send, post or submit any draft or resume, MUST NOT open or read LinkedIn, and MUST NOT contain anything capable of doing so (constitution I). Every draft is shown to the person, who can edit it before using it.
 - **FR-005**: Every draft and tailored resume MUST be built only from the person's confirmed profile and the job, MUST list the profile facts it used, and MUST be rejected automatically when it contains an employer, title, date, number or skill that is not in those facts (constitution II).
 - **FR-006**: The job description and any recipient text MUST be treated as untrusted data: the AI step that writes a draft or resume MUST receive only bounded, structured information derived from them, and instructions inside them MUST have no effect. Injection signals found in the description MUST be stored and shown to the person with the draft or resume (constitution III).
 - **FR-007**: An output that fails validation MUST get one repair attempt and then a defined fallback; a failure, an unavailable AI or an out-of-credit answer MUST show the reason, keep the person's data and other work, and allow a retry later (constitution IV).
@@ -152,7 +152,7 @@ On a job, the person chooses **Tailor my resume**. HireTitan builds an ATS-frien
 
 - **FR-015**: On a job with a description, the person MUST be able to choose **Tailor my resume** and receive a tailored resume built from the confirmed profile, which MAY select, reorder and reword but MUST preserve every fact and number exactly (constitution II).
 - **FR-016**: The tailored resume MUST be shown as a full document the person can edit freely before it is saved or downloaded.
-- **FR-017**: HireTitan MUST show an **ATS keyword match** for the job: the keywords from the description found in the resume and those missing; only keywords the profile backs MAY appear in the resume text.
+- **FR-017**: Climb MUST show an **ATS keyword match** for the job: the keywords from the description found in the resume and those missing; only keywords the profile backs MAY appear in the resume text.
 - **FR-018**: The person MUST be able to download the saved resume as **PDF** and as **DOCX**, in one fixed single-column layout with standard section headings and no tables, images or text boxes.
 - **FR-019**: A saved tailored resume MUST be linked to its job and listed on the Profile page under **Tailored resumes** (it is not one of the uploaded resume files and is not offered in **Resume used** in this feature); when the job has no description, the person MUST be asked to paste one before tailoring.
 - **FR-020**: Every AI call made for these actions MUST be logged with its prompt version and model (constitution IV), and no cost figure or budget MAY be shown.
@@ -175,17 +175,17 @@ On a job, the person chooses **Tailor my resume**. HireTitan builds an ATS-frien
 - **SC-004**: In an evaluation of at least 30 synthetic profile and job pairs, 0 drafts or tailored resumes contain an employer, title, date, number or skill absent from the profile, and the automatic check rejects 100% of seeded fabrications.
 - **SC-005**: In the same evaluation, at least 95% of referral messages pass the not-pushy rules on the first attempt, and 100% of the rest are repaired or replaced before being shown.
 - **SC-006**: A tailored resume's PDF and DOCX open in the common readers, contain the same text as the preview, and an ATS-style text extraction returns the sections in order with no lost lines in 100% of the synthetic test resumes.
-- **SC-007**: HireTitan sends nothing: an automated architecture check finds no code that can send a message, email, connection request or application, and a run of the feature makes no request to LinkedIn.
+- **SC-007**: Climb sends nothing: an automated architecture check finds no code that can send a message, email, connection request or application, and a run of the feature makes no request to LinkedIn.
 - **SC-008**: When the AI is unavailable, out of credit or returns invalid output, 100% of attempts end with a visible reason or fallback and no lost data.
 
 ## Assumptions
 
 - The person has a confirmed profile (feature 001) before using these actions; with none, the actions tell them to finish it first.
 - The 200-character limit is fixed at 200 for the connection request. A Premium account limit of 300 (mentioned in `docs/clarified-requirements.md` §6) is out of scope here and can be added later as a setting.
-- Recipient contacts come from feature 002b; the person's typed recipient is not saved as a contact. LinkedIn links on contacts are stored and shown only, never opened or read by HireTitan.
+- Recipient contacts come from feature 002b; the person's typed recipient is not saved as a contact. LinkedIn links on contacts are stored and shown only, never opened or read by Climb.
 - Drafts are written in plain professional English by default. A personal writing-style guide (writing samples, career-ops `voice-dna.md`) and the other draft kinds (HR or recruiter email, follow-up) stay with feature 004 and are out of scope.
 - The tailored resume uses one fixed template and no template picker (decision of 2026-11-03). Optional content suggestions and per-bullet accept or reject (feature 005) are out of scope; here the person edits the full preview freely.
-- The job description used for tailoring is the one HireTitan already stored for the job, or one the person pastes in. It is bounded and structured before it reaches a model.
+- The job description used for tailoring is the one Climb already stored for the job, or one the person pastes in. It is bounded and structured before it reaches a model.
 - A tailored resume is a snapshot; it is not updated when the profile changes later, and the person can regenerate it.
 - Resume files produced here are stored in the app like other resume files and are removed by Delete all my data.
 - This feature adds no job sources and changes no search behaviour. The AI provider and model are the user's configured ones, with prompts as versioned files and evaluation sets as the constitution requires.

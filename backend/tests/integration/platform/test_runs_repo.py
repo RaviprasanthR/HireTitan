@@ -9,14 +9,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.platform.db import uuid7
-from hiretitan.platform.runtime.domain.run_state import (
+from climb.platform.db import uuid7
+from climb.platform.runtime.domain.run_state import (
     IllegalTransitionError,
     PauseReason,
     RunStatus,
     WaitingFor,
 )
-from hiretitan.platform.runtime.infra.runs_repo import RunNotFoundError, RunsRepo
+from climb.platform.runtime.infra.runs_repo import RunNotFoundError, RunsRepo
 
 
 @pytest.fixture

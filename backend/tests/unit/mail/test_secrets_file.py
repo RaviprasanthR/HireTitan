@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.mail.infra.secrets_file import CredentialsFromEnvironmentError, SecretsFile
-from hiretitan.platform.security.logging import REDACTED, JsonFormatter
+from climb.mail.infra.secrets_file import CredentialsFromEnvironmentError, SecretsFile
+from climb.platform.security.logging import REDACTED, JsonFormatter
 
 CLIENT_ID = "1234567890-abcdefghij.apps.googleusercontent.invalid"
 CLIENT_SECRET = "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"
@@ -112,7 +112,7 @@ def test_FR003_never_in_repr_or_logs(tmp_path: Path) -> None:
     stream = io.StringIO()
     handler = logging.StreamHandler(stream)
     handler.setFormatter(JsonFormatter())
-    logger = logging.getLogger("hiretitan.test.google")
+    logger = logging.getLogger("climb.test.google")
     logger.handlers = [handler]
     logger.propagate = False
     logger.setLevel(logging.DEBUG)
@@ -128,7 +128,7 @@ def test_FR003_never_in_repr_or_logs(tmp_path: Path) -> None:
 
 
 def test_FR003_a_damaged_file_is_an_error_not_an_empty_file(tmp_path: Path) -> None:
-    from hiretitan.mail.infra.secrets_file import SecretsFileError
+    from climb.mail.infra.secrets_file import SecretsFileError
 
     secrets = make(tmp_path)
     secrets.save_credentials(CLIENT_ID, CLIENT_SECRET)
@@ -199,7 +199,7 @@ def test_FR003_a_clear_then_a_late_save_cannot_bring_back_a_token(tmp_path: Path
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX permission bits")
 def test_FR003_a_file_others_can_read_is_refused_on_posix(tmp_path: Path) -> None:
-    from hiretitan.mail.infra.secrets_file import SecretsFileError
+    from climb.mail.infra.secrets_file import SecretsFileError
 
     secrets = make(tmp_path)
     secrets.save_credentials(CLIENT_ID, CLIENT_SECRET)
@@ -213,7 +213,7 @@ def test_FR003_a_file_others_can_read_is_refused_on_posix(tmp_path: Path) -> Non
 def test_FR003_windows_notes_once_that_the_file_is_not_owner_only(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
-    from hiretitan.mail.infra import secrets_file
+    from climb.mail.infra import secrets_file
 
     secrets_file._WARNED.clear()
     secrets = make(tmp_path)
@@ -229,14 +229,14 @@ def test_FR003_windows_notes_once_that_the_file_is_not_owner_only(
 
 def test_FR003_the_secret_values_are_registered_with_the_log_scrubber(tmp_path: Path) -> None:
     stream = io.StringIO()
-    from hiretitan.platform.security.logging import configure_logging
+    from climb.platform.security.logging import configure_logging
 
     configure_logging([], stream=stream)
     secrets = make(tmp_path)
     secrets.save_credentials(CLIENT_ID, "an-oddly-shaped-secret-without-prefix")
     secrets.save_refresh_token("an-oddly-shaped-refresh-token")
 
-    logging.getLogger("hiretitan.test.mail").info(
+    logging.getLogger("climb.test.mail").info(
         "oops an-oddly-shaped-secret-without-prefix an-oddly-shaped-refresh-token %s", CLIENT_ID
     )
 
@@ -252,8 +252,8 @@ def _lock_path(tmp_path: Path) -> Path:
 def test_FR003_a_busy_lock_times_out_and_is_not_deleted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hiretitan.mail.application.ports import SecretsFileError
-    from hiretitan.mail.infra import secrets_file
+    from climb.mail.application.ports import SecretsFileError
+    from climb.mail.infra import secrets_file
 
     monkeypatch.setattr(secrets_file, "LOCK_WAIT_SECONDS", 0.05)
     secrets = make(tmp_path)

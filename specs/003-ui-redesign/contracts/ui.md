@@ -10,7 +10,7 @@ contract lists what changes on purpose and what must not change.
 - Every `data-testid`, form field `name`, `id` referenced by a label or `aria-*`, and every event handler.
 - Landmarks: one `header`, one `nav` named "Main", one `main`; the Mikasa panel's role and shortcut
   (`Ctrl+/`).
-- Copy kept word for word (FR-029): "HireTitan never sends anything" and its sentences, the Settings
+- Copy kept word for word (FR-029): "Climb never sends anything" and its sentences, the Settings
   privacy line, the injection warning dialog.
 
 ## Changes on purpose

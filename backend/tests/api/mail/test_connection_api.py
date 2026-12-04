@@ -16,17 +16,17 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.google import ACCESS, REFRESH, FakeGoogle
 from tests.fakes.mail_env import make_job, make_run
 
-from hiretitan.api_main import create_app
-from hiretitan.mail.api.connection import MailApiDeps, create_connection_router
-from hiretitan.mail.application.connection import ConnectionService
-from hiretitan.mail.application.consents import PendingConsents
-from hiretitan.mail.infra.models import MailCheckRow, MailReadMessageRow
-from hiretitan.mail.infra.repos import ConnectionRepo, MailChecksRepo, ReadMessagesRepo
-from hiretitan.mail.infra.secrets_file import SecretsFile
-from hiretitan.mail.infra.store import SqlMailStore
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.infra.models import JobRow
+from climb.api_main import create_app
+from climb.mail.api.connection import MailApiDeps, create_connection_router
+from climb.mail.application.connection import ConnectionService
+from climb.mail.application.consents import PendingConsents
+from climb.mail.infra.models import MailCheckRow, MailReadMessageRow
+from climb.mail.infra.repos import ConnectionRepo, MailChecksRepo, ReadMessagesRepo
+from climb.mail.infra.secrets_file import SecretsFile
+from climb.mail.infra.store import SqlMailStore
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.infra.models import JobRow
 
 CLIENT_ID = "1234567890-abcdefghij.apps.googleusercontent.invalid"
 CLIENT_SECRET = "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"

@@ -6,7 +6,7 @@
 
 **Status**: Draft (amended 2026-11-04: first-run setup, US5)
 
-**Input**: User description: "001-setup-and-profile: First basic slice of HireTitan. (1) User preferences: a settings form for job-search preferences (target roles, locations/remote, experience level, pay expectations, currency, notice period, etc.) with documented global/India-friendly defaults, nothing hard-coded. (2) Resume upload and parsing: the user uploads a resume (PDF/DOCX), the system extracts text, and AI extracts a structured profile (contact, summary, experience, education, skills, projects, certifications), treating the file as untrusted input. (3) Profile review and edit: the user reviews the extracted profile, edits or confirms it; the confirmed profile becomes the only source of candidate facts; profile versions link to the resume file they came from. (4) A first-level UI: a basic dashboard shell (dark theme) with navigation to Preferences and Profile, and a status of AI configuration (API key read from .env; an invalid or missing key pauses AI tasks and is shown clearly). Single local user, no login. Requirements baseline: docs/clarified-requirements.md; design: docs/architecture.md."
+**Input**: User description: "001-setup-and-profile: First basic slice of Climb. (1) User preferences: a settings form for job-search preferences (target roles, locations/remote, experience level, pay expectations, currency, notice period, etc.) with documented global/India-friendly defaults, nothing hard-coded. (2) Resume upload and parsing: the user uploads a resume (PDF/DOCX), the system extracts text, and AI extracts a structured profile (contact, summary, experience, education, skills, projects, certifications), treating the file as untrusted input. (3) Profile review and edit: the user reviews the extracted profile, edits or confirms it; the confirmed profile becomes the only source of candidate facts; profile versions link to the resume file they came from. (4) A first-level UI: a basic dashboard shell (dark theme) with navigation to Preferences and Profile, and a status of AI configuration (API key read from .env; an invalid or missing key pauses AI tasks and is shown clearly). Single local user, no login. Requirements baseline: docs/clarified-requirements.md; design: docs/architecture.md."
 
 **Context**: The requirements baseline is `docs/clarified-requirements.md` (§1–3, §9–10) and the approved design is `docs/architecture.md` (W1 `profile_ingest`, §6 untrusted input, §10 first-level UI). This spec covers the **first slice** of feature 001. Items deferred to a later slice are listed under Assumptions → Out of scope.
 
@@ -33,7 +33,7 @@ Design: `docs/superpowers/specs/2026-11-04-first-run-onboarding-design.md` (appr
 
 ### User Story 1 - Turn my resume into a confirmed profile (Priority: P1)
 
-A person who has just installed HireTitan uploads their resume (PDF or DOCX). The app reads it, the AI pulls out their details (contact, summary, work history with bullets, education, skills, projects, certifications, links), and the person sees the result in an editable review screen. Anything the AI could not find in the document is left out and reported. Anything suspicious in the file (hidden text, instructions aimed at the AI) is flagged. The person corrects and completes the details, then confirms. The confirmed profile is saved as a version linked to the uploaded file and becomes the only source of facts about them for every later AI feature.
+A person who has just installed Climb uploads their resume (PDF or DOCX). The app reads it, the AI pulls out their details (contact, summary, work history with bullets, education, skills, projects, certifications, links), and the person sees the result in an editable review screen. Anything the AI could not find in the document is left out and reported. Anything suspicious in the file (hidden text, instructions aimed at the AI) is flagged. The person corrects and completes the details, then confirms. The confirmed profile is saved as a version linked to the uploaded file and becomes the only source of facts about them for every later AI feature.
 
 **Why this priority**: Every later feature (search rules, drafts, tailored resumes) depends on a confirmed, truthful profile. Without it the app has nothing to work from.
 
@@ -56,7 +56,7 @@ A person who has just installed HireTitan uploads their resume (PDF or DOCX). Th
 
 ### User Story 5 - Get set up step by step (Priority: P1)
 
-A person opening HireTitan for the first time sees a welcome card instead of the full app. The cards ask, one at a time, for their name, then their resume (upload, paste, or "Type it in myself"), then let them check and confirm the profile, then ask what they are looking for. Each card shows its step (1 to 4). After "Finish setup" the usual app with the sidebar opens, and the cards never come back unless all data is deleted. If they leave part-way, they return to the card they left.
+A person opening Climb for the first time sees a welcome card instead of the full app. The cards ask, one at a time, for their name, then their resume (upload, paste, or "Type it in myself"), then let them check and confirm the profile, then ask what they are looking for. Each card shows its step (1 to 4). After "Finish setup" the usual app with the sidebar opens, and the cards never come back unless all data is deleted. If they leave part-way, they return to the card they left.
 
 **Why this priority**: The app is useless until there is a confirmed profile and preferences. The first visit should lead straight there, without empty pages.
 
@@ -114,7 +114,7 @@ Once setup is complete (US5), the person opens the app and lands on a dark-theme
 
 ### User Story 4 - Delete my data (Priority: P3)
 
-The person can delete an uploaded resume file, or wipe all their HireTitan data and start fresh.
+The person can delete an uploaded resume file, or wipe all their Climb data and start fresh.
 
 **Why this priority**: Required by the constitution (VIII) for any feature that stores personal data, but rarely used.
 
@@ -132,7 +132,7 @@ The person can delete an uploaded resume file, or wipe all their HireTitan data 
 - File is not PDF/DOCX, is password-protected, corrupted, or larger than 5 MB → rejected before processing, with a specific message.
 - DOCX with text in tables, text boxes, headers or footers → that text is included in parsing.
 - A file that is not a resume (a relieving letter, certificate, invoice) → rejected (Ravi, 2026-11-05): extraction asks the model whether the document is a resume (`looks_like_resume`, prompt v2); if not, the run ends, the file is marked `not_resume`, no review is opened, and the page says "This doesn't look like a resume" and offers upload or typing by hand. While a resume is read the page shows only "Reading your resume…", not the inner steps.
-- Resume in a language other than English → not supported. HireTitan is English-only (Ravi, 2026-11-05): extraction is still attempted and there is no translation, but nothing is promised and no quality target applies; whatever is found goes to review as usual.
+- Resume in a language other than English → not supported. Climb is English-only (Ravi, 2026-11-05): extraction is still attempted and there is no translation, but nothing is promised and no quality target applies; whatever is found goes to review as usual.
 - Very long resume (beyond the length cap for AI input) → text is truncated at the cap, and the user is told which part was not read.
 - Dates such as "Present", "Current", year-only or month-year → normalised; an end date before its start date is flagged in review and blocks Confirm until fixed.
 - Duplicate skills differing only in case or spacing → merged into one in review. Otherwise skills keep the resume's wording exactly; there is no synonym mapping in this feature ("ReactJS" and "React" stay separate).
@@ -243,7 +243,7 @@ The person can delete an uploaded resume file, or wipe all their HireTitan data 
 - The AI provider for this slice is OpenAI only; other providers come before the public release (architecture ADR-02). Model tier defaults are decided by the extraction cost/quality test in this feature (ADR-11).
 - The AI key lives only in the local environment file; changing it needs a restart (ADR-09).
 - The UI is dark only in this release, from the project palette; colours are theme variables so a light theme can be added later.
-- HireTitan supports English only (Ravi, 2026-11-05): the app, the evaluation set and the quality targets are English. Accented characters in English text (names, places) must still survive parsing.
+- Climb supports English only (Ravi, 2026-11-05): the app, the evaluation set and the quality targets are English. Accented characters in English text (names, places) must still survive parsing.
 - Preferences are stored now but only used by feature 002 (job search); weighting of roles, stack and location is defined there.
 - All test and demo resumes are synthetic.
 

@@ -6,9 +6,9 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from hiretitan.mail.domain.alerts import AlertJob
-from hiretitan.mail.domain.mime import Flat, Line, Link
-from hiretitan.mail.domain.skeleton import link_shape, mask, skeleton
+from climb.mail.domain.alerts import AlertJob
+from climb.mail.domain.mime import Flat, Line, Link
+from climb.mail.domain.skeleton import link_shape, mask, skeleton
 
 DATE = datetime(2026, 11, 22, tzinfo=UTC)
 WORDS = ["Backend", "Engineer", "Acme", "Robotics", "Pune", "Jane", "Example", "intended"]

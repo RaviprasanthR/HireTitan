@@ -6,7 +6,7 @@
 
 ## Summary
 
-HireTitan learns about every application wherever it happened. (1) The daily mail check (002c) also reads **application confirmation emails**: built-in senders (LinkedIn, Wellfound, Workable) have fixed readers with no AI; other confirmation senders go to a quarantined AI reader that classifies confirmation / alert / unsure. A confirmation matches a known job (platform id or link, else company and title) or creates one straight in In pipeline as applied, records how the person applied, and keeps a 7-day Undo; Home shows a notice. The person's own application data in a confirmation is cut before anything is stored or sent to an AI. (2) **Outreach the person sent** is recorded: a "Mark as sent" button under every draft, an app-made "Did you send it?" card asked once later, and a Mikasa action; email drafts become applied or inquired via email, LinkedIn messages and connection requests become inquired with that channel and the contact it went to (picked or added). (3) A **pasted job link** is read when permitted (public ATS board without AI, a company careers page with AI when a key is set), with the existing SSRF-safe fetcher; forbidden or unreadable links ask for a paste. (4) **Source tags** get one theme colour per source in Explore, In pipeline and the job page.
+Climb learns about every application wherever it happened. (1) The daily mail check (002c) also reads **application confirmation emails**: built-in senders (LinkedIn, Wellfound, Workable) have fixed readers with no AI; other confirmation senders go to a quarantined AI reader that classifies confirmation / alert / unsure. A confirmation matches a known job (platform id or link, else company and title) or creates one straight in In pipeline as applied, records how the person applied, and keeps a 7-day Undo; Home shows a notice. The person's own application data in a confirmation is cut before anything is stored or sent to an AI. (2) **Outreach the person sent** is recorded: a "Mark as sent" button under every draft, an app-made "Did you send it?" card asked once later, and a Mikasa action; email drafts become applied or inquired via email, LinkedIn messages and connection requests become inquired with that channel and the contact it went to (picked or added). (3) A **pasted job link** is read when permitted (public ATS board without AI, a company careers page with AI when a key is set), with the existing SSRF-safe fetcher; forbidden or unreadable links ask for a paste. (4) **Source tags** get one theme colour per source in Explore, In pipeline and the job page.
 
 Nothing is ever sent. Most of the machinery exists and is reused: Gmail reading and the check workflow (002c), the polite careers-page fetcher with private-address blocking (002), the public-API description reader (002i), pipeline marks (002d), contacts (002b), drafts (002k), Mikasa actions with change records (002m).
 
@@ -67,7 +67,7 @@ specs/004-application-tracking/
 ### Source Code (repository root)
 
 ```text
-backend/src/hiretitan/
+backend/src/climb/
 ├── mail/
 │   ├── domain/confirmations/        # NEW: classify, cut personal data, fixed readers
 │   │   ├── classify.py              #   confirmation vs alert wording (FR-006)

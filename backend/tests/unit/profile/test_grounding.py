@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
-from hiretitan.profile.domain.content import (
+from climb.profile.domain.content import (
     Certification,
     Contact,
     Education,
@@ -14,7 +14,7 @@ from hiretitan.profile.domain.content import (
     Project,
     YearMonth,
 )
-from hiretitan.profile.domain.grounding import GroundingResult, ground, normalize
+from climb.profile.domain.grounding import GroundingResult, ground, normalize
 
 SOURCE = """
 Jane Example

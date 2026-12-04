@@ -18,16 +18,16 @@ from tests.fakes.search_env import (
     titles,
 )
 
-from hiretitan.search.application.ports import ScanError, ScanOk
-from hiretitan.search.application.tables_seed import load_tech_names
-from hiretitan.search.domain.rules import RuleItem
-from hiretitan.search.infra.models import (
+from climb.search.application.ports import ScanError, ScanOk
+from climb.search.application.tables_seed import load_tech_names
+from climb.search.domain.rules import RuleItem
+from climb.search.infra.models import (
     JobRow,
     RelevanceDecisionRow,
     SearchRunCompanyRow,
     SearchRunRow,
 )
-from hiretitan.search.infra.repos import CompaniesRepo, SearchRunsRepo
+from climb.search.infra.repos import CompaniesRepo, SearchRunsRepo
 
 TECH_NAMES = Path(__file__).resolve().parents[3] / "seed" / "tech_names.yaml"
 

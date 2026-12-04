@@ -10,7 +10,7 @@ describe('SourceTag', () => {
     rerender(<SourceTag tag="company_site" />)
     expect(screen.getByText('Company site')).toHaveClass('ht-source-company-site')
     rerender(<SourceTag tag="something-new" />)
-    expect(screen.getByText('HireTitan search')).toHaveClass('ht-source-search')
+    expect(screen.getByText('Climb search')).toHaveClass('ht-source-search')
   })
 
   it('test_004_FR017a_job_page_sources_map_to_tags', () => {

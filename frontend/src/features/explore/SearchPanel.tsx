@@ -16,7 +16,7 @@ import {
 const ENDED: Record<string, string> = {
   finished: 'Search finished.',
   stopped_by_user: 'Search stopped. Jobs found so far are kept.',
-  // a search that ended under the old AI budget (no longer in HireTitan)
+  // a search that ended under the old AI budget (no longer in Climb)
   budget_reached: 'Search stopped. Jobs found so far are kept.',
   out_of_credit:
     'Your AI account is out of credit, so the search stopped. Jobs found so far are kept.',

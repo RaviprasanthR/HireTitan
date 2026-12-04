@@ -9,7 +9,7 @@ from email.message import EmailMessage
 
 import pytest
 
-from hiretitan.mail.domain.mime import MAX_RAW_BYTES, Flat, UnreadableMessageError, flatten_message
+from climb.mail.domain.mime import MAX_RAW_BYTES, Flat, UnreadableMessageError, flatten_message
 
 
 def raw(html: str | None = None, text: str | None = None, **headers: str) -> bytes:

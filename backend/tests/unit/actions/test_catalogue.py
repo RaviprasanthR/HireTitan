@@ -6,8 +6,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hiretitan.actions.catalogue import EXCLUDED, EXCLUDED_NAMES
-from hiretitan.actions.registry import build_catalogue
+from climb.actions.catalogue import EXCLUDED, EXCLUDED_NAMES
+from climb.actions.registry import build_catalogue
 
 OPENAPI = Path(__file__).resolve().parents[3] / "openapi.json"
 

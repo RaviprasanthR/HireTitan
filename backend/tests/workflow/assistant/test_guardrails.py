@@ -1,4 +1,4 @@
-"""002m T031a and T031b: the guardrails that keep Mikasa to the person's own HireTitan data
+"""002m T031a and T031b: the guardrails that keep Mikasa to the person's own Climb data
 (FR-030 to FR-033, SC-011; research R17). Each rule is enforced in code, not asked of the model.
 """
 
@@ -18,7 +18,7 @@ from tests.workflow.assistant.test_turn import (
     turn,
 )
 
-from hiretitan.assistant.application.turn import (
+from climb.assistant.application.turn import (
     OFF_TOPIC_TEXT,
     DoneEvent,
     InjectionRefusedError,
@@ -26,8 +26,8 @@ from hiretitan.assistant.application.turn import (
     TextEvent,
     begin,
 )
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.port import TextDelta, ToolCall
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.port import TextDelta, ToolCall
 
 
 @dataclass

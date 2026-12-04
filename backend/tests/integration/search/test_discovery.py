@@ -9,15 +9,15 @@ from uuid import UUID
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.search.application.companies import CompanyError, CompanyNotFoundError
-from hiretitan.search.application.discovery import (
+from climb.search.application.companies import CompanyError, CompanyNotFoundError
+from climb.search.application.discovery import (
     DiscoveryError,
     add_company,
     confirm_board,
     reject_board,
     suggest_board,
 )
-from hiretitan.search.application.ports import (
+from climb.search.application.ports import (
     BoardRef,
     DiscoveryResult,
     Posting,
@@ -25,8 +25,8 @@ from hiretitan.search.application.ports import (
     ScanOk,
     ScanResult,
 )
-from hiretitan.search.infra.careerops.boards import discover_board
-from hiretitan.search.infra.repos import CompaniesRepo
+from climb.search.infra.careerops.boards import discover_board
+from climb.search.infra.repos import CompaniesRepo
 
 GREENHOUSE = "https://job-boards.greenhouse.io/acme"
 

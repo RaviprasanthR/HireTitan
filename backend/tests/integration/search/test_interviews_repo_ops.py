@@ -12,8 +12,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.integration.search.test_interviews_repo import a_job
 
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.interviews_repo import InterviewsRepo
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.interviews_repo import InterviewsRepo
 
 
 async def repo_and_job(session: AsyncSession) -> tuple[InterviewsRepo, UUID]:

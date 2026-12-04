@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.search.domain.rules import (
+from climb.search.domain.rules import (
     EFFECTS,
     LocationRule,
     RuleItem,

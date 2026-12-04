@@ -7,10 +7,10 @@ from typing import Any
 from sqlalchemy import select
 from tests.fakes.search_env import Env, add_company, go, new_search, posting
 
-from hiretitan.platform.llm.port import AiUnavailable, LlmRequest
-from hiretitan.search.application.ports import BoardRef, ScanOk
-from hiretitan.search.infra.models import JobRow, RelevanceDecisionRow, SearchRunRow
-from hiretitan.search.workflow.graph import FALLBACK_REASON
+from climb.platform.llm.port import AiUnavailable, LlmRequest
+from climb.search.application.ports import BoardRef, ScanOk
+from climb.search.infra.models import JobRow, RelevanceDecisionRow, SearchRunRow
+from climb.search.workflow.graph import FALLBACK_REASON
 
 TITLES = ("Backend Engineer", "Backend Engineer II", "Backend Engineer III")
 TASK = "judge_relevance"

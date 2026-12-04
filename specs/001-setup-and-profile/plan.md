@@ -6,7 +6,7 @@
 
 ## Summary
 
-Build the first working slice of HireTitan:
+Build the first working slice of Climb:
 - a person uploads (or pastes) a resume;
 - the app parses it, screens it as untrusted input, masks contact details, and runs one AI extraction (OpenAI, `fast` tier) through the LLM port with validation and a deterministic grounding check;
 - the person reviews, edits and confirms the result as an immutable profile version linked to its source file.
@@ -92,7 +92,7 @@ Dockerfile                       # multi-stage: build SPA → Python 3.12 slim i
 backend/
 ├── pyproject.toml               # uv; ruff, mypy, import-linter, pytest config
 ├── alembic/                     # migrations (app schema)
-├── src/hiretitan/
+├── src/climb/
 │   ├── api_main.py              # FastAPI composition root (+ static SPA)
 │   ├── worker_main.py           # Procrastinate worker composition root
 │   ├── profile/
@@ -146,7 +146,7 @@ frontend/
 ### Import-linter contracts (added in this slice)
 
 1. Layers per module: `api → workflow → application → domain`; `infra` may import `application` and `domain` only.
-2. `*.domain` must not import fastapi, sqlalchemy, langgraph, procrastinate, openai, pydantic_settings, or `hiretitan.platform.runtime`.
+2. `*.domain` must not import fastapi, sqlalchemy, langgraph, procrastinate, openai, pydantic_settings, or `climb.platform.runtime`.
 3. Modules independent: `profile`, `preferences` and `setup` import each other only via `<module>.application`.
 4. `platform` must not import any feature module.
 

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hiretitan.mail.domain.acceptances import Acceptance, is_acceptance, read_acceptance
-from hiretitan.mail.domain.mime import flatten_message
+from climb.mail.domain.acceptances import Acceptance, is_acceptance, read_acceptance
+from climb.mail.domain.mime import flatten_message
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "mail" / "acceptances"
 

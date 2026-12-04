@@ -10,16 +10,16 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.search_env import Env, add_company, go, make_env, new_search, posting
 
-from hiretitan.search.application.pipeline import (
+from climb.search.application.pipeline import (
     JobNotFoundError,
     PipelineDateError,
     mark_applied,
     undo_applied,
 )
-from hiretitan.search.application.ports import ScanOk
-from hiretitan.search.domain.job_state import IllegalJobTransitionError
-from hiretitan.search.infra.models import JobRow, RelevanceDecisionRow
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo
+from climb.search.application.ports import ScanOk
+from climb.search.domain.job_state import IllegalJobTransitionError
+from climb.search.infra.models import JobRow, RelevanceDecisionRow
+from climb.search.infra.repos import CompaniesRepo, JobsRepo
 
 NOW = datetime(2026, 11, 6, 9, tzinfo=UTC)
 TODAY = date(2026, 11, 6)

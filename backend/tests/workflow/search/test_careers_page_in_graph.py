@@ -10,16 +10,16 @@ from sqlalchemy import select
 from tests.fakes.pages import FakePages
 from tests.fakes.search_env import Env, add_company, go, new_search, posting
 
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.search.application.ports import PageFetch, ScanOk
-from hiretitan.search.infra.models import (
+from climb.platform.llm.port import AiUnavailable
+from climb.search.application.ports import PageFetch, ScanOk
+from climb.search.infra.models import (
     CompanyRow,
     JobRow,
     JobSourceRow,
     SearchRunCompanyRow,
     SearchRunRow,
 )
-from hiretitan.search.infra.repos import CompaniesRepo
+from climb.search.infra.repos import CompaniesRepo
 
 EXTRACT = "extract_jobs_from_page"
 JUDGE = "judge_relevance"

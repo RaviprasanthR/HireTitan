@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.search.application.companies import (
+from climb.search.application.companies import (
     CompanyError,
     CompanyNotFoundError,
     check_manually_list,
@@ -19,8 +19,8 @@ from hiretitan.search.application.companies import (
     list_companies,
     update_company,
 )
-from hiretitan.search.infra.models import CompanyRow, JobRow
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo
+from climb.search.infra.models import CompanyRow, JobRow
+from climb.search.infra.repos import CompaniesRepo, JobsRepo
 
 NOW = datetime(2026, 11, 7, 9, tzinfo=UTC)
 

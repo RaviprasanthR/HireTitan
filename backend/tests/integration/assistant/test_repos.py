@@ -17,20 +17,20 @@ from sqlalchemy import create_engine, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.assistant.infra.models import (
+from climb.assistant.infra.models import (
     CardRow,
     ChangeRow,
     ConversationRow,
     MessageRow,
 )
-from hiretitan.assistant.infra.repos import (
+from climb.assistant.infra.repos import (
     CardsRepo,
     ChangesRepo,
     ConversationsRepo,
     MessagesRepo,
     NewChange,
 )
-from hiretitan.setup_wiring import SqlDeleteAllStore
+from climb.setup_wiring import SqlDeleteAllStore
 
 TABLES = {
     "assistant_conversations",

@@ -202,7 +202,7 @@ describe('NameStep', () => {
   it('US5_AS2_name_then_resume_step saves the name', async () => {
     const user = userEvent.setup()
     renderCard(onboarding({ step: 1, display_name: null }))
-    expect(await screen.findByRole('heading', { name: 'Welcome to HireTitan' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome to Climb' })).toBeInTheDocument()
 
     await user.type(screen.getByLabelText('Your name'), 'Jane Example')
     await user.click(screen.getByRole('button', { name: 'Continue' }))

@@ -10,9 +10,9 @@ import httpx
 import pytest
 import respx
 
-from hiretitan.search.infra.careers_page.fetcher import CareersPageFetcher
-from hiretitan.search.infra.descriptions.reader import DescriptionReader
-from hiretitan.search.infra.link_reader import PASTE, LinkReader
+from climb.search.infra.careers_page.fetcher import CareersPageFetcher
+from climb.search.infra.descriptions.reader import DescriptionReader
+from climb.search.infra.link_reader import PASTE, LinkReader
 
 DESCRIPTION = "We are hiring a Backend Engineer to build APIs in Python. " * 5
 PAGE = "https://careers.example.com/jobs/42"
@@ -135,7 +135,7 @@ async def test_FR029_planted_instructions_are_flagged(reader: LinkReader) -> Non
 async def test_FR028b_the_whole_read_has_one_time_limit() -> None:
     import asyncio
 
-    from hiretitan.search.application.ports import PageFetcherPort
+    from climb.search.application.ports import PageFetcherPort
 
     class Slow:
         async def fetch(self, url: str) -> object:

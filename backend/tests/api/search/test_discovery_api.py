@@ -14,18 +14,18 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.api.companies import SearchCompaniesApiDeps, create_companies_router
-from hiretitan.search.application.ports import (
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.api.companies import SearchCompaniesApiDeps, create_companies_router
+from climb.search.application.ports import (
     BoardRef,
     DiscoveryResult,
     Posting,
     ScanOk,
     ScanResult,
 )
-from hiretitan.search.infra.careerops.boards import discover_board
+from climb.search.infra.careerops.boards import discover_board
 
 NOW = datetime(2026, 11, 7, 9, tzinfo=UTC)
 BASE = "/api/v1/companies"

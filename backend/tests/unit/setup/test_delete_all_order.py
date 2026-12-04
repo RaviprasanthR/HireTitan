@@ -7,7 +7,7 @@ import threading
 
 import pytest
 
-from hiretitan.setup.application.delete_all import delete_all
+from climb.setup.application.delete_all import delete_all
 
 
 class Store:

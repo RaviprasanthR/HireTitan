@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 
-from hiretitan.mail.domain.confirmations.readers import read_confirmation
-from hiretitan.mail.domain.mime import Link
+from climb.mail.domain.confirmations.readers import read_confirmation
+from climb.mail.domain.mime import Link
 
 RECEIVED = datetime(2026, 11, 27, 17, 27, tzinfo=UTC)
 

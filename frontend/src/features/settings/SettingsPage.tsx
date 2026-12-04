@@ -19,7 +19,7 @@ function DataSection() {
           Your data
         </h2>
         <p className="text-sm text-muted-small">
-          Remove everything HireTitan holds about you and start again.
+          Remove everything Climb holds about you and start again.
         </p>
       </header>
       <DeleteAllData />

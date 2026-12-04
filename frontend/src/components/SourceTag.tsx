@@ -10,10 +10,10 @@ const LABELS: Record<string, [string, string]> = {
   email_alert: ['Email alert', 'email-alert'],
   email: ['Email', 'email'],
   pasted: ['Added by you', 'pasted'],
-  search: ['HireTitan search', 'search'],
+  search: ['Climb search', 'search'],
 }
 
 export function SourceTag({ tag }: { tag: string }) {
-  const [label, css] = LABELS[tag] ?? ['HireTitan search', 'search']
+  const [label, css] = LABELS[tag] ?? ['Climb search', 'search']
   return <span className={`ht-pill ht-source-${css}`}>{label}</span>
 }

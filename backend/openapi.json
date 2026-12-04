@@ -2648,7 +2648,7 @@
           "source": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/hiretitan__search__api__interviews__SourceOut"
+                "$ref": "#/components/schemas/climb__search__api__interviews__SourceOut"
               },
               {
                 "type": "null"
@@ -2890,7 +2890,7 @@
           },
           "sources": {
             "items": {
-              "$ref": "#/components/schemas/hiretitan__search__api__models__SourceOut"
+              "$ref": "#/components/schemas/climb__search__api__models__SourceOut"
             },
             "title": "Sources",
             "type": "array"
@@ -3188,7 +3188,7 @@
           },
           "sources": {
             "items": {
-              "$ref": "#/components/schemas/hiretitan__search__api__models__SourceOut"
+              "$ref": "#/components/schemas/climb__search__api__models__SourceOut"
             },
             "title": "Sources",
             "type": "array"
@@ -4374,7 +4374,7 @@
           },
           "sources": {
             "items": {
-              "$ref": "#/components/schemas/hiretitan__search__api__models__SourceOut"
+              "$ref": "#/components/schemas/climb__search__api__models__SourceOut"
             },
             "title": "Sources",
             "type": "array"
@@ -7969,7 +7969,7 @@
         "title": "YearMonthModel",
         "type": "object"
       },
-      "hiretitan__assistant__api__changes__PasteIn": {
+      "climb__assistant__api__changes__PasteIn": {
         "properties": {
           "company": {
             "anyOf": [
@@ -8025,7 +8025,7 @@
         "title": "PasteIn",
         "type": "object"
       },
-      "hiretitan__assistant__api__quick__StatusIn": {
+      "climb__assistant__api__quick__StatusIn": {
         "properties": {
           "job": {
             "maxLength": 60,
@@ -8050,7 +8050,7 @@
         "title": "StatusIn",
         "type": "object"
       },
-      "hiretitan__assistant__api__staged__SavedOut": {
+      "climb__assistant__api__staged__SavedOut": {
         "properties": {
           "summary": {
             "title": "Summary",
@@ -8063,7 +8063,7 @@
         "title": "SavedOut",
         "type": "object"
       },
-      "hiretitan__assistant__api__staged__SentIn": {
+      "climb__assistant__api__staged__SentIn": {
         "description": "The answer to \"Did you send it?\"; an email's yes also says what it was (004 FR-022).",
         "properties": {
           "purpose": {
@@ -8092,7 +8092,7 @@
         "title": "SentIn",
         "type": "object"
       },
-      "hiretitan__connections__api__connections__StatusIn": {
+      "climb__connections__api__connections__StatusIn": {
         "properties": {
           "status": {
             "enum": [
@@ -8109,7 +8109,7 @@
         "title": "StatusIn",
         "type": "object"
       },
-      "hiretitan__drafts__api__drafts__SentIn": {
+      "climb__drafts__api__drafts__SentIn": {
         "properties": {
           "add_company": {
             "default": false,
@@ -8169,7 +8169,7 @@
         "title": "SentIn",
         "type": "object"
       },
-      "hiretitan__preferences__api__router__SavedOut": {
+      "climb__preferences__api__router__SavedOut": {
         "properties": {
           "saved_at": {
             "format": "date-time",
@@ -8183,7 +8183,7 @@
         "title": "SavedOut",
         "type": "object"
       },
-      "hiretitan__search__api__contacts__ContactIn": {
+      "climb__search__api__contacts__ContactIn": {
         "properties": {
           "confidence": {
             "anyOf": [
@@ -8260,7 +8260,7 @@
         "title": "ContactIn",
         "type": "object"
       },
-      "hiretitan__search__api__interviews__ContactIn": {
+      "climb__search__api__interviews__ContactIn": {
         "properties": {
           "email": {
             "anyOf": [
@@ -8320,7 +8320,7 @@
         "title": "ContactIn",
         "type": "object"
       },
-      "hiretitan__search__api__interviews__SourceOut": {
+      "climb__search__api__interviews__SourceOut": {
         "properties": {
           "firm_name": {
             "anyOf": [
@@ -8349,7 +8349,7 @@
         "title": "SourceOut",
         "type": "object"
       },
-      "hiretitan__search__api__jobs__PasteIn": {
+      "climb__search__api__jobs__PasteIn": {
         "properties": {
           "company": {
             "anyOf": [
@@ -8404,7 +8404,7 @@
         "title": "PasteIn",
         "type": "object"
       },
-      "hiretitan__search__api__models__SourceOut": {
+      "climb__search__api__models__SourceOut": {
         "properties": {
           "alert_date": {
             "anyOf": [
@@ -8448,7 +8448,7 @@
     }
   },
   "info": {
-    "title": "HireTitan",
+    "title": "Climb",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",
@@ -8758,7 +8758,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/hiretitan__assistant__api__changes__PasteIn"
+                "$ref": "#/components/schemas/climb__assistant__api__changes__PasteIn"
               }
             }
           },
@@ -8813,7 +8813,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/hiretitan__assistant__api__quick__StatusIn"
+                "$ref": "#/components/schemas/climb__assistant__api__quick__StatusIn"
               }
             }
           },
@@ -9209,7 +9209,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/hiretitan__assistant__api__staged__SavedOut"
+                  "$ref": "#/components/schemas/climb__assistant__api__staged__SavedOut"
                 }
               }
             },
@@ -9251,7 +9251,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/hiretitan__assistant__api__staged__SentIn"
+                "$ref": "#/components/schemas/climb__assistant__api__staged__SentIn"
               }
             }
           },
@@ -9262,7 +9262,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/hiretitan__assistant__api__staged__SavedOut"
+                  "$ref": "#/components/schemas/climb__assistant__api__staged__SavedOut"
                 }
               }
             },
@@ -9699,7 +9699,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/hiretitan__search__api__contacts__ContactIn"
+                "$ref": "#/components/schemas/climb__search__api__contacts__ContactIn"
               }
             }
           },
@@ -10307,7 +10307,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/hiretitan__connections__api__connections__StatusIn"
+                "$ref": "#/components/schemas/climb__connections__api__connections__StatusIn"
               }
             }
           },
@@ -10550,7 +10550,7 @@
     },
     "/api/v1/drafts/{draft_id}/sent": {
       "post": {
-        "description": "The person sent this draft themselves; HireTitan only records it (004 FR-021).",
+        "description": "The person sent this draft themselves; Climb only records it (004 FR-021).",
         "operationId": "mark_sent_api_v1_drafts__draft_id__sent_post",
         "parameters": [
           {
@@ -10568,7 +10568,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/hiretitan__drafts__api__drafts__SentIn"
+                "$ref": "#/components/schemas/climb__drafts__api__drafts__SentIn"
               }
             }
           },
@@ -11280,7 +11280,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/hiretitan__search__api__jobs__PasteIn"
+                "$ref": "#/components/schemas/climb__search__api__jobs__PasteIn"
               }
             }
           },
@@ -11941,7 +11941,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/hiretitan__search__api__interviews__ContactIn"
+                "$ref": "#/components/schemas/climb__search__api__interviews__ContactIn"
               }
             }
           },
@@ -12220,7 +12220,7 @@
         ]
       },
       "post": {
-        "description": "The person sent a LinkedIn message themselves; HireTitan only records it (005 R5).",
+        "description": "The person sent a LinkedIn message themselves; Climb only records it (005 R5).",
         "operationId": "record_message_api_v1_jobs__job_id__outreach_post",
         "parameters": [
           {
@@ -13456,7 +13456,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/hiretitan__preferences__api__router__SavedOut"
+                  "$ref": "#/components/schemas/climb__preferences__api__router__SavedOut"
                 }
               }
             },

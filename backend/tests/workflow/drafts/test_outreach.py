@@ -23,13 +23,13 @@ from tests.fakes.drafts_env import (
     make_env,
 )
 
-from hiretitan.drafts.infra.models import JobKeywordsRow, OutreachDraftRow
-from hiretitan.drafts.infra.repos import DraftsRepo
-from hiretitan.drafts.workflow.keywords import ensure_keywords
-from hiretitan.drafts.workflow.outreach import OUTREACH_WORKFLOW, run_outreach
-from hiretitan.platform.llm.infra.models import LlmCallRow
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
+from climb.drafts.infra.models import JobKeywordsRow, OutreachDraftRow
+from climb.drafts.infra.repos import DraftsRepo
+from climb.drafts.workflow.keywords import ensure_keywords
+from climb.drafts.workflow.outreach import OUTREACH_WORKFLOW, run_outreach
+from climb.platform.llm.infra.models import LlmCallRow
+from climb.platform.llm.port import AiUnavailable
+from climb.platform.runtime.infra.runs_repo import RunsRepo
 
 GOOD_REFERRAL = {
     "greeting": "Hi {recipient_first_name},",
@@ -192,7 +192,7 @@ async def test_US2_AS4_rejection_logs_rule_codes_not_text(
     }
     env.llm.add(invented, invented, task="draft_connection_request")
 
-    with caplog.at_level("INFO", logger="hiretitan.drafts.workflow.outreach"):
+    with caplog.at_level("INFO", logger="climb.drafts.workflow.outreach"):
         await start(env)
 
     logged = [r.getMessage() for r in caplog.records if "draft rejected" in r.getMessage()]
@@ -331,7 +331,7 @@ async def test_FR022_contacts_and_my_details_never_in_a_prompt(env: DraftsEnv) -
 
 
 async def test_FR013_a_run_that_fails_marks_the_draft_failed(env: DraftsEnv) -> None:
-    from hiretitan.drafts.workflow.outreach import WENT_WRONG, outreach_workflow
+    from climb.drafts.workflow.outreach import WENT_WRONG, outreach_workflow
 
     async with env.sessions() as session:
         draft = await DraftsRepo(session).start_writing(

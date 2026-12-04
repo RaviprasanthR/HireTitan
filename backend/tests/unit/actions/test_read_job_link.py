@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from hiretitan.actions.links import LinkArgs, read_job_link
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionContext, ActionError, ActionServices, ReadResult
-from hiretitan.search.infra.link_reader import PASTE, LinkJob, LinkRead
+from climb.actions.links import LinkArgs, read_job_link
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionContext, ActionError, ActionServices, ReadResult
+from climb.search.infra.link_reader import PASTE, LinkJob, LinkRead
 
 NOW = datetime(2026, 11, 28, 9, tzinfo=UTC)
 

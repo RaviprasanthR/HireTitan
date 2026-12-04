@@ -19,7 +19,7 @@ export function InjectionNotice({ signals }: { signals: unknown[] | undefined })
   if (!signals || signals.length === 0) return null
   return (
     <p role="note" className="rounded-md bg-surface p-2 text-sm text-danger">
-      This posting contains text that looks like instructions to an AI. HireTitan ignored it.
+      This posting contains text that looks like instructions to an AI. Climb ignored it.
     </p>
   )
 }
@@ -177,7 +177,7 @@ function DraftCard({ jobId, draft, kind }: { jobId: string; draft: Draft; kind: 
         </p>
       )}
       <p className="text-xs text-muted-small">
-        HireTitan never sends this. Copy it and send it yourself.
+        Climb never sends this. Copy it and send it yourself.
       </p>
       <SentControl jobId={jobId} draft={draft} />
     </div>

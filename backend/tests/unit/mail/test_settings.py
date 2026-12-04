@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pydantic import SecretStr
 
-from hiretitan.platform.config.settings import Settings
+from climb.platform.config.settings import Settings
 
 
 def settings(**env: str) -> Settings:
@@ -17,9 +17,9 @@ def test_FR001_mail_defaults_to_real_gmail_with_no_shipped_credentials(
     monkeypatch: object,
 ) -> None:
     for name in (
-        "HIRETITAN_MAIL",
-        "HIRETITAN_FAKE_GMAIL_DIR",
-        "HIRETITAN_FAKE_LINKEDIN_GMAIL_DIR",
+        "CLIMB_MAIL",
+        "CLIMB_FAKE_GMAIL_DIR",
+        "CLIMB_FAKE_LINKEDIN_GMAIL_DIR",
         "GOOGLE_OAUTH_CLIENT_ID",
         "GOOGLE_OAUTH_CLIENT_SECRET",
     ):
@@ -34,8 +34,8 @@ def test_FR001_mail_defaults_to_real_gmail_with_no_shipped_credentials(
 
 
 def test_FR001_mail_can_be_scripted_for_the_e2e_stack(monkeypatch: object) -> None:
-    monkeypatch.setenv("HIRETITAN_MAIL", "fake")  # type: ignore[attr-defined]
-    monkeypatch.setenv("HIRETITAN_FAKE_GMAIL_DIR", "/fake-gmail")  # type: ignore[attr-defined]
+    monkeypatch.setenv("CLIMB_MAIL", "fake")  # type: ignore[attr-defined]
+    monkeypatch.setenv("CLIMB_FAKE_GMAIL_DIR", "/fake-gmail")  # type: ignore[attr-defined]
 
     s = settings()
 
@@ -44,13 +44,13 @@ def test_FR001_mail_can_be_scripted_for_the_e2e_stack(monkeypatch: object) -> No
 
 
 def test_FR023_a_second_scripted_mailbox_is_for_the_linkedin_account(monkeypatch: object) -> None:
-    monkeypatch.setenv("HIRETITAN_MAIL", "fake")  # type: ignore[attr-defined]
-    monkeypatch.setenv("HIRETITAN_FAKE_GMAIL_DIR", "/fake-gmail")  # type: ignore[attr-defined]
-    monkeypatch.setenv("HIRETITAN_FAKE_LINKEDIN_GMAIL_DIR", "/fake-gmail-linkedin")  # type: ignore[attr-defined]
+    monkeypatch.setenv("CLIMB_MAIL", "fake")  # type: ignore[attr-defined]
+    monkeypatch.setenv("CLIMB_FAKE_GMAIL_DIR", "/fake-gmail")  # type: ignore[attr-defined]
+    monkeypatch.setenv("CLIMB_FAKE_LINKEDIN_GMAIL_DIR", "/fake-gmail-linkedin")  # type: ignore[attr-defined]
 
     assert settings().fake_linkedin_gmail_dir == Path("/fake-gmail-linkedin")
 
-    monkeypatch.setenv("HIRETITAN_FAKE_LINKEDIN_GMAIL_DIR", " ")  # type: ignore[attr-defined]
+    monkeypatch.setenv("CLIMB_FAKE_LINKEDIN_GMAIL_DIR", " ")  # type: ignore[attr-defined]
     assert settings().fake_linkedin_gmail_dir is None  # blank is missing
 
 

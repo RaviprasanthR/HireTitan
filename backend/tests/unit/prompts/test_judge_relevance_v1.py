@@ -9,17 +9,17 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.prompts.judge_relevance.v1.checks import rule_errors
-from hiretitan.search.application.judge_prompt import render_judge_prompt
-from hiretitan.search.domain.cards import (
+from climb.platform.llm.prompts import PromptRegistry
+from climb.prompts.judge_relevance.v1.checks import rule_errors
+from climb.search.application.judge_prompt import render_judge_prompt
+from climb.search.domain.cards import (
     EXCERPT_MAX,
     JOBS_PER_CALL_MAX,
     JobCardInput,
     ProfileCard,
 )
 
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 
 
 @pytest.fixture(scope="module")

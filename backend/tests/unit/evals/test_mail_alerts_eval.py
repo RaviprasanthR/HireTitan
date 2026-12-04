@@ -14,7 +14,7 @@ from evals.mail_alerts.runner import (
 )
 from evals.run import main
 
-from hiretitan.mail.domain.alerts import AlertJob
+from climb.mail.domain.alerts import AlertJob
 
 WHEN = datetime(2026, 11, 16, 9, 0, tzinfo=UTC)
 

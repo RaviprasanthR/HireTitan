@@ -97,7 +97,7 @@ describe('SettingsPage (US6)', () => {
     renderPage('page', 'working', '/settings/data')
 
     const data = await screen.findByRole('region', { name: 'Your data' })
-    expect(within(data).getByText(/Remove everything HireTitan holds/)).toBeInTheDocument()
+    expect(within(data).getByText(/Remove everything Climb holds/)).toBeInTheDocument()
     expect(within(data).getByRole('button', { name: /delete all my data/i })).toBeInTheDocument()
   })
 })

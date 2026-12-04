@@ -1,6 +1,6 @@
 # Mikasa actions: Application Tracking (004)
 
-Added to the catalogue (`hiretitan.actions.registry`). Kinds as in 002m: `small` = applied at once with Undo; `risky` = a confirm card first.
+Added to the catalogue (`climb.actions.registry`). Kinds as in 002m: `small` = applied at once with Undo; `risky` = a confirm card first.
 
 | Action | Kind | Arguments | Effect |
 |---|---|---|---|

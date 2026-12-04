@@ -10,12 +10,12 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.mail.api.senders import MailSendersApiDeps, create_senders_router
-from hiretitan.mail.infra.repos import SendersRepo
-from hiretitan.mail.infra.seed import load_seed
-from hiretitan.mail_wiring import seed_mail_senders
-from hiretitan.platform.config.settings import Settings
+from climb.api_main import create_app
+from climb.mail.api.senders import MailSendersApiDeps, create_senders_router
+from climb.mail.infra.repos import SendersRepo
+from climb.mail.infra.seed import load_seed
+from climb.mail_wiring import seed_mail_senders
+from climb.platform.config.settings import Settings
 
 SEED = Path(__file__).resolve().parents[3] / "seed" / "mail_senders.yaml"
 ADDRESS = "invitations@linkedin.com"

@@ -1,7 +1,7 @@
 """T057: the shipped company list (`backend/seed/companies.yaml`).
 
 These tests read the real file. They guard what must never ship: contact data, notes, and sources
-HireTitan must not read.
+Climb must not read.
 """
 
 from __future__ import annotations
@@ -12,12 +12,12 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from hiretitan.search.application.seed import ALLOWED_FIELDS, read_seed
-from hiretitan.search.domain.vendors import ENABLED_VENDORS
+from climb.search.application.seed import ALLOWED_FIELDS, read_seed
+from climb.search.domain.vendors import ENABLED_VENDORS
 
 SEED = Path(__file__).resolve().parents[3] / "seed" / "companies.yaml"
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
-# sites HireTitan never reads (constitution VII); their companies are checked by hand
+# sites Climb never reads (constitution VII); their companies are checked by hand
 NEVER_READ_HOSTS = ("linkedin.com", "wellfound.com", "naukri.com", "indeed.com", "glassdoor.com")
 
 

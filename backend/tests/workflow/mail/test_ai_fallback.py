@@ -14,16 +14,16 @@ import pytest
 from sqlalchemy import func, select
 from tests.workflow.mail.test_check import Env, count, the_check
 
-from hiretitan import prompts as hiretitan_prompts
-from hiretitan.mail.application.ports import MessagePage
-from hiretitan.mail.infra.models import MailReadMessageRow
-from hiretitan.mail.infra.repos import SendersRepo
-from hiretitan.mail.workflow.ai_read import AI_EMAILS_MAX, MailAiDeps
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.infra.models import LlmCallRow
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.search.infra.models import JobRow
+from climb import prompts as climb_prompts
+from climb.mail.application.ports import MessagePage
+from climb.mail.infra.models import MailReadMessageRow
+from climb.mail.infra.repos import SendersRepo
+from climb.mail.workflow.ai_read import AI_EMAILS_MAX, MailAiDeps
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.infra.models import LlmCallRow
+from climb.platform.llm.port import AiUnavailable
+from climb.platform.llm.prompts import PromptRegistry
+from climb.search.infra.models import JobRow
 
 TASK = "read_job_alert"
 DIGEST = "weekly@digest1.example.invalid"
@@ -51,7 +51,7 @@ def with_ai(env: Env, llm: FakeLlm) -> None:
         ai=MailAiDeps(
             sessions=env.sessions,
             llm=llm,
-            prompts=PromptRegistry(Path(hiretitan_prompts.__file__).parent),
+            prompts=PromptRegistry(Path(climb_prompts.__file__).parent),
             provider="fake",
         ),
     )

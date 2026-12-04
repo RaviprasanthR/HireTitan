@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from hiretitan.search.domain.rules import RuleItem, SearchRules
-from hiretitan.search.domain.rules_serialization import rules_from_dict, rules_to_dict
+from climb.search.domain.rules import RuleItem, SearchRules
+from climb.search.domain.rules_serialization import rules_from_dict, rules_to_dict
 
 
 def test_FR030_old_rules_without_areas_read_as_empty() -> None:

@@ -10,7 +10,7 @@ from pathlib import Path
 import pdfplumber
 import pytest
 
-from hiretitan.platform.untrusted.screen import RULES_VERSION, Flag, screen
+from climb.platform.untrusted.screen import RULES_VERSION, Flag, screen
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "resumes"
 

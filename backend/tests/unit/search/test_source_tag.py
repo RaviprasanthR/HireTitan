@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.search.domain.source_tag import SOURCE_TAGS, source_tag
+from climb.search.domain.source_tag import SOURCE_TAGS, source_tag
 
 
 @pytest.mark.parametrize(

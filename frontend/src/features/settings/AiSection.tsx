@@ -24,7 +24,7 @@ const STATUS_PILL: Record<string, string> = {
 
 const SOURCE: Record<string, string> = {
   page: 'Key saved on this page.',
-  env: 'Key set in OPENAI_API_KEY in .env, which wins over a key saved here. Change it there and restart HireTitan.',
+  env: 'Key set in OPENAI_API_KEY in .env, which wins over a key saved here. Change it there and restart Climb.',
   none: 'No key yet.',
 }
 

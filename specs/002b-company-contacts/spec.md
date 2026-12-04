@@ -6,11 +6,11 @@
 
 **Status**: Draft
 
-**Input**: User description: "002b-company-contacts: On the Companies page, show per company (1) the person's own contacts at that company (name, role, LinkedIn link, confidence), imported locally from a spreadsheet such as the maintainer's "Product companies" sheet (columns: Org Name, Location, Company site, Careers page, HR / LinkedIn contacts, Frontend openings, Backend openings, Notes) — stored only in the user's local database, never in the repo or the shipped list; (2) the person's private notes per company (from the import or typed); (3) live counts of open Frontend / Backend (and QA) jobs per company, taken from HireTitan's own search results rather than the sheet's stale snapshot. The import matches rows to existing companies by name/website, adds unknown companies as the person's own, lists rows it could not use with the reason, and can be re-run without creating duplicates. Contacts and notes are included in export and in Delete all my data. HireTitan never messages or contacts anyone; contacts are for the person's reference only."
+**Input**: User description: "002b-company-contacts: On the Companies page, show per company (1) the person's own contacts at that company (name, role, LinkedIn link, confidence), imported locally from a spreadsheet such as the maintainer's "Product companies" sheet (columns: Org Name, Location, Company site, Careers page, HR / LinkedIn contacts, Frontend openings, Backend openings, Notes) — stored only in the user's local database, never in the repo or the shipped list; (2) the person's private notes per company (from the import or typed); (3) live counts of open Frontend / Backend (and QA) jobs per company, taken from Climb's own search results rather than the sheet's stale snapshot. The import matches rows to existing companies by name/website, adds unknown companies as the person's own, lists rows it could not use with the reason, and can be re-run without creating duplicates. Contacts and notes are included in export and in Delete all my data. Climb never messages or contacts anyone; contacts are for the person's reference only."
 
-Builds on feature 002 (`specs/002-job-search/`): the Companies page, the shipped company list, the person's own companies, spreadsheet import and export, search results and Delete all my data. Earlier decisions recorded in `docs/CONTEXT.md` (2026-11-07) are carried in here: contacts are the person's own data, kept only in their own install; LinkedIn links are stored and shown but never opened or read by HireTitan; HireTitan never contacts anyone (drafting messages is feature 004).
+Builds on feature 002 (`specs/002-job-search/`): the Companies page, the shipped company list, the person's own companies, spreadsheet import and export, search results and Delete all my data. Earlier decisions recorded in `docs/CONTEXT.md` (2026-11-07) are carried in here: contacts are the person's own data, kept only in their own install; LinkedIn links are stored and shown but never opened or read by Climb; Climb never contacts anyone (drafting messages is feature 004).
 
-> **Change of scope, 2026-11-11 (maintainer decision).** User Story 3 (open front end, back end and QA counts, FR-017 to FR-020 and SC-005) is **dropped**: open roles change all the time and HireTitan does not keep them current, so showing them would mislead. In its place the Companies page shows one simple fact per company: **whether the person has an application there** (a job in the applied state). It is a yes or no (`has_application` in the company list), shown as an "Applied" column, a "Has an application" filter and a sort. The sheet import still ignores the sheet's own openings columns (FR-008). The work done for T019 to T023 (title-to-area classifier, openings counts, the `area` filter on `GET /jobs`) was removed. Other Companies page changes the same day: one compact row per company with aligned columns, a sortable header, a search box, a company-site icon and a careers-page icon, the company name opening the company site, details on expand, and import and export behind one button.
+> **Change of scope, 2026-11-11 (maintainer decision).** User Story 3 (open front end, back end and QA counts, FR-017 to FR-020 and SC-005) is **dropped**: open roles change all the time and Climb does not keep them current, so showing them would mislead. In its place the Companies page shows one simple fact per company: **whether the person has an application there** (a job in the applied state). It is a yes or no (`has_application` in the company list), shown as an "Applied" column, a "Has an application" filter and a sort. The sheet import still ignores the sheet's own openings columns (FR-008). The work done for T019 to T023 (title-to-area classifier, openings counts, the `area` filter on `GET /jobs`) was removed. Other Companies page changes the same day: one compact row per company with aligned columns, a sortable header, a search box, a company-site icon and a careers-page icon, the company name opening the company site, details on expand, and import and export behind one button.
 
 ## Clarifications
 
@@ -42,7 +42,7 @@ The person keeps a spreadsheet of companies they want to work at, with the peopl
 
 ### User Story 2 - See and keep my contacts and notes per company (Priority: P1)
 
-On the Companies page, each company shows how many contacts and whether it has a note. Opening a company shows its contacts (name, role, LinkedIn link, how sure the person is, any note on the contact) and the person's notes for that company. The person can add, edit and delete contacts and edit the notes by hand. The LinkedIn link is shown as a link the person can open themselves; HireTitan does not open or read it.
+On the Companies page, each company shows how many contacts and whether it has a note. Opening a company shows its contacts (name, role, LinkedIn link, how sure the person is, any note on the contact) and the person's notes for that company. The person can add, edit and delete contacts and edit the notes by hand. The LinkedIn link is shown as a link the person can open themselves; Climb does not open or read it.
 
 **Why this priority**: This is what the person asked for: when they look at a company, they see who to approach and what they already know about it.
 
@@ -53,7 +53,7 @@ On the Companies page, each company shows how many contacts and whether it has a
 1. **Given** a company with contacts and a note, **When** the person opens the Companies page, **Then** the company's row shows the number of contacts and a note marker, and opening it shows each contact's name, role, LinkedIn link and confidence, and the note.
 2. **Given** a company, **When** the person adds a contact with only a name, **Then** it is saved; role, LinkedIn link, email, phone, confidence and note are optional.
 3. **Given** a contact, **When** the person edits or deletes it, **Then** the change is kept after a reload, and deleting asks for confirmation first.
-4. **Given** a contact with a LinkedIn link, **When** it is shown, **Then** the link opens in a new browser tab only when the person clicks it, and HireTitan never fetches it.
+4. **Given** a contact with a LinkedIn link, **When** it is shown, **Then** the link opens in a new browser tab only when the person clicks it, and Climb never fetches it.
 5. **Given** a job in Explore or Applied whose company has contacts, **When** the person opens that job, **Then** the company's contacts and note are shown with it.
 6. **Given** a contact link that is not a web address (for example plain text), **When** it is saved, **Then** the person is told it is not a valid link and the contact is not saved until it is fixed or cleared.
 
@@ -61,7 +61,7 @@ On the Companies page, each company shows how many contacts and whether it has a
 
 ### User Story 3 - See which companies have open front end, back end and QA roles (Priority: P2) - DROPPED 2026-11-11 (see the change note above)
 
-The Companies page shows, per company, how many open jobs HireTitan has found there for front end, back end and QA roles, from HireTitan's own search results. The person can sort or filter by these counts to see which companies are worth their time right now. The openings columns in an imported sheet are a stale snapshot and are not used for these counts.
+The Companies page shows, per company, how many open jobs Climb has found there for front end, back end and QA roles, from Climb's own search results. The person can sort or filter by these counts to see which companies are worth their time right now. The openings columns in an imported sheet are a stale snapshot and are not used for these counts.
 
 **Why this priority**: It turns the list into a to-do list (where to apply first) but needs search results to exist, so it comes after the contacts.
 
@@ -133,11 +133,11 @@ Contacts and notes stay in the person's own install. They are never written to t
 - **FR-012**: Links MUST be checked to be web addresses before saving; emails and phones MUST be checked for a plausible format.
 - **FR-013**: The Companies page MUST show per company the number of contacts and whether it has a note; opening a company MUST show its contacts and note.
 - **FR-014**: When a job is opened in Explore or Applied, the contacts and note of its company MUST be shown with it.
-- **FR-015**: HireTitan MUST NOT open, fetch or read any contact link, MUST NOT send any message, email, connection request or application to a contact, and MUST NOT look up people on any site.
+- **FR-015**: Climb MUST NOT open, fetch or read any contact link, MUST NOT send any message, email, connection request or application to a contact, and MUST NOT look up people on any site.
 
 **Open-role counts (dropped 2026-11-11)**
 
-- **FR-016**: The Companies page MUST show per company the number of open jobs found by HireTitan in each of three areas: front end, back end, QA; each count MUST link to those jobs.
+- **FR-016**: The Companies page MUST show per company the number of open jobs found by Climb in each of three areas: front end, back end, QA; each count MUST link to those jobs.
 - **FR-017**: A job MUST be placed in areas by its title (and, when available, the short role from feature 002); a full stack job counts as front end and back end; a job that fits no area is not counted.
 - **FR-018**: Only open jobs count: jobs that have closed, are marked as applied, or were skipped by the rules or the AI are not counted.
 - **FR-019**: A company that has never been searched MUST show "not searched yet" instead of zero counts.
@@ -174,10 +174,10 @@ Contacts and notes stay in the person's own install. They are never written to t
 
 ## Assumptions
 
-- The person imports a file they downloaded from their spreadsheet tool (for a Google Sheet, File > Download > Comma-separated values; CSV is the only supported type, as in feature 002); HireTitan does not connect to Google Sheets.
+- The person imports a file they downloaded from their spreadsheet tool (for a Google Sheet, File > Download > Comma-separated values; CSV is the only supported type, as in feature 002); Climb does not connect to Google Sheets.
 - Front end, back end and QA are the three areas because they are the roles the maintainer targets and match the role suggestions on the Preferences page; more areas can be added later without changing this feature's behaviour.
 - Area placement uses title words (for example frontend, front end, react, ui; backend, back end, api, python, java, go, node; qa, test, sdet, quality); full stack counts for both front end and back end. No AI is used for placement.
-- Confidence is the person's own judgement copied from the sheet; HireTitan does not compute it.
+- Confidence is the person's own judgement copied from the sheet; Climb does not compute it.
 - "Several locations per company" (from the 2026-11-07 notes) is out of scope here: the location text from the sheet is kept as the company's location for the person's own companies only.
 - The feature number `002b` is the working name agreed on 2026-11-07; `docs/clarified-requirements.md` §12 also lists a `002b more-sources`, which will be renumbered when that feature is specified.
 - Implementation starts only after feature 002 (PR #4) is merged into `master` and after Ravi approves this spec, its plan and tasks.

@@ -12,13 +12,13 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.setup.application.onboarding import (
+from climb.setup.application.onboarding import (
     SetupNotReady,
     complete_setup,
     get_onboarding_record,
     set_display_name,
 )
-from hiretitan.setup.infra.settings_repo import SettingsRepo
+from climb.setup.infra.settings_repo import SettingsRepo
 
 
 def test_fresh_install_starts_without_name_or_completion(

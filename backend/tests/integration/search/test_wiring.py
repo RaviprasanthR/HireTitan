@@ -10,14 +10,14 @@ from unittest.mock import MagicMock
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.application.ports import BoardRef, ScanError, ScanOk
-from hiretitan.search.infra.careerops.adapter import CareerOpsAdapter
-from hiretitan.search.infra.careerops.fake import FileCareerOps
-from hiretitan.search.infra.models import CompanyRow
-from hiretitan.search.workflow.graph import WORKFLOW_NAME as SEARCH_WORKFLOW
-from hiretitan.search_wiring import build_career_ops, seed_companies
-from hiretitan.worker_main import workflow_registry
+from climb.platform.config.settings import Settings
+from climb.search.application.ports import BoardRef, ScanError, ScanOk
+from climb.search.infra.careerops.adapter import CareerOpsAdapter
+from climb.search.infra.careerops.fake import FileCareerOps
+from climb.search.infra.models import CompanyRow
+from climb.search.workflow.graph import WORKFLOW_NAME as SEARCH_WORKFLOW
+from climb.search_wiring import build_career_ops, seed_companies
+from climb.worker_main import workflow_registry
 
 
 def test_career_ops_setting_defaults_to_real() -> None:
@@ -27,13 +27,13 @@ def test_career_ops_setting_defaults_to_real() -> None:
 
 
 def test_career_ops_setting_reads_the_environment(tmp_path: Path) -> None:
-    settings = Settings(HIRETITAN_CAREER_OPS="fake", HIRETITAN_FAKE_CAREER_OPS_DIR=str(tmp_path))
+    settings = Settings(CLIMB_CAREER_OPS="fake", CLIMB_FAKE_CAREER_OPS_DIR=str(tmp_path))
     assert (settings.career_ops, settings.fake_career_ops_dir) == ("fake", tmp_path)
 
 
 def test_real_mode_builds_the_adapter_and_fake_mode_the_file_fake(tmp_path: Path) -> None:
-    real = build_career_ops(Settings(HIRETITAN_DATA_DIR=str(tmp_path)))
-    fake = build_career_ops(Settings(HIRETITAN_CAREER_OPS="fake"))
+    real = build_career_ops(Settings(CLIMB_DATA_DIR=str(tmp_path)))
+    fake = build_career_ops(Settings(CLIMB_CAREER_OPS="fake"))
     assert isinstance(real, CareerOpsAdapter)
     assert isinstance(fake, FileCareerOps)
 
@@ -113,16 +113,16 @@ async def test_FR033_profile_card_has_profile_skills_and_areas(
     from dataclasses import replace
     from datetime import UTC, datetime
 
-    from hiretitan.platform.clock import FakeClock
-    from hiretitan.preferences.application.service import save_preferences
-    from hiretitan.preferences.domain.defaults import default_preferences
-    from hiretitan.preferences.infra.repo import PreferencesRepo
-    from hiretitan.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
-    from hiretitan.profile.infra.repos import VersionsRepo
-    from hiretitan.search.application.rules import RulesService
-    from hiretitan.search.application.tables_seed import load_tech_names, load_work_areas
-    from hiretitan.search.infra.repos import RuleSetsRepo
-    from hiretitan.search_wiring import ProfileAndPreferencesSource, profile_card_source
+    from climb.platform.clock import FakeClock
+    from climb.preferences.application.service import save_preferences
+    from climb.preferences.domain.defaults import default_preferences
+    from climb.preferences.infra.repo import PreferencesRepo
+    from climb.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
+    from climb.profile.infra.repos import VersionsRepo
+    from climb.search.application.rules import RulesService
+    from climb.search.application.tables_seed import load_tech_names, load_work_areas
+    from climb.search.infra.repos import RuleSetsRepo
+    from climb.search_wiring import ProfileAndPreferencesSource, profile_card_source
 
     clock = FakeClock(datetime(2026, 11, 16, tzinfo=UTC))
     async with sessions() as session:

@@ -19,20 +19,20 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.actions.catalogue import Catalogue
-from hiretitan.actions.refs import Ref
-from hiretitan.actions.spec import ActionContext, ActionError, ActionSpec, Applied, ChangeView
-from hiretitan.assistant.application.changes import (
+from climb.actions.catalogue import Catalogue
+from climb.actions.refs import Ref
+from climb.actions.spec import ActionContext, ActionError, ActionSpec, Applied, ChangeView
+from climb.assistant.application.changes import (
     ChangeNotFoundError,
     UndoRefusedError,
     undo_change,
 )
-from hiretitan.assistant.application.ports import CallContext
-from hiretitan.assistant.infra.models import ChangeRow
-from hiretitan.assistant.infra.repos import ConversationsRepo, MessagesRepo
-from hiretitan.assistant_wiring import CatalogAdapter, undo_units
-from hiretitan.search.infra.models import CompanyRow
-from hiretitan.search.infra.repos import CompaniesRepo
+from climb.assistant.application.ports import CallContext
+from climb.assistant.infra.models import ChangeRow
+from climb.assistant.infra.repos import ConversationsRepo, MessagesRepo
+from climb.assistant_wiring import CatalogAdapter, undo_units
+from climb.search.infra.models import CompanyRow
+from climb.search.infra.repos import CompaniesRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 

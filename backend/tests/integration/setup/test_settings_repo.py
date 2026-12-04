@@ -9,7 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.setup.infra.settings_repo import SettingsRepo
+from climb.setup.infra.settings_repo import SettingsRepo
 
 
 async def test_a_new_install_has_no_name_and_no_completed_setup(db_session: AsyncSession) -> None:

@@ -10,8 +10,8 @@ import pytest
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.config.settings import Settings
+from climb.api_main import create_app
+from climb.platform.config.settings import Settings
 
 
 class Item(BaseModel):
@@ -45,7 +45,7 @@ def extra_router() -> APIRouter:
 def dist(tmp_path: Path) -> Path:
     root = tmp_path / "dist"
     (root / "assets").mkdir(parents=True)
-    (root / "index.html").write_text("<!doctype html><title>HireTitan</title>")
+    (root / "index.html").write_text("<!doctype html><title>Climb</title>")
     (root / "assets" / "app.js").write_text("console.log('app')")
     return root
 
@@ -108,7 +108,7 @@ async def test_spa_fallback_serves_index(client: httpx.AsyncClient) -> None:
     for path in ("/", "/profile", "/profile/review/abc"):
         response = await client.get(path)
         assert response.status_code == 200
-        assert "<title>HireTitan</title>" in response.text
+        assert "<title>Climb</title>" in response.text
     assert (await client.head("/profile")).status_code == 200
     asset = await client.get("/assets/app.js")
     assert asset.status_code == 200
@@ -141,7 +141,7 @@ async def test_FR036_no_auth_required(client: httpx.AsyncClient, dist: Path) -> 
 
 def test_server_runs_on_a_loop_psycopg_can_use() -> None:
 
-    from hiretitan.api_main import server_loop_factory
+    from climb.api_main import server_loop_factory
 
     loop = server_loop_factory()()
     try:

@@ -14,9 +14,9 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.drafts_env import make_env
 
-from hiretitan.assistant.application.ports import DraftRefusedError
-from hiretitan.drafts.infra.repos import DraftsRepo
-from hiretitan.staged_wiring import draft_starter
+from climb.assistant.application.ports import DraftRefusedError
+from climb.drafts.infra.repos import DraftsRepo
+from climb.staged_wiring import draft_starter
 
 
 @dataclass

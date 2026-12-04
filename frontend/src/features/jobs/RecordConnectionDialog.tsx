@@ -59,7 +59,7 @@ export function RecordConnectionDialog({
     >
       <p className="font-medium">Record a connection request</p>
       <p className="text-sm text-muted-small">
-        You sent it on LinkedIn yourself; HireTitan only keeps track of it.
+        You sent it on LinkedIn yourself; Climb only keeps track of it.
       </p>
       <fieldset className="flex gap-4 text-sm">
         <legend className="sr-only">Who did you send it to?</legend>

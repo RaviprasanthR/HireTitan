@@ -17,10 +17,10 @@ from sqlalchemy import create_engine, event, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.search.application.seed import SeedError, load_seed
-from hiretitan.search.domain.contacts import ContactFields, link_key, name_key
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, NotesRepo
-from hiretitan.setup_wiring import SqlDeleteAllStore
+from climb.search.application.seed import SeedError, load_seed
+from climb.search.domain.contacts import ContactFields, link_key, name_key
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, NotesRepo
+from climb.setup_wiring import SqlDeleteAllStore
 
 CONTACT = (
     "INSERT INTO app.company_contacts (id, company_id, name, name_key, source{cols}) "

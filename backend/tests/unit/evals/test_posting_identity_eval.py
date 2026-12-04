@@ -8,7 +8,7 @@ import pytest
 from evals.posting_identity.runner import CASES, evaluate, render_report
 from evals.run import main
 
-from hiretitan.platform.llm.fake import FakeLlm
+from climb.platform.llm.fake import FakeLlm
 
 TASK = "extract_posting_identity"
 
@@ -38,7 +38,7 @@ def test_the_set_covers_hiring_banners() -> None:
 def test_004_candidate_v3_says_a_headline_is_not_a_title() -> None:
     from evals.posting_identity.runner import CANDIDATES
 
-    from hiretitan.platform.llm.prompts import PromptRegistry
+    from climb.platform.llm.prompts import PromptRegistry
 
     v3 = PromptRegistry(CANDIDATES).load(TASK)
     assert v3.version.version == 3

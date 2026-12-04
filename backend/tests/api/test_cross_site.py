@@ -1,6 +1,6 @@
-"""Only HireTitan's own page may change anything (002c final review, cross-site requests).
+"""Only Climb's own page may change anything (002c final review, cross-site requests).
 
-HireTitan has no login. A web page the person visits can still send a "simple" request to
+Climb has no login. A web page the person visits can still send a "simple" request to
 ``localhost:8000`` from the browser without asking first, for example a POST whose body has no
 content type, which FastAPI reads as JSON. ``TrustedHostMiddleware`` does not stop it (the Host is
 the app's own). So a request that changes something is refused when the browser says it comes
@@ -16,8 +16,8 @@ import httpx
 import pytest
 from fastapi import APIRouter
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.config.settings import Settings
+from climb.api_main import create_app
+from climb.platform.config.settings import Settings
 
 BASE = "http://127.0.0.1:8000"
 

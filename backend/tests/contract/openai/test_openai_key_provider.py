@@ -9,10 +9,10 @@ import pytest
 from pydantic import SecretStr
 from tests.contract.openai.test_openai_adapter import Server, fixture, request
 
-from hiretitan.platform.llm.key_store import KeyStore
-from hiretitan.platform.llm.models import ModelCatalog
-from hiretitan.platform.llm.openai_adapter import OpenAiAdapter
-from hiretitan.platform.llm.port import AiUnavailable
+from climb.platform.llm.key_store import KeyStore
+from climb.platform.llm.models import ModelCatalog
+from climb.platform.llm.openai_adapter import OpenAiAdapter
+from climb.platform.llm.port import AiUnavailable
 
 FIRST = "sk-test-first-0123456789abc"
 SECOND = "sk-test-second-0123456789ab"

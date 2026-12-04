@@ -17,15 +17,15 @@ from tests.integration.connections.test_record_request import (
     requests,
 )
 
-from hiretitan.connections.application.acceptances import (
+from climb.connections.application.acceptances import (
     AcceptanceReading,
     AcceptanceResult,
     take_acceptance,
     undo_status,
 )
-from hiretitan.connections.infra.models import ConnectionAcceptanceRow
-from hiretitan.connections_wiring import SqlAcceptanceStore
-from hiretitan.search.infra.models import ContactRow
+from climb.connections.infra.models import ConnectionAcceptanceRow
+from climb.connections_wiring import SqlAcceptanceStore
+from climb.search.infra.models import ContactRow
 
 EMAIL_AT = datetime(2026, 12, 3, 8, 30, tzinfo=UTC)
 
@@ -188,7 +188,7 @@ async def test_US2_AS6_undo_returns_the_request_to_pending(
 async def test_R4_undo_is_refused_after_seven_days(
     sessions: async_sessionmaker[AsyncSession],
 ) -> None:
-    from hiretitan.connections.application.acceptances import UndoError
+    from climb.connections.application.acceptances import UndoError
 
     async with sessions() as session:
         job_id = await a_job(session)

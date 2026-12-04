@@ -15,17 +15,17 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.storage.local import LocalFileStorage
-from hiretitan.search.api.companies import SearchCompaniesApiDeps, create_companies_router
-from hiretitan.search.api.contacts import SearchContactsApiDeps, create_contacts_router
-from hiretitan.search.application.seed import load_seed
-from hiretitan.search.infra.careerops.fake import FileCareerOps
-from hiretitan.search.infra.repos import CompaniesRepo
-from hiretitan.setup.api.data import DataApiDeps, create_data_router
-from hiretitan.setup_wiring import SqlDeleteAllStore
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.platform.storage.local import LocalFileStorage
+from climb.search.api.companies import SearchCompaniesApiDeps, create_companies_router
+from climb.search.api.contacts import SearchContactsApiDeps, create_contacts_router
+from climb.search.application.seed import load_seed
+from climb.search.infra.careerops.fake import FileCareerOps
+from climb.search.infra.repos import CompaniesRepo
+from climb.setup.api.data import DataApiDeps, create_data_router
+from climb.setup_wiring import SqlDeleteAllStore
 
 NOW = datetime(2026, 11, 11, 9, tzinfo=UTC)
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "companies"

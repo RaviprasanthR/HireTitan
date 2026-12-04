@@ -76,7 +76,7 @@ specs/002e-interview-tracking/
 backend/
 ├── alembic/versions/0018_interview_tracking.py
 ├── .importlinter                         # contacts-stay-out-of-ai-paths gains the interview modules
-├── src/hiretitan/search/
+├── src/climb/search/
 │   ├── domain/interviews.py              # kinds, states, limits, field checks, next number,
 │   │                                     # can_add_round, status_summary (pure)
 │   ├── application/interviews.py         # use cases: read, contact, source, rounds, questions

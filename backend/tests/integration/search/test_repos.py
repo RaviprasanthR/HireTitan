@@ -9,10 +9,10 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.search.domain.job_state import JobState
-from hiretitan.search.domain.vendors import ENABLED_VENDORS
-from hiretitan.search.infra.repos import (
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.search.domain.job_state import JobState
+from climb.search.domain.vendors import ENABLED_VENDORS
+from climb.search.infra.repos import (
     CompaniesRepo,
     DecisionsRepo,
     DuplicatesRepo,
@@ -408,7 +408,7 @@ async def test_possible_duplicate_pairs_are_stored_in_id_order(db_session: Async
 async def test_set_status_inquired_then_applied_clears_inquired_on(
     db_session: AsyncSession,
 ) -> None:
-    from hiretitan.search.infra.models import JobRow
+    from climb.search.infra.models import JobRow
 
     job_id = await add_job(db_session)
     repo = JobsRepo(db_session)

@@ -5,9 +5,9 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from hiretitan.search.application.tables_seed import load_tech_names
-from hiretitan.search.domain.apply_rules import Pass, RuleJob, Skip, apply
-from hiretitan.search.domain.rules import LocationRule, RuleItem, SearchRules
+from climb.search.application.tables_seed import load_tech_names
+from climb.search.domain.apply_rules import Pass, RuleJob, Skip, apply
+from climb.search.domain.rules import LocationRule, RuleItem, SearchRules
 
 NOW = datetime(2026, 11, 6, tzinfo=UTC)
 SYNONYMS = {"backend engineer": ("backend developer", "server side engineer")}

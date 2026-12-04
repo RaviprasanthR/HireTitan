@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hiretitan.preferences.domain.defaults import (
+from climb.preferences.domain.defaults import (
     DEFAULT_COUNTRY,
     DEFAULT_CURRENCY,
     DEFAULT_NOTICE_DAYS,

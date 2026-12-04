@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.platform.storage import FileStoragePort, LocalFileStorage
+from climb.platform.storage import FileStoragePort, LocalFileStorage
 
 PDF = b"%PDF-1.7\n synthetic resume bytes \x00\x01\x02"
 

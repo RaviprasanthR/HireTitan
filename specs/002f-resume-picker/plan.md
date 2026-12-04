@@ -74,7 +74,7 @@ specs/002f-resume-picker/
 ```text
 backend/
 ├── alembic/versions/0019_resume_picker.py      # 3 columns on job_pipeline_details, pipeline_settings
-├── src/hiretitan/
+├── src/climb/
 │   ├── search/
 │   │   ├── domain/resume_choice.py             # display rule (chosen / removed / none),
 │   │   │                                       # offerable(parse_status) (pure)

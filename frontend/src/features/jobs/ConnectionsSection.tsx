@@ -19,7 +19,7 @@ function when(item: Connection) {
 }
 
 /** The LinkedIn connection requests recorded for this job (005 FR-019), with Undo while it lasts.
- * HireTitan never sends a request; these are the person's own notes. */
+ * Climb never sends a request; these are the person's own notes. */
 export function ConnectionsSection({ jobId }: { jobId: string }) {
   const connections = useJobConnections(jobId)
   const [open, setOpen] = useState(false)

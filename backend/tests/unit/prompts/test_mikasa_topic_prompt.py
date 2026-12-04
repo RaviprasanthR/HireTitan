@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from hiretitan.platform.llm.prompts import LoadedPrompt, PromptRegistry
+from climb.platform.llm.prompts import LoadedPrompt, PromptRegistry
 
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 
 
 @pytest.fixture(scope="module")

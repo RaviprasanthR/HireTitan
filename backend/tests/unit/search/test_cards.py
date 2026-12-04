@@ -5,8 +5,8 @@ from __future__ import annotations
 from decimal import Decimal
 from pathlib import Path
 
-from hiretitan.search.application.tables_seed import load_tech_names
-from hiretitan.search.domain.cards import (
+from climb.search.application.tables_seed import load_tech_names
+from climb.search.domain.cards import (
     KEY_SKILLS_MAX,
     RECENT_TITLES_MAX,
     JobCardInput,

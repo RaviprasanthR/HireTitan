@@ -8,13 +8,13 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.assistant_wiring import TopicChecker
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.infra.models import LlmCallRow
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.platform.llm.prompts import PromptRegistry
+from climb.assistant_wiring import TopicChecker
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.infra.models import LlmCallRow
+from climb.platform.llm.port import AiUnavailable
+from climb.platform.llm.prompts import PromptRegistry
 
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 
 
 def checker(llm: FakeLlm, sessions: async_sessionmaker[AsyncSession]) -> TopicChecker:

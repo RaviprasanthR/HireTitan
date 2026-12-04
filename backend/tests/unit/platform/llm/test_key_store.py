@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr
 
-from hiretitan.platform.llm.key_store import KeyStore, KeyStoreError
-from hiretitan.platform.security.logging import configure_logging
+from climb.platform.llm.key_store import KeyStore, KeyStoreError
+from climb.platform.security.logging import configure_logging
 
 KEY = "sk-test-0123456789abcdefghij"
 OTHER = "sk-test-zyxwvutsrqponmlkjihg"

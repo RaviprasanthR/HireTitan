@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.search.domain.contacts import (
+from climb.search.domain.contacts import (
     check_company_note,
     check_contact,
     link_key,

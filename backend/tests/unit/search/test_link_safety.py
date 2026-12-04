@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.search.domain.link_safety import check_link
+from climb.search.domain.link_safety import check_link
 
 OK = [
     "https://boards.greenhouse.io/acme/jobs/123",

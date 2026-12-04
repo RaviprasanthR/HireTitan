@@ -1,6 +1,6 @@
 """T066: the scripted AI replies used by the Playwright journey are valid and grounded.
 
-The browser run uses ``HIRETITAN_LLM=fake`` with these files. A reply that drops items would
+The browser run uses ``CLIMB_LLM=fake`` with these files. A reply that drops items would
 only show up as a confusing UI failure there, so it is checked here first.
 """
 
@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from hiretitan.platform.runtime.domain.run_state import RunStatus
+from climb.platform.runtime.domain.run_state import RunStatus
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "fixtures" / "fake_llm" / "e2e"
 PDF = "synthetic-mid-2page.pdf"

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 
 export type MailRole = 'job_search' | 'linkedin'
 
-export const GMAIL_GUIDE = 'https://github.com/RaviprasanthR/HireTitan/blob/master/docs/gmail-setup.md'
+export const GMAIL_GUIDE = 'https://github.com/RaviprasanthR/Climb/blob/master/docs/gmail-setup.md'
 export const CONNECTION_KEY = ['mail', 'connection'] as const
 
 
@@ -18,12 +18,12 @@ export function messageOf(error: unknown): string {
 const WORDS: Record<MailRole, { title: string; text: string; confirm: string }> = {
   job_search: {
     title: 'Disconnect Gmail?',
-    text: 'HireTitan hands its access back to Google and forgets which emails it has read. Jobs it already found stay in Explore.',
+    text: 'Climb hands its access back to Google and forgets which emails it has read. Jobs it already found stay in Explore.',
     confirm: 'Disconnect Gmail',
   },
   linkedin: {
     title: 'Disconnect the LinkedIn account?',
-    text: 'HireTitan hands this account’s access back to Google. LinkedIn mail is read from the job-search account again. Jobs and connection requests it already found stay.',
+    text: 'Climb hands this account’s access back to Google. LinkedIn mail is read from the job-search account again. Jobs and connection requests it already found stay.',
     confirm: 'Disconnect LinkedIn account',
   },
 }

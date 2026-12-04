@@ -7,11 +7,11 @@ from sqlalchemy import select
 from tests.workflow.mail.test_ai_fallback import with_ai
 from tests.workflow.mail.test_check import Env
 
-from hiretitan.mail.infra.models import ApplicationReadingRow, MailReadMessageRow
-from hiretitan.mail.infra.repos import SendersRepo
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.search.infra.models import JobRow
+from climb.mail.infra.models import ApplicationReadingRow, MailReadMessageRow
+from climb.mail.infra.repos import SendersRepo
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.port import AiUnavailable
+from climb.search.infra.models import JobRow
 
 TASK = "read_application_email"
 ATS = "no-reply@ats.example.invalid"

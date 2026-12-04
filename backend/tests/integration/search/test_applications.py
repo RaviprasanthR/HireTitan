@@ -10,22 +10,22 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.search.application.applications import (
+from climb.search.application.applications import (
     ApplicationInput,
     ChangedSinceError,
     record_application,
     resolve_application,
     undo_application,
 )
-from hiretitan.search.infra.applications_store import SqlApplicationStore
-from hiretitan.search.infra.models import (
+from climb.search.infra.applications_store import SqlApplicationStore
+from climb.search.infra.models import (
     CompanyRow,
     JobRow,
     JobSourceRow,
     PossibleDuplicateRow,
     RelevanceDecisionRow,
 )
-from hiretitan.search.infra.repos import JobsRepo
+from climb.search.infra.repos import JobsRepo
 
 NOW = datetime(2026, 11, 28, 9, tzinfo=UTC)
 APPLIED = date(2026, 11, 27)
@@ -220,7 +220,7 @@ async def test_FR016_undo_is_refused_when_the_job_changed_since(
 async def test_FR019_a_job_with_a_channel_can_be_deleted(
     sessions: async_sessionmaker[AsyncSession],
 ) -> None:
-    from hiretitan.search.infra.job_ops import delete_job
+    from climb.search.infra.job_ops import delete_job
 
     async with sessions() as session:
         outcome = await record_application(SqlApplicationStore(session), confirmation(), NOW)
@@ -235,7 +235,7 @@ async def test_FR019_a_job_with_a_channel_can_be_deleted(
 async def test_FR013_merging_keeps_the_stronger_date_with_its_channel(
     sessions: async_sessionmaker[AsyncSession],
 ) -> None:
-    from hiretitan.search.infra.job_ops import merge_pair
+    from climb.search.infra.job_ops import merge_pair
 
     async with sessions() as session:
         kept = await add_job(session, "Senior Software Engineering")
@@ -258,7 +258,7 @@ async def test_FR013_merging_keeps_the_stronger_date_with_its_channel(
 async def test_FR016_undo_keeps_a_created_job_the_person_worked_on(
     sessions: async_sessionmaker[AsyncSession],
 ) -> None:
-    from hiretitan.drafts.infra.models import OutreachDraftRow
+    from climb.drafts.infra.models import OutreachDraftRow
 
     async with sessions() as session:
         store = SqlApplicationStore(session)

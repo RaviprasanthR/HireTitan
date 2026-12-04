@@ -11,11 +11,11 @@ import yaml
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.mail.infra.fake_gmail import FakeGmail
-from hiretitan.mail.infra.models import MailReadMessageRow
-from hiretitan.mail_shape import _parse, print_shapes
-from hiretitan.mail_wiring import seed_mail_senders
-from hiretitan.search.infra.models import JobRow
+from climb.mail.infra.fake_gmail import FakeGmail
+from climb.mail.infra.models import MailReadMessageRow
+from climb.mail_shape import _parse, print_shapes
+from climb.mail_wiring import seed_mail_senders
+from climb.search.infra.models import JobRow
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "mail"
 SEED = Path(__file__).resolve().parents[3] / "seed" / "mail_senders.yaml"

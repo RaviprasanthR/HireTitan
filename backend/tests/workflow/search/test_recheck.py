@@ -9,12 +9,12 @@ from sqlalchemy import select
 from tests.fakes.descriptions import FakeDescriptions
 from tests.fakes.search_env import Env, add_company, go, new_search, posting
 
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.search.application.ports import ScanOk
-from hiretitan.search.infra.models import JobRow
-from hiretitan.search.infra.repos import DecisionsRepo
-from hiretitan.search.workflow.recheck import RECHECK_WORKFLOW, run_recheck
+from climb.platform.llm.port import AiUnavailable
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.search.application.ports import ScanOk
+from climb.search.infra.models import JobRow
+from climb.search.infra.repos import DecisionsRepo
+from climb.search.workflow.recheck import RECHECK_WORKFLOW, run_recheck
 
 
 async def unchecked_job(env: Env) -> UUID:
@@ -114,7 +114,7 @@ async def test_recheck_without_a_reader_is_unchanged(env: Env) -> None:
 async def _alert_job(env: Env, *, also_on_a_board: bool) -> tuple[UUID, str]:
     from datetime import UTC, datetime
 
-    from hiretitan.search.infra.repos import JobsRepo
+    from climb.search.infra.repos import JobsRepo
 
     url = "https://jobs.example.invalid/view/12345"
     now = datetime(2026, 11, 18, 9, tzinfo=UTC)
@@ -146,7 +146,7 @@ async def _alert_job(env: Env, *, also_on_a_board: bool) -> tuple[UUID, str]:
 
 
 async def test_FR015_a_job_known_only_from_an_email_alert_is_never_fetched(env: Env) -> None:
-    """HireTitan never fetches the posting page of an alert site: the person opens the link and
+    """Climb never fetches the posting page of an alert site: the person opens the link and
     pastes the description. "Check again" judges what is known and reads nothing."""
     job_id, url = await _alert_job(env, also_on_a_board=False)
     reader = FakeDescriptions({url: "Build Python APIs for payments."})

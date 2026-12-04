@@ -14,10 +14,10 @@ from sqlalchemy import select
 from tests.fakes.descriptions import FakeDescriptions
 from tests.fakes.search_env import RULES, Env, add_company, go, new_search, posting
 
-from hiretitan.search.application.ports import DescribeRequest, ScanOk
-from hiretitan.search.domain.rules import RuleItem
-from hiretitan.search.infra.models import JobRow, RelevanceDecisionRow, SearchRunRow
-from hiretitan.search.infra.repos import SearchRunsRepo
+from climb.search.application.ports import DescribeRequest, ScanOk
+from climb.search.domain.rules import RuleItem
+from climb.search.infra.models import JobRow, RelevanceDecisionRow, SearchRunRow
+from climb.search.infra.repos import SearchRunsRepo
 
 RULES_WITH_STACK = replace(
     RULES, stack_keywords=(RuleItem("Python", "user"), RuleItem("FastAPI", "user"))

@@ -7,9 +7,9 @@ from datetime import date
 from tests.fakes.drafts_data import TECH_TERMS
 from tests.fakes.drafts_env import synthetic_content
 
-from hiretitan.drafts.domain.facts import drafting_facts, years_of_experience
-from hiretitan.drafts.domain.keywords import backed, match
-from hiretitan.drafts.domain.resume_doc import (
+from climb.drafts.domain.facts import drafting_facts, years_of_experience
+from climb.drafts.domain.keywords import backed, match
+from climb.drafts.domain.resume_doc import (
     BulletChoice,
     ExperienceChoice,
     ResumeChoice,
@@ -17,8 +17,8 @@ from hiretitan.drafts.domain.resume_doc import (
     document_text,
     plain_reorder,
 )
-from hiretitan.drafts.domain.tailor_checks import check_choice
-from hiretitan.drafts_wiring import profile_view
+from climb.drafts.domain.tailor_checks import check_choice
+from climb.drafts_wiring import profile_view
 
 PROFILE = profile_view(synthetic_content())
 NEWEST, OLDEST = PROFILE.experience

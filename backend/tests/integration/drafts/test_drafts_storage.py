@@ -13,12 +13,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.drafts_env import DraftsEnv, make_env
 
-from hiretitan.drafts.infra.models import JobKeywordsRow, OutreachDraftRow, TailoredResumeRow
-from hiretitan.drafts.infra.repos import DraftsRepo, KeywordsRepo, TailoredRepo
-from hiretitan.drafts_wiring import SqlContacts, SqlJobs, SqlProfileFacts, clear_drafts_for_job
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.search.infra.repos import ContactsRepo, JobsRepo
-from hiretitan.setup_wiring import SqlDeleteAllStore
+from climb.drafts.infra.models import JobKeywordsRow, OutreachDraftRow, TailoredResumeRow
+from climb.drafts.infra.repos import DraftsRepo, KeywordsRepo, TailoredRepo
+from climb.drafts_wiring import SqlContacts, SqlJobs, SqlProfileFacts, clear_drafts_for_job
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.search.infra.repos import ContactsRepo, JobsRepo
+from climb.setup_wiring import SqlDeleteAllStore
 
 TABLES = {"job_keywords", "outreach_drafts", "tailored_resumes"}
 

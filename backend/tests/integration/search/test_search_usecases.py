@@ -13,9 +13,9 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.search.application.ports import ProposalFacts
-from hiretitan.search.application.rules import RulesNotApprovedError, RulesService
-from hiretitan.search.application.search import (
+from climb.search.application.ports import ProposalFacts
+from climb.search.application.rules import RulesNotApprovedError, RulesService
+from climb.search.application.search import (
     BatchWrite,
     CompanyOutcome,
     DecisionInput,
@@ -28,16 +28,16 @@ from hiretitan.search.application.search import (
     start_search,
     store_batch,
 )
-from hiretitan.search.domain.proposer import ProposalInput
-from hiretitan.search.infra.models import (
+from climb.search.domain.proposer import ProposalInput
+from climb.search.infra.models import (
     JobRow,
     JobSourceRow,
     PossibleDuplicateRow,
     RelevanceDecisionRow,
     SearchRunCompanyRow,
 )
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo, RuleSetsRepo, SearchRunsRepo
-from hiretitan.search.infra.search_store import SearchStore
+from climb.search.infra.repos import CompaniesRepo, JobsRepo, RuleSetsRepo, SearchRunsRepo
+from climb.search.infra.search_store import SearchStore
 
 NOW = datetime(2026, 11, 6, 9, tzinfo=UTC)
 

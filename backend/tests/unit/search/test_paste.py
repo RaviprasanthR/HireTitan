@@ -1,11 +1,11 @@
 """002m T019: a job can be added with its link, title and company only (research R12), so Mikasa
-can add a job from a link without HireTitan ever opening the link."""
+can add a job from a link without Climb ever opening the link."""
 
 from __future__ import annotations
 
 import pytest
 
-from hiretitan.search.application.paste import PasteError, PasteInput, _check
+from climb.search.application.paste import PasteError, PasteInput, _check
 
 
 def fields(error: PasteError) -> set[str]:

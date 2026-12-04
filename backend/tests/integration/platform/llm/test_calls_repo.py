@@ -7,7 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.platform.llm.infra.calls_repo import CallsRepo, LlmCallRecord
+from climb.platform.llm.infra.calls_repo import CallsRepo, LlmCallRecord
 
 
 def record(**overrides: object) -> LlmCallRecord:

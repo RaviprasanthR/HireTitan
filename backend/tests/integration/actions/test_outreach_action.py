@@ -7,12 +7,12 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.actions.outreach import SentDraftArgs, record_sent_draft, undo_record
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionContext, ActionError, Applied, ChangeView
-from hiretitan.drafts.infra.models import OutreachDraftRow
-from hiretitan.search.infra.models import JobRow
-from hiretitan.search.infra.repos import JobsRepo
+from climb.actions.outreach import SentDraftArgs, record_sent_draft, undo_record
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionContext, ActionError, Applied, ChangeView
+from climb.drafts.infra.models import OutreachDraftRow
+from climb.search.infra.models import JobRow
+from climb.search.infra.repos import JobsRepo
 
 NOW = datetime(2026, 11, 28, 9, tzinfo=UTC)
 

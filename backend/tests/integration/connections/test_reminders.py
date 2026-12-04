@@ -15,10 +15,10 @@ from tests.integration.connections.test_record_request import (
     record,
 )
 
-from hiretitan.connections.application.notices import answer_notice, list_notices
-from hiretitan.connections.application.requests import keep_waiting, set_status
-from hiretitan.connections_wiring import SqlNoticeStore
-from hiretitan.search.infra.models import JobRow
+from climb.connections.application.notices import answer_notice, list_notices
+from climb.connections.application.requests import keep_waiting, set_status
+from climb.connections_wiring import SqlNoticeStore
+from climb.search.infra.models import JobRow
 
 SENT = TODAY  # day 0
 

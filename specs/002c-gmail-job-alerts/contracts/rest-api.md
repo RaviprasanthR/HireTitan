@@ -2,7 +2,7 @@
 
 Base `/api/v1`. JSON in and out; errors are `application/problem+json` (RFC 9457) as elsewhere, with a `reason` member where the UI needs one. Secrets never appear in any response.
 
-## Connection (`hiretitan.mail`, router prefix `/mail`)
+## Connection (`climb.mail`, router prefix `/mail`)
 
 ### GET /mail/connection
 
@@ -80,7 +80,7 @@ Stopping uses the existing `POST /search/runs/{id}/stop`.
 - `GET /jobs` filter `source`: new value `email_alert`.
 - Job cards and `GET /jobs/{id}`: `sources[]` items may have `kind: "email_alert"`, with `site` and `alert_date`; a new boolean `may_have_closed` (FR-020); `injection_flags` include mail signals with `location: "email"`.
 
-## AI key (`hiretitan.setup`, router prefix `/settings`) *(added 2026-11-23, US6)*
+## AI key (`climb.setup`, router prefix `/settings`) *(added 2026-11-23, US6)*
 
 ### PUT /settings/ai-key
 

@@ -292,7 +292,7 @@ describe('RunSummaryPage: mail run', () => {
     await user.click(screen.getByRole('button', { name: 'Show details' }))
     const list = screen.getByRole('list', { name: /could not be read/i })
     expect(within(list).getByText(/naukrialerts@naukri\.com/)).toBeInTheDocument()
-    expect(within(list).getByText(/layout HireTitan does not know/i)).toBeInTheDocument()
+    expect(within(list).getByText(/layout Climb does not know/i)).toBeInTheDocument()
     expect(within(list).getByText(/waiting for the AI/i)).toBeInTheDocument()
     expect(screen.queryByText(/Companies to check by hand/)).not.toBeInTheDocument()
   })
@@ -381,7 +381,7 @@ describe('RunSummaryPage: mail run', () => {
     )
 
     expect(await screen.findByRole('status', { name: 'Mail check result' })).toHaveTextContent(
-      '5 emails were looked at, but none held a job alert HireTitan could read.',
+      '5 emails were looked at, but none held a job alert Climb could read.',
     )
   })
 

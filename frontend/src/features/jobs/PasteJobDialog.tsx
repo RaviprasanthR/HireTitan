@@ -299,7 +299,7 @@ export function PasteJobDialog({ onClose }: { onClose: () => void }) {
         {linkOnly ? (
           <p className="text-sm text-muted-small">
             The job is saved with its link, title and company. You can add the description later
-            from the job. HireTitan never opens the link.
+            from the job. Climb never opens the link.
           </p>
         ) : (
           <Field label="Job description" error={error?.fieldError('description')}>

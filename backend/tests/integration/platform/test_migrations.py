@@ -17,8 +17,8 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from hiretitan.platform.db import Base, IdTimestampMixin, uuid7
-from hiretitan.platform.db.models import import_all_models
+from climb.platform.db import Base, IdTimestampMixin, uuid7
+from climb.platform.db.models import import_all_models
 
 
 def test_upgrade_and_downgrade_baseline(
@@ -386,7 +386,7 @@ def test_FR014_0017_budget_paused_runs_become_failed(
             (
                 "failed",
                 None,
-                "Paused by the old AI budget, which HireTitan no longer has. Start it again.",
+                "Paused by the old AI budget, which Climb no longer has. Start it again.",
             ),
             ("paused", "out_of_credit", None),
         ]

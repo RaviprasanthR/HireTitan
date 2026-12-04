@@ -8,7 +8,7 @@ import pytest
 from evals.confirmations.runner import CONFIRMATIONS, OTHERS, evaluate, render_report
 from evals.run import main
 
-from hiretitan.platform.llm.fake import FakeLlm
+from climb.platform.llm.fake import FakeLlm
 
 TASK = "read_application_email"
 

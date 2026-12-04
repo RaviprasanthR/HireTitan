@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from hiretitan.search.application.ports import (
+from climb.search.application.ports import (
     BoardRef,
     CompanyScan,
     DiscoveryResult,

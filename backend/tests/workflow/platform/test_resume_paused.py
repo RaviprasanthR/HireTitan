@@ -13,12 +13,12 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.platform.runtime.checkpointer import open_checkpointer
-from hiretitan.platform.runtime.domain.run_state import PauseReason, RunStatus
-from hiretitan.platform.runtime.infra.runs_repo import Run, RunsRepo
-from hiretitan.platform.runtime.resume_paused import resume_on_startup, resume_paused_runs
-from hiretitan.platform.runtime.runner import WorkflowDef, WorkflowRunner
+from climb.platform.llm.port import AiUnavailable
+from climb.platform.runtime.checkpointer import open_checkpointer
+from climb.platform.runtime.domain.run_state import PauseReason, RunStatus
+from climb.platform.runtime.infra.runs_repo import Run, RunsRepo
+from climb.platform.runtime.resume_paused import resume_on_startup, resume_paused_runs
+from climb.platform.runtime.runner import WorkflowDef, WorkflowRunner
 
 
 class State(TypedDict, total=False):
@@ -157,7 +157,7 @@ async def test_FR030_paused_runs_continue_after_a_saved_key_works(
 ) -> None:
     """002c US6: a key saved in Settings works, so every run the key had paused goes back on the
     queue (missing, rejected and out of credit alike), without a restart."""
-    from hiretitan.platform.runtime.resume_paused import resume_after_key_works
+    from climb.platform.runtime.resume_paused import resume_after_key_works
 
     paused: dict[PauseReason, UUID] = {}
     async with sessions() as session:

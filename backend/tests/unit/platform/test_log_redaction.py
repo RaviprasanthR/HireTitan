@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from pydantic import SecretStr
 
-from hiretitan.platform.security.logging import REDACTED, JsonFormatter, configure_logging
+from climb.platform.security.logging import REDACTED, JsonFormatter, configure_logging
 
 KEY = "sk-proj-AbCdEf0123456789xyzKEY"
 
@@ -21,7 +21,7 @@ def log() -> Iterator[tuple[logging.Logger, io.StringIO]]:
     stream = io.StringIO()
     handler = logging.StreamHandler(stream)
     handler.setFormatter(JsonFormatter(secrets=[KEY]))
-    logger = logging.getLogger("hiretitan.test.redaction")
+    logger = logging.getLogger("climb.test.redaction")
     logger.handlers = [handler]
     logger.setLevel(logging.DEBUG)
     logger.propagate = False
@@ -78,7 +78,7 @@ def test_log_lines_are_structured_json(log: tuple[logging.Logger, io.StringIO]) 
     logger.info("run %s moved", "r1", extra={"run_id": "r1", "status": "running"})
     record = lines(stream)[0]
     assert record["level"] == "INFO"
-    assert record["logger"] == "hiretitan.test.redaction"
+    assert record["logger"] == "climb.test.redaction"
     assert record["message"] == "run r1 moved"
     assert record["run_id"] == "r1"
     assert record["status"] == "running"
@@ -89,7 +89,7 @@ def test_configure_logging_registers_key_from_settings() -> None:
     stream = io.StringIO()
     configure_logging(secrets=[SecretStr(KEY), None], level="INFO", stream=stream)
     try:
-        logging.getLogger("hiretitan.other").info("key=%s", KEY)
+        logging.getLogger("climb.other").info("key=%s", KEY)
         assert KEY not in stream.getvalue()
         assert lines(stream)[0]["message"] == f"key={REDACTED}"
     finally:
@@ -111,7 +111,7 @@ def test_FR003_the_sign_in_callback_address_is_logged_without_its_code(
 
 
 def test_FR003_settings_list_every_secret_for_the_logger(monkeypatch: pytest.MonkeyPatch) -> None:
-    from hiretitan.platform.config.settings import Settings
+    from climb.platform.config.settings import Settings
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-0123456789abcdef0123")
     monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_ID", "synthetic-id.invalid")
@@ -140,13 +140,13 @@ def test_FR003_a_secret_registered_later_is_scrubbed(
 
 
 def test_FR003_a_secret_registered_on_the_installed_handler_is_scrubbed() -> None:
-    from hiretitan.platform.security.logging import register_secret
+    from climb.platform.security.logging import register_secret
 
     stream = io.StringIO()
     configure_logging([], stream=stream)
     register_secret("late-client-secret-value-123")
 
-    logging.getLogger("hiretitan.test.late").info("saw late-client-secret-value-123")
+    logging.getLogger("climb.test.late").info("saw late-client-secret-value-123")
 
     assert "late-client-secret-value-123" not in stream.getvalue()
 

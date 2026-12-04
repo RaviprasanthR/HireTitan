@@ -48,8 +48,8 @@ def _report(files: dict[str, dict[str, Any]]) -> dict[str, Any]:
 def test_quality_gate_fails_below_thresholds(gate: ModuleType) -> None:
     report = _report(
         {
-            "src/hiretitan/profile/domain/rules.py": _file(100, 85),  # core 85% < 90%
-            "src/hiretitan/profile/api/routes.py": _file(100, 60),  # overall 72.5% < 80%
+            "src/climb/profile/domain/rules.py": _file(100, 85),  # core 85% < 90%
+            "src/climb/profile/api/routes.py": _file(100, 60),  # overall 72.5% < 80%
         }
     )
     failures = gate.evaluate(report)
@@ -60,9 +60,9 @@ def test_quality_gate_fails_below_thresholds(gate: ModuleType) -> None:
 def test_quality_gate_passes_at_thresholds(gate: ModuleType) -> None:
     report = _report(
         {
-            "src/hiretitan/profile/domain/rules.py": _file(50, 45, 10, 9),  # 90%
-            "src/hiretitan/setup/application/status.py": _file(10, 10),
-            "src/hiretitan/profile/api/routes.py": _file(100, 72),
+            "src/climb/profile/domain/rules.py": _file(50, 45, 10, 9),  # 90%
+            "src/climb/setup/application/status.py": _file(10, 10),
+            "src/climb/profile/api/routes.py": _file(100, 72),
         }
     )
     assert gate.evaluate(report) == []
@@ -70,25 +70,25 @@ def test_quality_gate_passes_at_thresholds(gate: ModuleType) -> None:
 
 def test_quality_gate_counts_branches(gate: ModuleType) -> None:
     # lines are fully covered but half the branches are not: 30/40 = 75%
-    report = _report({"src/hiretitan/preferences/domain/x.py": _file(20, 20, 20, 10)})
+    report = _report({"src/climb/preferences/domain/x.py": _file(20, 20, 20, 10)})
     failures = gate.evaluate(report)
     assert any("domain + application" in f and "75.0%" in f for f in failures)
 
 
 def test_quality_gate_handles_windows_paths(gate: ModuleType) -> None:
-    report = _report({"src\\hiretitan\\profile\\domain\\rules.py": _file(10, 5)})
+    report = _report({"src\\climb\\profile\\domain\\rules.py": _file(10, 5)})
     assert any("domain + application" in f for f in gate.evaluate(report))
 
 
 def test_platform_runtime_domain_counts_as_core(gate: ModuleType) -> None:
-    report = _report({"src/hiretitan/platform/runtime/domain/run_state.py": _file(10, 5)})
+    report = _report({"src/climb/platform/runtime/domain/run_state.py": _file(10, 5)})
     assert any("domain + application" in f for f in gate.evaluate(report))
 
 
 def test_main_exit_codes(gate: ModuleType, tmp_path: Path) -> None:
     bad = tmp_path / "bad.json"
-    bad.write_text(json.dumps(_report({"src/hiretitan/a/domain/x.py": _file(10, 1)})))
+    bad.write_text(json.dumps(_report({"src/climb/a/domain/x.py": _file(10, 1)})))
     good = tmp_path / "good.json"
-    good.write_text(json.dumps(_report({"src/hiretitan/a/domain/x.py": _file(10, 10)})))
+    good.write_text(json.dumps(_report({"src/climb/a/domain/x.py": _file(10, 10)})))
     assert gate.main([str(bad)]) == 1
     assert gate.main([str(good)]) == 0

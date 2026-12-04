@@ -13,13 +13,13 @@ import pytest
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.drafts.api.drafts import DraftsApiDeps, create_drafts_router
-from hiretitan.drafts.infra.models import OutreachDraftRow
-from hiretitan.drafts_wiring import SqlContacts, SqlJobs, SqlProfileFacts, SqlSentStore
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.infra.repos import JobsRepo
+from climb.api_main import create_app
+from climb.drafts.api.drafts import DraftsApiDeps, create_drafts_router
+from climb.drafts.infra.models import OutreachDraftRow
+from climb.drafts_wiring import SqlContacts, SqlJobs, SqlProfileFacts, SqlSentStore
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.infra.repos import JobsRepo
 
 NOW = datetime(2026, 11, 28, 9, tzinfo=UTC)
 

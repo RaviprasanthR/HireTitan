@@ -12,7 +12,7 @@ export const STATUS_LABEL: Record<Connection['status'], string> = {
   gave_up: 'Gave up',
 }
 
-/** The job's recorded connection requests (005 FR-019). HireTitan never sends any. */
+/** The job's recorded connection requests (005 FR-019). Climb never sends any. */
 export function useJobConnections(jobId: string) {
   return useQuery({
     queryKey: ['connections', 'job', jobId],

@@ -12,20 +12,20 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.career_ops import FakeCareerOps
 
-import hiretitan.prompts as hiretitan_prompts
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.platform.runtime.domain.run_state import RunStatus
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.search.application.ports import BoardRef, Posting
-from hiretitan.search.domain.cards import ProfileCard
-from hiretitan.search.domain.rules import LocationRule, RuleItem, SearchRules
-from hiretitan.search.domain.rules_serialization import rules_to_dict
-from hiretitan.search.infra.models import JobRow
-from hiretitan.search.infra.repos import CompaniesRepo, RuleSetsRepo, SearchRunsRepo
-from hiretitan.search.workflow.graph import SearchDeps, run_search
-from hiretitan.search.workflow.judge import JudgeDeps
+import climb.prompts as climb_prompts
+from climb.platform.clock import FakeClock
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.prompts import PromptRegistry
+from climb.platform.runtime.domain.run_state import RunStatus
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.search.application.ports import BoardRef, Posting
+from climb.search.domain.cards import ProfileCard
+from climb.search.domain.rules import LocationRule, RuleItem, SearchRules
+from climb.search.domain.rules_serialization import rules_to_dict
+from climb.search.infra.models import JobRow
+from climb.search.infra.repos import CompaniesRepo, RuleSetsRepo, SearchRunsRepo
+from climb.search.workflow.graph import SearchDeps, run_search
+from climb.search.workflow.judge import JudgeDeps
 
 NOW = datetime(2026, 11, 6, 9, tzinfo=UTC)
 
@@ -145,7 +145,7 @@ def make_env(sessions: async_sessionmaker[AsyncSession]) -> Env:
             sessions=sessions,
             llm=llm,
             profile_card=card,
-            prompts=PromptRegistry(Path(hiretitan_prompts.__file__).parent),
+            prompts=PromptRegistry(Path(climb_prompts.__file__).parent),
         ),
     )
     return Env(sessions, career_ops, deps, published, llm)

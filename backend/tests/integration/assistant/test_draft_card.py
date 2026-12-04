@@ -10,8 +10,8 @@ from uuid import uuid4
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.drafts_env import make_env
 
-from hiretitan.actions.cards import describe
-from hiretitan.drafts.infra.repos import DraftsRepo
+from climb.actions.cards import describe
+from climb.drafts.infra.repos import DraftsRepo
 
 
 async def _start(sessions: async_sessionmaker[AsyncSession], kind: str):  # type: ignore[no-untyped-def]

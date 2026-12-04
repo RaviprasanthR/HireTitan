@@ -8,7 +8,7 @@ describe('AppName', () => {
   it('shows the app name once', () => {
     render(<AppName />)
 
-    expect(screen.getAllByText('HireTitan')).toHaveLength(1)
+    expect(screen.getAllByText('Climb')).toHaveLength(1)
   })
 
   it('shows the logo (a pin with a tie) before the name, hidden from screen readers', () => {
@@ -31,7 +31,7 @@ describe('AppName', () => {
   it('test_FR003_wordmark_is_solid_text', () => {
     render(<AppName />)
 
-    expect(screen.getByText('HireTitan')).toHaveClass('ht-wordmark')
+    expect(screen.getByText('Climb')).toHaveClass('ht-wordmark')
   })
 
   it('the tab shows the logo as its icon', () => {
@@ -52,9 +52,9 @@ describe('brand.css', () => {
     expect(css.slice(0, css.indexOf('Hovering the name'))).not.toMatch(/gradient\(/)
   })
 
-  it('test_FR002_favicon_is_flat_accent', () => {
+  it('test_FR002_favicon_is_the_flat_climb_mark', () => {
     const svg = readFileSync(resolve(process.cwd(), 'public/favicon.svg'), 'utf8').toLowerCase()
     expect(svg).not.toContain('gradient')
-    expect(svg).toContain('#a99ce6')
+    expect(svg).toContain('#0e1b33') // the navy C of the Climb logo
   })
 })

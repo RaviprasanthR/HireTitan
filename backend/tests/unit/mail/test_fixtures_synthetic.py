@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from hiretitan.mail.infra.seed import load_seed
+from climb.mail.infra.seed import load_seed
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "mail"
 SEED = Path(__file__).resolve().parents[3] / "seed" / "mail_senders.yaml"

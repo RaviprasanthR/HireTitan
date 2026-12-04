@@ -1,5 +1,5 @@
 [project]
-name = "hiretitan"
+name = "climb"
 version = "0.1.0"
 description = "Self-hosted AI job-search assistant (one user per install)."
 readme = "README.md"
@@ -53,7 +53,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/hiretitan"]
+packages = ["src/climb"]
 
 [tool.ruff]
 line-length = 100
@@ -71,7 +71,7 @@ ignore = ["S101"]  # assert is fine in tests
 python_version = "3.12"
 strict = true
 mypy_path = "src"
-packages = ["hiretitan"]
+packages = ["climb"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
@@ -88,7 +88,7 @@ pythonpath = ["."]
 addopts = "-ra --strict-markers --import-mode=importlib"
 
 [tool.coverage.run]
-source = ["hiretitan"]
+source = ["climb"]
 branch = true
 
 [tool.coverage.report]

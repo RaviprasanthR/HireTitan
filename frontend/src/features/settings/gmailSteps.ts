@@ -25,7 +25,7 @@ export interface GmailStep {
 const TITLES: Record<StepId, { title: string; purpose: string }> = {
   client: {
     title: 'Google client',
-    purpose: 'Your own Google client ID and secret, so HireTitan can ask Gmail for read-only access.',
+    purpose: 'Your own Google client ID and secret, so Climb can ask Gmail for read-only access.',
   },
   connect: {
     title: 'Connect',

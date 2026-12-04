@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 
-from hiretitan.search.infra.careers_page.parse import MAX_POSTINGS, parse_careers_page
+from climb.search.infra.careers_page.parse import MAX_POSTINGS, parse_careers_page
 
 PAGES = Path(__file__).parent / "pages"
 

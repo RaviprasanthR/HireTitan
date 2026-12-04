@@ -1,4 +1,4 @@
-# Implementation Plan: UI redesign to the HireTitan design system
+# Implementation Plan: UI redesign to the Climb design system
 
 **Branch**: `003-ui-redesign` | **Date**: 2026-11-25 | **Spec**: [spec.md](spec.md)
 

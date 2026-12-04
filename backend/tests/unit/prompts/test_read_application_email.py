@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.prompts.read_application_email.v1.checks import rule_errors
-from hiretitan.prompts.read_application_email.v1.schema import Output
+from climb.platform.llm.prompts import PromptRegistry
+from climb.prompts.read_application_email.v1.checks import rule_errors
+from climb.prompts.read_application_email.v1.schema import Output
 
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 EMAIL = (
     "Subject: Your application to Umbrella\n"
     "Hello, we received your application for Data Analyst in Pune on 2026-11-25."

@@ -5,7 +5,7 @@ Date: 2026-11-03 · Input: the 62 companies in the seed sheet (company name and 
 ## Method
 
 1. **Board check:** career-ops v1.38.0 `verify-portals.mjs` (read-only) against each careers URL. It reports whether a supported public job-board API can read the URL, and how many jobs are live.
-2. **Careers-page check:** one polite fetch per page (robots.txt honoured, sequential, 1.5 s apart, honest User-Agent `HireTitan-feasibility-check/0.1`). Each page was classified by the job-board signatures in its HTML, the job links and job titles visible without JavaScript, and the text-to-script ratio.
+2. **Careers-page check:** one polite fetch per page (robots.txt honoured, sequential, 1.5 s apart, honest User-Agent `Climb-feasibility-check/0.1`). Each page was classified by the job-board signatures in its HTML, the job links and job titles visible without JavaScript, and the text-to-script ratio.
 3. **Not done:** a second pass to verify the boards found in step 2 through career-ops, and a retry of 4 SSL failures. Both were stopped before running. Rows marked *unverified* rest on the page check only.
 
 ## Results by group
@@ -46,7 +46,7 @@ Date: 2026-11-03 · Input: the 62 companies in the seed sheet (company name and 
 
 | Resolution | Count | Companies |
 |---|---|---|
-| `verified` (board HireTitan reads) | 6 | DevRev, Mitsogo (Greenhouse), Workday (Workday), Full Creative (Recruitee), Spendflo (Zoho Recruit), Amazon (Amazon, search phrase "Chennai"). Each board address was built by `board_request` without error; the live check is the group A result above. |
+| `verified` (board Climb reads) | 6 | DevRev, Mitsogo (Greenhouse), Workday (Workday), Full Creative (Recruitee), Spendflo (Zoho Recruit), Amazon (Amazon, search phrase "Chennai"). Each board address was built by `board_request` without error; the live check is the group A result above. |
 | `careers_page` (careers page read, AI only if needed) | 36 | Every company with a careers link that is not in the next row |
 | `check_manually` | 10 | Zocket, SurveySparrow, Disprz, Zuper (Keka: robots.txt not checked, so not read); Roanuz (Zoho Recruit on `zohorecruit.in`, which the board address builder does not support); Chargebee, Klenty, Gallabox (link goes to LinkedIn or Wellfound, never read); ippopay, Toast (robots.txt disallows) |
 | `unresolved` (no careers link in the sheet) | 10 | Culture Monkey, Pepul, Lumel, Backspace, Paperflite, Enqos, Entropik, Moneyforward, Remitbee, ContentStack |

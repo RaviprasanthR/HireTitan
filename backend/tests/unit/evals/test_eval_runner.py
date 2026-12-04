@@ -12,10 +12,10 @@ from evals import run as eval_run
 from evals.extract_profile.cases import CASES_DIR, EXPECTED_DIR, MID_DATES, SENIOR_DATES
 from evals.run import CaseScore, evaluate, load_cases, score_case
 
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.port import AiUnavailable, LlmPort
-from hiretitan.profile.infra.parsing.docx import parse_docx
-from hiretitan.profile.infra.parsing.pdf import parse_pdf
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.port import AiUnavailable, LlmPort
+from climb.profile.infra.parsing.docx import parse_docx
+from climb.profile.infra.parsing.pdf import parse_pdf
 
 
 def extracted(expected: dict[str, Any]) -> dict[str, Any]:

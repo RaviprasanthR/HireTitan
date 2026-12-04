@@ -12,13 +12,13 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.api.companies import SearchCompaniesApiDeps, create_companies_router
-from hiretitan.search.api.contacts import SearchContactsApiDeps, create_contacts_router
-from hiretitan.search.infra.careerops.fake import FileCareerOps
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.api.companies import SearchCompaniesApiDeps, create_companies_router
+from climb.search.api.contacts import SearchContactsApiDeps, create_contacts_router
+from climb.search.infra.careerops.fake import FileCareerOps
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo
 
 NOW = datetime(2026, 11, 11, 9, tzinfo=UTC)
 BASE = "/api/v1/companies"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from hiretitan.assistant.domain.context import WINDOW, window, wrap_result
+from climb.assistant.domain.context import WINDOW, window, wrap_result
 
 
 def test_FR033_last_10_only() -> None:

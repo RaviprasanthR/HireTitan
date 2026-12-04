@@ -16,15 +16,15 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel
 
-import hiretitan.prompts as hiretitan_prompts
+import climb.prompts as climb_prompts
 from evals.extract_jobs_from_page.cases import CASES, EVIL, PageCase
-from hiretitan.platform.llm.infra.calls_repo import LlmCallRecord
-from hiretitan.platform.llm.port import LlmPort, LlmRequest
-from hiretitan.platform.llm.prompts import LoadedPrompt, PromptRegistry
-from hiretitan.platform.llm.validation import TaskSpec, ValidatedLlm
-from hiretitan.prompts.extract_jobs_from_page.v1.checks import rule_errors
-from hiretitan.search.application.extract_page_prompt import render_extract_prompt
-from hiretitan.search.infra.careers_page.text import page_links, page_text
+from climb.platform.llm.infra.calls_repo import LlmCallRecord
+from climb.platform.llm.port import LlmPort, LlmRequest
+from climb.platform.llm.prompts import LoadedPrompt, PromptRegistry
+from climb.platform.llm.validation import TaskSpec, ValidatedLlm
+from climb.prompts.extract_jobs_from_page.v1.checks import rule_errors
+from climb.search.application.extract_page_prompt import render_extract_prompt
+from climb.search.infra.careers_page.text import page_links, page_text
 
 PROMPT_NAME: Final = "extract_jobs_from_page"
 PROVIDER: Final = "openai"
@@ -65,7 +65,7 @@ class PageReport:
 
 
 def _registry() -> PromptRegistry:
-    return PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+    return PromptRegistry(Path(climb_prompts.__file__).parent)
 
 
 def _text(case: PageCase) -> str:

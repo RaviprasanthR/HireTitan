@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from hiretitan.assistant.domain.kinds import (
+from climb.assistant.domain.kinds import (
     IllegalCardMoveError,
     card_is_open,
     move_card,

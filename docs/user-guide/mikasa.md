@@ -14,7 +14,7 @@ Mikasa is the chat button at the bottom right of every page. She does what the a
 
 - She **never sends** anything: no message, email, connection request or application.
 - She points you to the page instead of doing: delete all data, the AI key, Gmail connect or disconnect, profile review and edits, resume uploads, and finishing setup.
-- She only talks about HireTitan and your job search. Anything else gets a short refusal.
+- She only talks about Climb and your job search. Anything else gets a short refusal.
 - She does not invent: facts about you come only from your confirmed profile.
 
 ## What is sent to the AI

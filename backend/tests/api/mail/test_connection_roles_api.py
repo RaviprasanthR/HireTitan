@@ -12,7 +12,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.api.mail.test_connection_api import Env, build, save_credentials
 
-from hiretitan.mail.infra.repos import ConnectionRepo
+from climb.mail.infra.repos import ConnectionRepo
 
 JOB_ADDRESS = "jobseeker@example.invalid"
 LINKEDIN_ADDRESS = "social@example.invalid"

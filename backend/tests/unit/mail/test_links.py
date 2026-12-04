@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 import yaml
 
-from hiretitan.mail.domain.links import clean_link, is_job_link, posting_id
+from climb.mail.domain.links import clean_link, is_job_link, posting_id
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "mail"
 SITES = ("linkedin", "naukri", "indeed", "foundit", "instahyre", "cutshort")

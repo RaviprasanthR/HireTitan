@@ -60,7 +60,7 @@ Each decision: what was chosen, why, and what else was considered. No open quest
 
 ## R10. Privacy guard
 
-- **Decision**: add `hiretitan.search.domain.interviews` and `hiretitan.search.application.interviews` to the import-linter contract `contacts-stay-out-of-ai-paths`; extend 002b's privacy test so a search runs with interview data present and asserts no recorded AI call contains any of its text; the no-send architecture test already scans every module.
+- **Decision**: add `climb.search.domain.interviews` and `climb.search.application.interviews` to the import-linter contract `contacts-stay-out-of-ai-paths`; extend 002b's privacy test so a search runs with interview data present and asserts no recorded AI call contains any of its text; the no-send architecture test already scans every module.
 - **Rationale**: FR-010, SC-003 and constitution I and VIII, enforced by the build, not by care.
 - **Alternatives**: a code-review rule only (not enforced).
 
@@ -68,7 +68,7 @@ Each decision: what was chosen, why, and what else was considered. No open quest
 
 - **Decision**: each section has its own form and **Save** button: Contact and source together, then each round, then each question pair inline. Collapsing a row with unsaved edits asks first; leaving the page asks first (`useBlocker`). TanStack Query key `['job-interview', jobId]`; saving invalidates it and `['jobs']` (the Status column).
 - **Rationale**: FR-013; small saves keep a failed save from losing other sections.
-- **Alternatives**: autosave on blur (hard to show errors per field; nothing in HireTitan saves by itself today).
+- **Alternatives**: autosave on blur (hard to show errors per field; nothing in Climb saves by itself today).
 
 ## R12. Analytics readiness
 

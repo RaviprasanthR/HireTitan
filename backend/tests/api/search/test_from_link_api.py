@@ -11,12 +11,12 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
-from hiretitan.search.infra.link_reader import PASTE, LinkJob, LinkRead
-from hiretitan.search_wiring import SqlResumeLookup
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
+from climb.search.infra.link_reader import PASTE, LinkJob, LinkRead
+from climb.search_wiring import SqlResumeLookup
 
 NOW = datetime(2026, 11, 28, 9, tzinfo=UTC)
 Reader = Callable[[str], Awaitable[LinkRead]]
@@ -80,9 +80,9 @@ async def test_FR028_a_failing_reader_is_never_a_5xx(
 async def test_SC008_a_forbidden_site_asks_for_a_paste_through_the_real_guard(
     client_for: Callable[..., Awaitable[httpx.AsyncClient]], tmp_path: Path
 ) -> None:
-    from hiretitan.search.infra.careers_page.fetcher import CareersPageFetcher
-    from hiretitan.search.infra.descriptions.reader import DescriptionReader
-    from hiretitan.search.infra.link_reader import LinkReader
+    from climb.search.infra.careers_page.fetcher import CareersPageFetcher
+    from climb.search.infra.descriptions.reader import DescriptionReader
+    from climb.search.infra.link_reader import LinkReader
 
     pages = CareersPageFetcher(tmp_path)
     reader = LinkReader(pages, DescriptionReader(pages))

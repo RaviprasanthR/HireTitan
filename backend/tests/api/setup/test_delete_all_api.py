@@ -16,26 +16,26 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.resume_files import add_resume_file
 
-from hiretitan.api_main import create_app
-from hiretitan.mail.infra.models import MailCheckRow
-from hiretitan.mail.infra.repos import ConnectionRepo, ReadMessagesRepo, SendersRepo
-from hiretitan.mail.infra.secrets_file import SecretsFile
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.llm.infra.calls_repo import CallsRepo, LlmCallRecord
-from hiretitan.platform.llm.infra.provider_status_repo import ProviderStatusRepo
-from hiretitan.platform.llm.key_store import KeyStore
-from hiretitan.platform.runtime.domain.run_state import RunStatus
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.platform.storage.local import LocalFileStorage
-from hiretitan.preferences.application.service import save_preferences
-from hiretitan.preferences.domain.defaults import default_preferences
-from hiretitan.preferences.infra.repo import PreferencesRepo
-from hiretitan.profile.domain.content import Contact, ProfileContent
-from hiretitan.profile.infra.repos import Provenance, ResumeFilesRepo, ReviewsRepo, VersionsRepo
-from hiretitan.search.domain.interviews import check_contact
-from hiretitan.search.infra.interviews_repo import InterviewsRepo
-from hiretitan.search.infra.models import (
+from climb.api_main import create_app
+from climb.mail.infra.models import MailCheckRow
+from climb.mail.infra.repos import ConnectionRepo, ReadMessagesRepo, SendersRepo
+from climb.mail.infra.secrets_file import SecretsFile
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.platform.llm.infra.calls_repo import CallsRepo, LlmCallRecord
+from climb.platform.llm.infra.provider_status_repo import ProviderStatusRepo
+from climb.platform.llm.key_store import KeyStore
+from climb.platform.runtime.domain.run_state import RunStatus
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.platform.storage.local import LocalFileStorage
+from climb.preferences.application.service import save_preferences
+from climb.preferences.domain.defaults import default_preferences
+from climb.preferences.infra.repo import PreferencesRepo
+from climb.profile.domain.content import Contact, ProfileContent
+from climb.profile.infra.repos import Provenance, ResumeFilesRepo, ReviewsRepo, VersionsRepo
+from climb.search.domain.interviews import check_contact
+from climb.search.infra.interviews_repo import InterviewsRepo
+from climb.search.infra.models import (
     CompanyRow,
     InterviewQuestionRow,
     InterviewRoundRow,
@@ -43,12 +43,12 @@ from hiretitan.search.infra.models import (
     PipelineDetailsRow,
     PipelineSettingsRow,
 )
-from hiretitan.search.infra.pipeline_settings_repo import PipelineSettingsRepo
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo, RuleSetsRepo
-from hiretitan.setup.api.data import DataApiDeps, create_data_router
-from hiretitan.setup.api.onboarding import OnboardingApiDeps, create_onboarding_router
-from hiretitan.setup.infra.settings_repo import SettingsRepo
-from hiretitan.setup_wiring import RepoFacts, SqlDeleteAllStore, secrets_forgetter
+from climb.search.infra.pipeline_settings_repo import PipelineSettingsRepo
+from climb.search.infra.repos import CompaniesRepo, JobsRepo, RuleSetsRepo
+from climb.setup.api.data import DataApiDeps, create_data_router
+from climb.setup.api.onboarding import OnboardingApiDeps, create_onboarding_router
+from climb.setup.infra.settings_repo import SettingsRepo
+from climb.setup_wiring import RepoFacts, SqlDeleteAllStore, secrets_forgetter
 
 URL = "/api/v1/data/delete-all"
 # Rows that exist on a fresh install and come back after a wipe.
@@ -305,7 +305,7 @@ async def test_SC013_delete_all_removes_jobs_rules_company_edits_and_history(
 ) -> None:
     await populate(env, fake_clock)
     async with env.sessions() as session:  # as the API does at start-up
-        from hiretitan.search.application.seed import load_seed
+        from climb.search.application.seed import load_seed
 
         await load_seed(CompaniesRepo(session), env.data_dir.parent / "companies.yaml")
         await session.commit()
@@ -330,7 +330,7 @@ async def test_SC013_shipped_list_restored_after_delete_all(
 ) -> None:
     await populate(env, fake_clock)
     async with env.sessions() as session:
-        from hiretitan.search.application.seed import load_seed
+        from climb.search.application.seed import load_seed
 
         await load_seed(CompaniesRepo(session), env.data_dir.parent / "companies.yaml")
         await session.commit()

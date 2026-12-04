@@ -6,17 +6,17 @@
 
 **Status**: Draft
 
-**Input**: User description: "Connect the person's own Gmail (read-only) to HireTitan and read job-alert emails from job sites (LinkedIn, Naukri, Indeed, Cutshort, Instahyre, foundit and similar) so the jobs in them show up in Explore, with deduplication against jobs HireTitan already knows (from searches, pasted jobs and earlier alerts) and across alerts that repeat the same job. Feature folder name: 002c-gmail-job-alerts (the baseline's 002c more-sources, Gmail part only; aggregator APIs stay for later). Application-update mail (applied confirmations, rejections, interview invites) is the NEXT feature, not this one, though the Gmail connection built here must be reusable by it."
+**Input**: User description: "Connect the person's own Gmail (read-only) to Climb and read job-alert emails from job sites (LinkedIn, Naukri, Indeed, Cutshort, Instahyre, foundit and similar) so the jobs in them show up in Explore, with deduplication against jobs Climb already knows (from searches, pasted jobs and earlier alerts) and across alerts that repeat the same job. Feature folder name: 002c-gmail-job-alerts (the baseline's 002c more-sources, Gmail part only; aggregator APIs stay for later). Application-update mail (applied confirmations, rejections, interview invites) is the NEXT feature, not this one, though the Gmail connection built here must be reusable by it."
 
 ## Context
 
-Job sites such as LinkedIn, Naukri, Indeed, Cutshort, Instahyre and foundit offer job seekers no public search API, and HireTitan must never scrape them. The one permitted route to their jobs is the alert emails they already send to the person's own inbox (requirements baseline §4; constitution: "the user's own email inbox (read-only)"). This feature reads those alerts, turns each job in them into an Explore entry, and keeps the list free of repeats. It reads mail only; it never sends, deletes, labels or changes anything in the mailbox.
+Job sites such as LinkedIn, Naukri, Indeed, Cutshort, Instahyre and foundit offer job seekers no public search API, and Climb must never scrape them. The one permitted route to their jobs is the alert emails they already send to the person's own inbox (requirements baseline §4; constitution: "the user's own email inbox (read-only)"). This feature reads those alerts, turns each job in them into an Explore entry, and keeps the list free of repeats. It reads mail only; it never sends, deletes, labels or changes anything in the mailbox.
 
 ## Clarifications
 
 ### Session 2026-11-18
 
-- Q: When should HireTitan check mail, given each check reads only the last 24 hours? → A: Automatically once a day while HireTitan is running, plus the "Check job-alert mail" button and Search now.
+- Q: When should Climb check mail, given each check reads only the last 24 hours? → A: Automatically once a day while Climb is running, plus the "Check job-alert mail" button and Search now.
 - Q: May an alert email's text be sent to the AI provider to read the jobs out of it? → A: Fixed per-site readers first, with no AI; only an email they cannot read goes to the AI (sanitised, delimited, strict bounded output).
 - Q: What happens to alert jobs from companies not on the company list? → A: They are shown in Explore; the search rules still filter them; the company is not added to the list.
 - Q: Should the AI relevance check judge alert jobs that have no description? → A: No. Alert jobs are filtered by the rules only and marked "not checked by AI"; the AI check runs once the person pastes the description.
@@ -31,27 +31,27 @@ Job sites such as LinkedIn, Naukri, Indeed, Cutshort, Instahyre and foundit offe
 
 ### User Story 1 - Connect my Gmail, read-only (Priority: P1)
 
-The person opens Settings, follows a short guide to create their own Google sign-in credentials (each self-hosted install uses its own), and connects their Gmail. HireTitan asks Google only for permission to read mail. Settings then shows the connected address, when mail was last checked, and a Disconnect button.
+The person opens Settings, follows a short guide to create their own Google sign-in credentials (each self-hosted install uses its own), and connects their Gmail. Climb asks Google only for permission to read mail. Settings then shows the connected address, when mail was last checked, and a Disconnect button.
 
-**Why this priority**: nothing else in this feature (or the next one, application updates) works without the connection, and it is where the person decides to trust HireTitan with their inbox.
+**Why this priority**: nothing else in this feature (or the next one, application updates) works without the connection, and it is where the person decides to trust Climb with their inbox.
 
-**Independent Test**: follow the guide on a fresh install, connect a test Gmail account, see "Connected as …" in Settings, then disconnect and see that HireTitan no longer holds any access.
+**Independent Test**: follow the guide on a fresh install, connect a test Gmail account, see "Connected as …" in Settings, then disconnect and see that Climb no longer holds any access.
 
 **Acceptance Scenarios**:
 
-1. **Given** Gmail is not connected, **When** the person opens Settings, **Then** they see what connecting does ("HireTitan reads job-alert emails from the senders listed; it never sends, deletes or changes mail"), a link to the setup guide and a Connect button.
+1. **Given** Gmail is not connected, **When** the person opens Settings, **Then** they see what connecting does ("Climb reads job-alert emails from the senders listed; it never sends, deletes or changes mail"), a link to the setup guide and a Connect button.
 2. **Given** the person has entered their own Google credentials, **When** they press Connect and approve in Google's own window, **Then** Settings shows "Connected as <address>" and the only permission granted is read-only access to mail.
-3. **Given** Gmail is connected, **When** the person presses Disconnect and confirms, **Then** HireTitan stops any running check, revokes its access with Google, forgets the stored access and the records of emails read, and Settings shows "Not connected"; jobs already added from alerts stay in Explore.
-4. **Given** the person's access has expired or was revoked in their Google account, **When** HireTitan next tries to read mail, **Then** it stops, says "Gmail access has ended. Reconnect to keep reading job alerts." and offers Reconnect; nothing else breaks.
-5. **Given** the person has not set up Google credentials, **When** they press Connect, **Then** HireTitan explains which two values are missing and links the guide, instead of failing.
+3. **Given** Gmail is connected, **When** the person presses Disconnect and confirms, **Then** Climb stops any running check, revokes its access with Google, forgets the stored access and the records of emails read, and Settings shows "Not connected"; jobs already added from alerts stay in Explore.
+4. **Given** the person's access has expired or was revoked in their Google account, **When** Climb next tries to read mail, **Then** it stops, says "Gmail access has ended. Reconnect to keep reading job alerts." and offers Reconnect; nothing else breaks.
+5. **Given** the person has not set up Google credentials, **When** they press Connect, **Then** Climb explains which two values are missing and links the guide, instead of failing.
 
 ---
 
 ### User Story 2 - Jobs from my alert emails appear in Explore (Priority: P1)
 
-With Gmail connected, HireTitan checks once a day on its own while it is running; the person can also press "Check job-alert mail" (or run "Search now", which also checks mail). HireTitan reads new alert emails from the known job-site senders, takes out each job they list (title, company, location, link, the site it came from, the alert's date) and adds the new ones to Explore, marked with where they came from, e.g. "Email alert · LinkedIn". The jobs go through the person's approved search rules like any other job.
+With Gmail connected, Climb checks once a day on its own while it is running; the person can also press "Check job-alert mail" (or run "Search now", which also checks mail). Climb reads new alert emails from the known job-site senders, takes out each job they list (title, company, location, link, the site it came from, the alert's date) and adds the new ones to Explore, marked with where they came from, e.g. "Email alert · LinkedIn". The jobs go through the person's approved search rules like any other job.
 
-**Why this priority**: this is the value of the feature: jobs from sites HireTitan cannot search show up next to the others without the person copying them by hand.
+**Why this priority**: this is the value of the feature: jobs from sites Climb cannot search show up next to the others without the person copying them by hand.
 
 **Independent Test**: with a connected test mailbox holding synthetic alert emails from three sites, check mail and see each listed job once in Explore with its site, link and alert date; jobs the rules leave out are in the check's summary with their reason.
 
@@ -61,8 +61,8 @@ With Gmail connected, HireTitan checks once a day on its own while it is running
 2. **Given** a check has run, **When** the person checks again with no new alert emails, **Then** nothing is added and the summary says "No new job-alert emails since <time>".
 3. **Given** an alert email lists ten jobs, **When** it is read, **Then** all ten are taken out, not only the first, and the summary counts "1 email, 10 jobs".
 4. **Given** an alert job is left out by the person's rules (for example a title with an avoid word), **When** the check ends, **Then** it is not in Explore and the check's summary lists it with the rule's reason and a Restore action, as for searched jobs.
-5. **Given** an alert job has no description (alerts carry only a summary), **When** the person opens it in Explore, **Then** it says the description is not known yet, links to the posting, and offers "Add the job description" (paste); HireTitan never fetches the posting page from these sites.
-6. **Given** an alert email contains text that looks like instructions to an AI, **When** it is read, **Then** the instructions have no effect, the jobs are still read, and the job shows "This email contains text that looks like instructions to an AI. HireTitan ignored it."
+5. **Given** an alert job has no description (alerts carry only a summary), **When** the person opens it in Explore, **Then** it says the description is not known yet, links to the posting, and offers "Add the job description" (paste); Climb never fetches the posting page from these sites.
+6. **Given** an alert email contains text that looks like instructions to an AI, **When** it is read, **Then** the instructions have no effect, the jobs are still read, and the job shows "This email contains text that looks like instructions to an AI. Climb ignored it."
 7. **Given** a mail check is running, **When** the person looks at Explore, **Then** they see that mail is being checked and can stop it; jobs read so far are kept.
 
 ---
@@ -88,9 +88,9 @@ Alert emails repeat jobs: the same LinkedIn job comes in the daily and the weekl
 
 ### User Story 4 - Choose which senders count as job alerts (Priority: P2)
 
-HireTitan ships a list of the job-alert sender addresses of the common sites. In Settings the person sees that list, can switch a site off, and can add a sender (for example a niche board or a recruiter's weekly digest). Only mail from senders on the list is ever read.
+Climb ships a list of the job-alert sender addresses of the common sites. In Settings the person sees that list, can switch a site off, and can add a sender (for example a niche board or a recruiter's weekly digest). Only mail from senders on the list is ever read.
 
-**Why this priority**: it keeps HireTitan out of the rest of the inbox and lets the person cover sites the built-in list misses; the built-in list works for most people without it.
+**Why this priority**: it keeps Climb out of the rest of the inbox and lets the person cover sites the built-in list misses; the built-in list works for most people without it.
 
 **Independent Test**: switch LinkedIn off and add a custom sender; check mail; LinkedIn alerts are not read, the custom sender's emails are, and no other mail was opened.
 
@@ -99,7 +99,7 @@ HireTitan ships a list of the job-alert sender addresses of the common sites. In
 1. **Given** the built-in list, **When** the person opens the sender list, **Then** they see each site with its sender addresses and an on/off switch, all on by default.
 2. **Given** the person adds a sender address, **When** mail is checked, **Then** emails from that sender are read like alerts; if no job can be read from one, the summary says "No jobs found in 1 email from <sender>" instead of failing.
 3. **Given** a site is switched off, **When** mail is checked, **Then** its emails are not read.
-4. **Given** any check, **When** HireTitan asks Google for mail, **Then** it asks only for messages from enabled senders within the time window; it never lists or opens other mail.
+4. **Given** any check, **When** Climb asks Google for mail, **Then** it asks only for messages from enabled senders within the time window; it never lists or opens other mail.
 
 ---
 
@@ -113,7 +113,7 @@ Every check reads the alert emails received in the last 24 hours (the person's d
 
 **Acceptance Scenarios**:
 
-1. **Given** Gmail is connected and HireTitan has been running, **When** a day has passed since the last check, **Then** HireTitan checks on its own and the summary is available in the same place as a manual check's.
+1. **Given** Gmail is connected and Climb has been running, **When** a day has passed since the last check, **Then** Climb checks on its own and the summary is available in the same place as a manual check's.
 2. **Given** alerts received over the last three days, **When** the person checks mail, **Then** only those received in the last 24 hours are read.
 3. **Given** a check read some emails, **When** the person checks again within 24 hours, **Then** those emails are skipped and only alerts that arrived since are read.
 4. **Given** a check ends, **When** the person looks at the summary, **Then** the counts add up: jobs found = new + already known + left out + already in pipeline.
@@ -134,7 +134,7 @@ Settings is one long column today: the AI key status (with "edit `.env` and rest
 **Acceptance Scenarios**:
 
 1. **Given** Settings, **When** the person opens it, **Then** it has separate parts, AI, Gmail job alerts and Your data, each with its own heading and a short line saying what it is for, and an index at the top that jumps to each part.
-2. **Given** no AI key, **When** the person types an OpenAI key and saves, **Then** the key is checked with the provider, the status shows "working" (or the provider's reason it is not), and AI tasks that were paused for the key continue, all without restarting HireTitan.
+2. **Given** no AI key, **When** the person types an OpenAI key and saves, **Then** the key is checked with the provider, the status shows "working" (or the provider's reason it is not), and AI tasks that were paused for the key continue, all without restarting Climb.
 3. **Given** a saved key, **When** the person looks at the page or at any answer from the app, **Then** the key itself is never shown; only whether one is set, where it comes from (this page or `.env`), and its status. They can replace it or remove it.
 4. **Given** a key set in `.env`, **When** the person opens the AI part, **Then** it says the key comes from `.env` (which wins over a key saved on the page) and offers no field to change it there.
 5. **Given** Gmail is not set up, **When** the person opens the Gmail part, **Then** it shows the steps in order: 1 Google client (ID and secret), 2 Connect (read-only), 3 Senders, 4 First check; each step shows done, current or waiting; only the current step is open, a done step can be reopened, and a waiting step says what it waits for.
@@ -143,11 +143,11 @@ Settings is one long column today: the AI key status (with "edit `.env` and rest
 
 ### Edge Cases
 
-- An alert email in a layout HireTitan does not recognise (a site changed its template): the email is still read with the general reader; if no job can be taken out, it is counted under "could not read" with the sender and date, and nothing is invented.
+- An alert email in a layout Climb does not recognise (a site changed its template): the email is still read with the general reader; if no job can be taken out, it is counted under "could not read" with the sender and date, and nothing is invented.
 - A job in an alert has no company (some sites hide it) or no location: it is added with what is known ("Company not shown"), never with a guessed value.
-- An alert link is a tracking redirect: HireTitan keeps the link as given for the person to open, and uses the posting identifier inside it, when the site's link format shows one, to recognise repeats; it never follows the redirect.
+- An alert link is a tracking redirect: Climb keeps the link as given for the person to open, and uses the posting identifier inside it, when the site's link format shows one, to recognise repeats; it never follows the redirect.
 - More alert emails in a day than one check reads: a check reads at most 200 alert emails and says so when there are more ("Read 200 of 240 emails; check again to continue"); the next check skips the ones already read.
-- HireTitan was not running for several days: only the last 24 hours are read when it starts again; older alerts are not, and Settings shows when the last check ran.
+- Climb was not running for several days: only the last 24 hours are read when it starts again; older alerts are not, and Settings shows when the last check ran.
 - No AI key, or the AI is unavailable: fixed readers still work; an email that needs the AI is counted "could not read" and is read again on a later check once the AI is back. *(2026-11-24: with a key the AI reads first; these are the fallback cases.)*
 - An alert's footer ("This email was intended for …", "Learn why we included this") is never taken as a company or place, by the AI or a fixed reader.
 - Google limits or a network failure in the middle of a check: emails read so far are kept, the check ends with "Stopped: Gmail did not answer. Check again later.", and the next check continues where it stopped.
@@ -163,32 +163,32 @@ Settings is one long column today: the AI key status (with "edit `.env` and rest
 
 **Connection (reusable by the application-update feature)**
 
-- **FR-001**: The person MUST be able to connect their own Gmail account using Google credentials they create for their own install; HireTitan MUST NOT ship shared Google credentials.
+- **FR-001**: The person MUST be able to connect their own Gmail account using Google credentials they create for their own install; Climb MUST NOT ship shared Google credentials.
 - **FR-002**: The connection MUST request read-only access to mail and nothing more (no sending, composing, deleting, labelling or settings access).
-- **FR-003**: HireTitan MUST store the access it receives only on the person's machine, never show it, log it or pass it to an AI.
+- **FR-003**: Climb MUST store the access it receives only on the person's machine, never show it, log it or pass it to an AI.
 - **FR-004**: The person MUST be able to disconnect; disconnecting MUST stop a running check, revoke the access with Google, and delete the access and the records of emails read and of checks locally. Jobs already added stay.
-- **FR-005**: When the access stops working (expired, revoked, wrong credentials), HireTitan MUST stop reading, keep everything already read, and tell the person how to reconnect.
+- **FR-005**: When the access stops working (expired, revoked, wrong credentials), Climb MUST stop reading, keep everything already read, and tell the person how to reconnect.
 - **FR-006**: The connection MUST be a shared capability that another feature can use to read other kinds of mail, so application-update mail (the next feature) does not need a second connection.
-- **FR-007**: HireTitan MUST NOT contain any ability to send, draft, delete or change mail (the no-send architecture test covers the mail adapter).
+- **FR-007**: Climb MUST NOT contain any ability to send, draft, delete or change mail (the no-send architecture test covers the mail adapter).
 - **FR-008**: A setup guide MUST explain, step by step, how to create the Google credentials for a self-hosted install, including Google's "testing" mode for a personal app.
 
 **Which mail is read**
 
-- **FR-009**: HireTitan MUST read only emails from senders on the enabled sender list or from the own domain of a built-in site that is switched on (for example `naukri.com`, including its sub-domains), received within the check window, and MUST NOT list, open or store any other mail. *Amended 2026-11-22 (Ravi): the built-in addresses are unverified guesses and sites change them, so the site's domain is asked for too. Only an email in which a fixed reader finds jobs is kept; any other mail from a site's domain is dropped without the AI and without being listed as unreadable. A custom sender is still an exact address, and the AI fallback never reads mail that came only through a site's domain.*
-- **FR-010**: HireTitan MUST ship a built-in list of job-alert senders for at least LinkedIn, Naukri, Indeed, Cutshort, Instahyre and foundit, which the person can switch off per site and extend with their own sender addresses.
+- **FR-009**: Climb MUST read only emails from senders on the enabled sender list or from the own domain of a built-in site that is switched on (for example `naukri.com`, including its sub-domains), received within the check window, and MUST NOT list, open or store any other mail. *Amended 2026-11-22 (Ravi): the built-in addresses are unverified guesses and sites change them, so the site's domain is asked for too. Only an email in which a fixed reader finds jobs is kept; any other mail from a site's domain is dropped without the AI and without being listed as unreadable. A custom sender is still an exact address, and the AI fallback never reads mail that came only through a site's domain.*
+- **FR-010**: Climb MUST ship a built-in list of job-alert senders for at least LinkedIn, Naukri, Indeed, Cutshort, Instahyre and foundit, which the person can switch off per site and extend with their own sender addresses.
 - **FR-011**: Every check MUST read only alert emails received in the 24 hours before it starts, and MUST NOT read an email a previous check already read.
 - **FR-012**: A check MUST read at most 200 emails and report when more remain.
 
 **Reading jobs out of alerts**
 
-- **FR-013**: For each alert email, HireTitan MUST take out every job it lists, with the title, company, location, posting link, site, and the alert's date, and MUST NOT invent any value the email does not give.
+- **FR-013**: For each alert email, Climb MUST take out every job it lists, with the title, company, location, posting link, site, and the alert's date, and MUST NOT invent any value the email does not give.
 - **FR-013a**: Emails from the built-in sites MUST first be read by a fixed reader for that site, with no AI. Only an email no fixed reader can read (an unknown layout or a sender the person added) MAY go to the AI, as sanitised, delimited text with a strict, length-bounded output of job fields; a value the AI returns that does not appear in the email MUST be dropped. *Superseded 2026-11-24 by FR-013b.*
 - **FR-013b** *(added 2026-11-24, Ravi)*: When an AI key is set, every alert email from an enabled sender address MUST be read by the AI first (sanitised, delimited text, strict length-bounded job fields; a value not in the email is dropped, as in FR-013a). Mail that came only through a built-in site's domain (FR-009) goes to the AI only when a fixed reader found at least one job in it. The jobs kept are the AI's, plus any job a fixed reader found whose link the AI did not return. The fixed readers alone are used when there is no key, the AI cannot be asked, at most 50 emails per check have gone to the AI, or the AI's answer has no usable job.
 - **FR-013c** *(added 2026-11-24)*: Footer and boilerplate lines of an alert ("This email was intended for …", "Learn why we included this", "Unsubscribe", "You are receiving …" and the like) MUST NOT be stored as a job's title, company or place, whoever read the email.
 - **FR-013d** *(added 2026-11-24)*: When a job known only from email alerts and not in the pipeline (applied, inquired) is read again, a company or place the new reading gives MUST replace a missing one ("Company not shown") or one a fixed reader gave; one the AI gave is replaced only by another AI reading.
 - **FR-013e** *(added 2026-11-24)*: The person MUST be able to "Read the last day again" from Settings: it forgets which emails of the last 24 hours were read (an exception to FR-011) and starts a check, so better reading reaches jobs already stored (FR-013d). It reads nothing older than 24 hours and never runs beside another check.
 - **FR-014**: Alert content MUST be treated as untrusted: sanitised, delimited and screened for instructions to an AI; signals MUST be stored and shown on the job; only structured, length-bounded job data may leave the reading step.
-- **FR-015**: HireTitan MUST NOT fetch the posting pages of LinkedIn, Naukri, Indeed or the other alert sites; the person opens the link themselves and may paste the description.
+- **FR-015**: Climb MUST NOT fetch the posting pages of LinkedIn, Naukri, Indeed or the other alert sites; the person opens the link themselves and may paste the description.
 - **FR-016**: Only the job data taken out of an email and the email's identifier, sender and date MAY be stored; the email's body MUST NOT be kept after it is read.
 - **FR-017**: An email from which no job can be read MUST be counted in the summary as "could not read" with its sender and date, without failing the check.
 
@@ -198,7 +198,7 @@ Settings is one long column today: the AI key status (with "edit `.env` and rest
 - **FR-018a**: Alert jobs from companies that are not on the person's company list MUST be shown like any other job (the rules still apply); reading alerts MUST NOT add companies to the list.
 - **FR-019**: Each alert job MUST show where it came from ("Email alert · <site>") and its alert date; the Explore source filter MUST offer "Email alerts".
 - **FR-020**: An alert job whose posting date, as the alert gives it, is more than 30 days old MUST be marked "may have closed".
-- **FR-021**: While Gmail is connected and HireTitan is running, mail MUST be checked automatically once a day; checking MUST also be possible on its own ("Check job-alert mail") and MUST happen as part of "Search now". When HireTitan starts and the last check is more than 24 hours old, it MUST check soon after starting. A check MUST be stoppable and show progress, and only one check may run at a time.
+- **FR-021**: While Gmail is connected and Climb is running, mail MUST be checked automatically once a day; checking MUST also be possible on its own ("Check job-alert mail") and MUST happen as part of "Search now". When Climb starts and the last check is more than 24 hours old, it MUST check soon after starting. A check MUST be stoppable and show progress, and only one check may run at a time.
 
 **Deduplication**
 
@@ -240,17 +240,17 @@ Settings is one long column today: the AI key status (with "edit `.env` and rest
 - **SC-003**: The same posting mentioned in several alerts appears as one job in 100% of the test cases that share a link or a site's posting identifier.
 - **SC-004**: 0 emails from senders outside the enabled list are listed or opened during a check (shown by a recorded request log in tests).
 - **SC-005**: A check of a day's alerts (up to 50 emails) finishes in under 2 minutes.
-- **SC-006**: After Disconnect, HireTitan holds no mail access, and the person's Google account shows the access removed.
-- **SC-007**: HireTitan can send, draft, delete or change no mail (the architecture test passes).
+- **SC-006**: After Disconnect, Climb holds no mail access, and the person's Google account shows the access removed.
+- **SC-007**: Climb can send, draft, delete or change no mail (the architecture test passes).
 - **SC-008**: In every check summary, jobs found = new + already known + left out + already in pipeline.
-- **SC-009** *(added 2026-11-23)*: A person with an OpenAI key and no `.env` edits gets AI working from Settings in under 2 minutes, without restarting HireTitan.
+- **SC-009** *(added 2026-11-23)*: A person with an OpenAI key and no `.env` edits gets AI working from Settings in under 2 minutes, without restarting Climb.
 - **SC-010** *(added 2026-11-23)*: The saved key appears in 0 API responses, 0 log lines and 0 rendered pages (shown by tests that look for it).
 
 ## Assumptions
 
 - Each self-hosted install uses the person's own Google credentials in Google's "testing" mode (the person adds their own address as a test user); Google's app verification is not needed for personal use, and access granted in testing mode may need reconnecting every 7 days, which the reconnect notice covers.
 - Gmail is the only mail provider in this feature; other providers (Outlook, IMAP) are out of scope.
-- Mail is checked automatically once a day while HireTitan runs, and on request; when HireTitan is not running for more than a day, the alerts of the days it was off are not read (the 24-hour window), which Settings makes visible with the last check's time.
+- Mail is checked automatically once a day while Climb runs, and on request; when Climb is not running for more than a day, the alerts of the days it was off are not read (the 24-hour window), which Settings makes visible with the last check's time.
 - The window is fixed at the last 24 hours (the person's decision, 2026-11-18); alerts older than that are not read, so a person away for days misses them unless they paste the jobs. A longer first-time window is out of scope.
 - Alert jobs have no description at first; only the rules judge them until the person pastes one (the existing "Add the job description" action).
 - An alert job is tied to a listed company only when the names match after the usual normalisation; otherwise it stands alone.

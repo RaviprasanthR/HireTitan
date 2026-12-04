@@ -1,7 +1,7 @@
 """Who approved a rule set (feature 002i).
 
 ``search_rule_sets.approved_by`` says whether the person approved a rule set (``person``) or
-HireTitan approved the first one for them when setup finished (``auto``). Every approval made
+Climb approved the first one for them when setup finished (``auto``). Every approval made
 before this migration was the person's, so those rows are backfilled with ``person``. A proposal
 has no approver.
 

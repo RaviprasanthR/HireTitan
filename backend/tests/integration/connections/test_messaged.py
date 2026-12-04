@@ -16,10 +16,10 @@ from tests.integration.connections.test_record_request import (
     requests,
 )
 
-from hiretitan.connections.application.acceptances import change_to
-from hiretitan.connections_wiring import SqlAcceptanceStore
-from hiretitan.drafts.application.sent import record_outreach, undo_sent
-from hiretitan.drafts_wiring import SqlSentStore
+from climb.connections.application.acceptances import change_to
+from climb.connections_wiring import SqlAcceptanceStore
+from climb.drafts.application.sent import record_outreach, undo_sent
+from climb.drafts_wiring import SqlSentStore
 
 
 async def accepted(session: AsyncSession, job_id: UUID, contact_id: UUID) -> None:

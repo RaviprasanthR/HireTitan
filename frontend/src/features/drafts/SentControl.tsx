@@ -11,7 +11,7 @@ const CHANNEL: Record<Draft['kind'], string> = {
 // a draft written in the last few minutes has not been sent yet: ask only when the person comes back
 const ASK_AFTER_MS = 10 * 60 * 1000
 
-/** Under a draft: "Mark as sent", or when it was. HireTitan never sends anything; this records
+/** Under a draft: "Mark as sent", or when it was. Climb never sends anything; this records
  * that the person did (004 FR-020..FR-026). An email asks whether it was an application. */
 export function SentControl({ jobId, draft }: { jobId: string; draft: Draft }) {
   const mark = useMarkSent(jobId)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.platform.untrusted.mask_contacts import Contacts, mask_contacts, strip_placeholders
+from climb.platform.untrusted.mask_contacts import Contacts, mask_contacts, strip_placeholders
 
 HEADER = (
     "Jane Example\n"

@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import typing
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionError, PrivateResult, ReadResult
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionError, PrivateResult, ReadResult
 
 
 def _returns(handler: object) -> set[object]:

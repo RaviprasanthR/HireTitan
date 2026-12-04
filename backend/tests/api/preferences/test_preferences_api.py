@@ -10,12 +10,12 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.preferences.api.router import PreferencesApiDeps, create_preferences_router
-from hiretitan.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
-from hiretitan.profile.infra.repos import VersionsRepo
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.preferences.api.router import PreferencesApiDeps, create_preferences_router
+from climb.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
+from climb.profile.infra.repos import VersionsRepo
 
 
 def body(**changes: Any) -> dict[str, Any]:

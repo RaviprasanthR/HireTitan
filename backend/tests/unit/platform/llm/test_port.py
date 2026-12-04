@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hiretitan.platform.llm.port import PAUSE_REASONS, AiUnavailable
+from climb.platform.llm.port import PAUSE_REASONS, AiUnavailable
 
 
 def test_R7_out_of_credit_is_a_pause_reason() -> None:

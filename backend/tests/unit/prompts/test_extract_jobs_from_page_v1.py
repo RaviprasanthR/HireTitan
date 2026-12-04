@@ -9,13 +9,13 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.prompts.extract_jobs_from_page.v1.checks import rule_errors
-from hiretitan.prompts.extract_jobs_from_page.v1.schema import Output
-from hiretitan.search.application.extract_page_prompt import render_extract_prompt
-from hiretitan.search.infra.careers_page.text import PAGE_TEXT_MAX, page_text
+from climb.platform.llm.prompts import PromptRegistry
+from climb.prompts.extract_jobs_from_page.v1.checks import rule_errors
+from climb.prompts.extract_jobs_from_page.v1.schema import Output
+from climb.search.application.extract_page_prompt import render_extract_prompt
+from climb.search.infra.careers_page.text import PAGE_TEXT_MAX, page_text
 
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 HOST = "careers.example.com"
 PAGE_URL = f"https://{HOST}/jobs"
 
@@ -176,7 +176,7 @@ def test_a_page_the_parser_cannot_read_gives_what_it_had() -> None:
 
 
 def test_only_links_written_into_the_page_text_may_be_given_back() -> None:
-    from hiretitan.search.infra.careers_page.text import page_links
+    from climb.search.infra.careers_page.text import page_links
 
     text = page_text(
         "<a href='/jobs/1'>One</a> <a href='https://x.example.org/2?a=1&b=2'>Two</a>"

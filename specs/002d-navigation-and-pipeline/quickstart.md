@@ -26,4 +26,4 @@ Start the demo stack as in 002 (`node frontend/e2e/prepare.mjs`, then `docker co
 
 ## 3. Update from an earlier install
 
-Before updating, have a run paused for the budget (in a 002 install, set the cap to 0 and upload a resume). After `docker compose up --build`, the run shows as failed with "Paused by the old AI budget, which HireTitan no longer has. Start it again."; Retry works.
+Before updating, have a run paused for the budget (in a 002 install, set the cap to 0 and upload a resume). After `docker compose up --build`, the run shows as failed with "Paused by the old AI budget, which Climb no longer has. Start it again."; Retry works.

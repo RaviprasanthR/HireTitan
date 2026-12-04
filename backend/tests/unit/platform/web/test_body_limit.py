@@ -8,8 +8,8 @@ from typing import Any
 import pytest
 from starlette.types import Message, Receive, Scope, Send
 
-from hiretitan.platform.web.limits import BodyLimitMiddleware
-from hiretitan.platform.web.problems import ProblemError
+from climb.platform.web.limits import BodyLimitMiddleware
+from climb.platform.web.problems import ProblemError
 
 LIMIT = 1000
 PATH = "/api/v1/resumes"

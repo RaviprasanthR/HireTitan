@@ -12,13 +12,13 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan import prompts as hiretitan_prompts
-from hiretitan.drafts.workflow.common import DraftDeps
-from hiretitan.drafts_wiring import SqlJobs, SqlProfileFacts, tech_terms
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.profile.domain.content import (
+from climb import prompts as climb_prompts
+from climb.drafts.workflow.common import DraftDeps
+from climb.drafts_wiring import SqlJobs, SqlProfileFacts, tech_terms
+from climb.platform.clock import FakeClock
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.prompts import PromptRegistry
+from climb.profile.domain.content import (
     Certification,
     Contact,
     Education,
@@ -28,10 +28,10 @@ from hiretitan.profile.domain.content import (
     Project,
     YearMonth,
 )
-from hiretitan.profile.infra.repos import VersionsRepo
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.domain.tech_names import TechName
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
+from climb.profile.infra.repos import VersionsRepo
+from climb.search.domain.contacts import ContactFields
+from climb.search.domain.tech_names import TechName
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
 
 NOW = datetime(2026, 11, 17, 9, tzinfo=UTC)
 MY_NAME = "Sam Rivera"
@@ -157,7 +157,7 @@ async def make_env(
     deps = DraftDeps(
         sessions=sessions,
         llm=llm,
-        prompts=PromptRegistry(Path(hiretitan_prompts.__file__).parent),
+        prompts=PromptRegistry(Path(climb_prompts.__file__).parent),
         profile=SqlProfileFacts(sessions),
         jobs=SqlJobs(sessions),
         clock=FakeClock(NOW),

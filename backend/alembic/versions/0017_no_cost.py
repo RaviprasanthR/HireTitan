@@ -1,4 +1,4 @@
-"""HireTitan has no AI budget and shows no AI cost (feature 002d).
+"""Climb has no AI budget and shows no AI cost (feature 002d).
 
 A run the old budget had paused becomes a failed run with a plain message (the person can start
 it again); then the budget and every cost column go.
@@ -22,7 +22,7 @@ S = "app"
 _PAUSE = "ck_workflow_runs_pause_reason_values"
 BEFORE = "pause_reason IN ('key_missing', 'key_rejected', 'budget_reached', 'out_of_credit')"
 AFTER = "pause_reason IN ('key_missing', 'key_rejected', 'out_of_credit')"
-MESSAGE = "Paused by the old AI budget, which HireTitan no longer has. Start it again."
+MESSAGE = "Paused by the old AI budget, which Climb no longer has. Start it again."
 
 
 def upgrade() -> None:

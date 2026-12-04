@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hiretitan.platform.untrusted.sanitize import MAX_CHARS, sanitize
+from climb.platform.untrusted.sanitize import MAX_CHARS, sanitize
 
 
 def test_FR006_control_and_zero_width_stripped() -> None:

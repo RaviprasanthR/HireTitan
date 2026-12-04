@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import pytest
 
-from hiretitan.search.domain.normalize import canonical_url, normalize_job
+from climb.search.domain.normalize import canonical_url, normalize_job
 
 
 def make(**changes: object):  # type: ignore[no-untyped-def]

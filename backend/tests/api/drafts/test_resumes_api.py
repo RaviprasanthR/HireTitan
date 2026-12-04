@@ -15,13 +15,13 @@ from docx import Document
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.drafts_env import KEYWORDS, DraftsEnv, make_env
 
-from hiretitan.api_main import create_app
-from hiretitan.drafts.api.drafts import DraftsApiDeps
-from hiretitan.drafts.api.resumes import create_resumes_router, safe_filename
-from hiretitan.drafts.infra.repos import TailoredRepo
-from hiretitan.drafts.workflow.tailor import run_tailor
-from hiretitan.drafts_wiring import SqlContacts
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
+from climb.api_main import create_app
+from climb.drafts.api.drafts import DraftsApiDeps
+from climb.drafts.api.resumes import create_resumes_router, safe_filename
+from climb.drafts.infra.repos import TailoredRepo
+from climb.drafts.workflow.tailor import run_tailor
+from climb.drafts_wiring import SqlContacts
+from climb.platform.runtime.infra.runs_repo import RunsRepo
 
 
 @dataclass
@@ -58,7 +58,7 @@ def build(
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
 
 
-from hiretitan.platform.config.settings import Settings  # noqa: E402
+from climb.platform.config.settings import Settings  # noqa: E402
 
 
 @pytest.fixture

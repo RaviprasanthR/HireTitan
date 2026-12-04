@@ -12,15 +12,15 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.mail.api.applications import ApplicationsApiDeps, create_applications_router
-from hiretitan.mail.application.ports import ReadEmail
-from hiretitan.mail.domain.confirmations.readers import ConfirmationJob
-from hiretitan.mail_wiring import SqlApplications, record_confirmation
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.infra.models import JobRow
-from hiretitan.search.infra.repos import JobsRepo
+from climb.api_main import create_app
+from climb.mail.api.applications import ApplicationsApiDeps, create_applications_router
+from climb.mail.application.ports import ReadEmail
+from climb.mail.domain.confirmations.readers import ConfirmationJob
+from climb.mail_wiring import SqlApplications, record_confirmation
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.infra.models import JobRow
+from climb.search.infra.repos import JobsRepo
 
 NOW = datetime(2026, 11, 28, 9, tzinfo=UTC)
 URL = "/api/v1/mail/applications"
@@ -144,8 +144,8 @@ async def test_FR013_a_left_for_person_reading_is_resolved_once(env: Env) -> Non
 
 
 async def test_EC_an_email_the_tables_refuse_skips_only_itself(env: Env) -> None:
-    from hiretitan.mail_wiring import _record_application_email
-    from hiretitan.search.domain.normalize import canonical_url
+    from climb.mail_wiring import _record_application_email
+    from climb.search.domain.normalize import canonical_url
 
     link = "https://boards.example.com/acme/jobs/1"
     async with env.sessions() as session:  # a staged job already holds the link

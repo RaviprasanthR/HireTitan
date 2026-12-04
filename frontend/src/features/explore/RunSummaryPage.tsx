@@ -73,7 +73,7 @@ function SkippedJobs({ runId }: { runId: string }) {
 }
 
 const UNREADABLE_WHY: Record<string, string> = {
-  unreadable: 'a layout HireTitan does not know',
+  unreadable: 'a layout Climb does not know',
   needs_ai: 'waiting for the AI to read it',
   no_jobs: 'no jobs in it',
 }
@@ -101,7 +101,7 @@ function MailNote({ mail, jobsFound }: { mail: MailPart; jobsFound: number }) {
   } else if (mail.emails_skipped === mail.emails_listed) {
     text = `All ${mail.emails_listed} emails were already read by an earlier check.`
   } else if (mail.emails_read > 0) {
-    text = `${mail.emails_read} emails were looked at, but none held a job alert HireTitan could read.`
+    text = `${mail.emails_read} emails were looked at, but none held a job alert Climb could read.`
   }
   if (text === null) return null
   return (
@@ -252,7 +252,7 @@ export function RunSummaryPage() {
           )}
           {mail && mail.unreadable.length > 0 && (
             <section className="space-y-2">
-              <h2 className="text-lg font-semibold">Emails HireTitan could not read</h2>
+              <h2 className="text-lg font-semibold">Emails Climb could not read</h2>
               <ul aria-label="Emails that could not be read" className="space-y-1">
                 {mail.unreadable.map((email, index) => (
                   <li

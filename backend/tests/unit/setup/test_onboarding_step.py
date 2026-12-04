@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.setup.domain.onboarding import setup_step
+from climb.setup.domain.onboarding import setup_step
 
 
 def step(**facts: bool) -> object:

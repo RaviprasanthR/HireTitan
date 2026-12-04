@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.search.application.synonyms_seed import SynonymsError, load_title_synonyms
-from hiretitan.search.domain.synonyms import SYNONYMS_PER_ROLE_MAX, expand, normalize_phrase
+from climb.search.application.synonyms_seed import SynonymsError, load_title_synonyms
+from climb.search.domain.synonyms import SYNONYMS_PER_ROLE_MAX, expand, normalize_phrase
 
 SEED = Path(__file__).resolve().parents[3] / "seed" / "title_synonyms.yaml"
 

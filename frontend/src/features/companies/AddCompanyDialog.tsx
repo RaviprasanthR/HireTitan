@@ -56,7 +56,7 @@ function Suggestion({ company, onClose }: { company: Company; onClose: () => voi
       jobs === null ? '.' : ` with ${jobs} open jobs.`
     }`
   } else if (status === 'unsupported' && suggestion) {
-    message = `This is a ${suggestion.ats_vendor} board, which HireTitan cannot read yet.`
+    message = `This is a ${suggestion.ats_vendor} board, which Climb cannot read yet.`
   }
 
   return (

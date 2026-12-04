@@ -18,7 +18,7 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.mail.application.ports import (
+from climb.mail.application.ports import (
     CheckAbandonedError,
     MailAccessEndedError,
     MailMessageNotFoundError,
@@ -26,17 +26,17 @@ from hiretitan.mail.application.ports import (
     MessagePage,
     RawMessage,
 )
-from hiretitan.mail.infra.fake_gmail import FakeGmail
-from hiretitan.mail.infra.models import MailCheckRow, MailReadMessageRow
-from hiretitan.mail.infra.repos import ConnectionRepo
-from hiretitan.mail.workflow.check import CheckDeps, run_check
-from hiretitan.mail_wiring import SqlAlertSink, SqlCheckRuns, seed_mail_senders
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.runtime.domain.run_state import RunStatus
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.search.domain.rules import RuleItem, SearchRules
-from hiretitan.search.domain.rules_serialization import rules_to_dict
-from hiretitan.search.infra.models import (
+from climb.mail.infra.fake_gmail import FakeGmail
+from climb.mail.infra.models import MailCheckRow, MailReadMessageRow
+from climb.mail.infra.repos import ConnectionRepo
+from climb.mail.workflow.check import CheckDeps, run_check
+from climb.mail_wiring import SqlAlertSink, SqlCheckRuns, seed_mail_senders
+from climb.platform.clock import FakeClock
+from climb.platform.runtime.domain.run_state import RunStatus
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.search.domain.rules import RuleItem, SearchRules
+from climb.search.domain.rules_serialization import rules_to_dict
+from climb.search.infra.models import (
     AlertSightingRow,
     CompanyRow,
     JobRow,
@@ -44,7 +44,7 @@ from hiretitan.search.infra.models import (
     RelevanceDecisionRow,
     SearchRunRow,
 )
-from hiretitan.search.infra.repos import RuleSetsRepo, SearchRunsRepo
+from climb.search.infra.repos import RuleSetsRepo, SearchRunsRepo
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "mail"
 SEED = Path(__file__).resolve().parents[3] / "seed" / "mail_senders.yaml"
@@ -394,7 +394,7 @@ async def test_FR017_unreadable_email_counted_not_failed(env: Env) -> None:
 async def test_FR017_an_email_from_an_added_sender_waits_for_the_ai(env: Env) -> None:
     env.add("unknown-01", as_sender="weekly@digest1.example.invalid")
     async with env.sessions() as session:
-        from hiretitan.mail.infra.repos import SendersRepo
+        from climb.mail.infra.repos import SendersRepo
 
         await SendersRepo(session).add_custom("weekly@digest1.example.invalid")
         await session.commit()
@@ -515,7 +515,7 @@ async def test_edge_a_stop_set_before_reading_ends_before_the_first_email(env: E
 async def test_edge_disconnect_during_check_stops(env: Env) -> None:
     import asyncio
 
-    from hiretitan.mail_wiring import make_stop_check
+    from climb.mail_wiring import make_stop_check
 
     env.add("linkedin-01")
     started = await env.runs.start(trigger="button", now=NOW)
@@ -530,7 +530,7 @@ async def test_edge_disconnect_during_check_stops(env: Env) -> None:
 
 
 async def test_edge_nothing_to_stop_when_no_mail_check_runs(env: Env) -> None:
-    from hiretitan.mail_wiring import make_stop_check
+    from climb.mail_wiring import make_stop_check
 
     await make_stop_check(env.sessions, wait_seconds=1)()  # returns at once, no error
 
@@ -695,7 +695,7 @@ async def test_edge_a_run_deleted_by_delete_all_ends_quietly(env: Env) -> None:
 
 
 async def test_SEC_the_runner_giving_up_ends_the_check_as_failed(env: Env) -> None:
-    from hiretitan.mail.workflow.check import mail_check_workflow
+    from climb.mail.workflow.check import mail_check_workflow
 
     started = await env.runs.start(trigger="button", now=NOW)
     workflow_id = await env._workflow_id(started.search_run_id)
@@ -720,7 +720,7 @@ async def test_FR016_an_error_while_reading_puts_no_email_text_in_the_log(
     def broken(*_args: Any, **_kwargs: Any) -> Any:
         raise ValueError("Senior Data Engineer at Aspen Robotics, secret-email-text")
 
-    monkeypatch.setattr("hiretitan.mail.workflow.check.read_email_flat", broken)
+    monkeypatch.setattr("climb.mail.workflow.check.read_email_flat", broken)
 
     run_id = await env.check()
 

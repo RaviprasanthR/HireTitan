@@ -14,9 +14,9 @@ import pytest
 from sqlalchemy import select
 from tests.workflow.mail.test_check import NOW, Env, WatchedGmail, env, the_check  # noqa: F401
 
-from hiretitan.mail.application.ports import MailAccessEndedError, MailRole
-from hiretitan.mail.infra.repos import ConnectionRepo
-from hiretitan.search.infra.models import JobRow
+from climb.mail.application.ports import MailAccessEndedError, MailRole
+from climb.mail.infra.repos import ConnectionRepo
+from climb.search.infra.models import JobRow
 
 LINKEDIN_ADDRESS = "social@example.invalid"
 
@@ -178,7 +178,7 @@ async def test_EC_a_linkedin_account_without_a_job_search_account(
 
 
 async def test_FR024_the_run_details_say_which_account_failed(env: Env, two: TwoAccounts) -> None:
-    from hiretitan.mail_wiring import mail_run_details
+    from climb.mail_wiring import mail_run_details
 
     env.add("naukri-01")
     two.add("linkedin-01")

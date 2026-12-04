@@ -15,9 +15,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 BACKEND = ROOT / "backend"
 SCANNED = (
-    BACKEND / "src" / "hiretitan" / "search",
-    BACKEND / "src" / "hiretitan" / "prompts" / "judge_relevance",
-    BACKEND / "src" / "hiretitan" / "prompts" / "extract_jobs_from_page",
+    BACKEND / "src" / "climb" / "search",
+    BACKEND / "src" / "climb" / "prompts" / "judge_relevance",
+    BACKEND / "src" / "climb" / "prompts" / "extract_jobs_from_page",
     BACKEND / "seed",
 )
 SUFFIXES = {".py", ".yaml", ".yml", ".md", ".j2"}

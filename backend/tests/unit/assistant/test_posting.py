@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hiretitan.assistant.domain.posting import looks_like_posting
+from climb.assistant.domain.posting import looks_like_posting
 
 POSTING = (
     "Backend Engineer at Acme\n\n"

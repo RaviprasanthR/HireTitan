@@ -6,7 +6,7 @@ How to prove the feature works end to end. Contracts: [rest-api.md](contracts/re
 
 - Docker Desktop (Windows/macOS) or Docker Engine (Linux).
 - For development: Python 3.12 + `uv`, Node 22 + npm.
-- Optional: an OpenAI API key. Everything except real extraction works with `HIRETITAN_LLM=fake`.
+- Optional: an OpenAI API key. Everything except real extraction works with `CLIMB_LLM=fake`.
 - Synthetic resumes: `backend/tests/fixtures/resumes/` (never real ones).
 
 ## A. End-user path: `docker compose up`
@@ -48,7 +48,7 @@ Expected: all pass. The planted fixtures cover hidden white text, tiny text, off
 docker compose up -d db                 # dev Postgres; tests use Testcontainers anyway
 cd backend && uv sync && uv run ruff check . && uv run mypy --strict src && uv run lint-imports && uv run pytest --cov
 cd ../frontend && npm ci && npm run typecheck && npm run lint && npm test -- --coverage
-npx playwright test e2e/setup-and-profile.spec.ts   # stack started with HIRETITAN_LLM=fake
+npx playwright test e2e/setup-and-profile.spec.ts   # stack started with CLIMB_LLM=fake
 ```
 
 Expected: everything green; coverage ≥ 90% on `*/domain` + `*/application`, ≥ 80% overall; Playwright journey A1–A11 passes with the fake LLM.

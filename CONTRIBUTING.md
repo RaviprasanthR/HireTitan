@@ -1,4 +1,4 @@
-# Contributing to HireTitan
+# Contributing to Climb
 
 ## Setup after cloning
 

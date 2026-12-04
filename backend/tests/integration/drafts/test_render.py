@@ -10,15 +10,15 @@ import pytest
 from docx import Document
 from tests.fakes.drafts_env import synthetic_content
 
-from hiretitan.drafts.domain.resume_doc import (
+from climb.drafts.domain.resume_doc import (
     ResumeDocument,
     document_blocks,
     document_text,
     plain_reorder,
 )
-from hiretitan.drafts.infra.render.docx import render_docx
-from hiretitan.drafts.infra.render.pdf import render_pdf
-from hiretitan.drafts_wiring import profile_view
+from climb.drafts.infra.render.docx import render_docx
+from climb.drafts.infra.render.pdf import render_pdf
+from climb.drafts_wiring import profile_view
 
 
 def words(lines: list[str]) -> list[str]:

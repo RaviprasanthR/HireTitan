@@ -1,6 +1,6 @@
 """Only this computer's own names may reach the API (002c US6 review, DNS rebinding).
 
-HireTitan has no login; its port is published on localhost only. A web page the person visits
+Climb has no login; its port is published on localhost only. A web page the person visits
 could still point a name of its own at 127.0.0.1 and talk to the API from the browser ("DNS
 rebinding"). The ``Host`` header then names the page's site, so anything but a local name is
 refused before a route runs.
@@ -13,8 +13,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.config.settings import Settings
+from climb.api_main import create_app
+from climb.platform.config.settings import Settings
 
 
 def client(tmp_path: Path, base: str, **settings: object) -> httpx.AsyncClient:
@@ -42,6 +42,6 @@ async def test_any_other_name_is_refused(tmp_path: Path, base: str) -> None:
 
 async def test_more_names_can_be_allowed_in_settings(tmp_path: Path) -> None:
     async with client(
-        tmp_path, "http://hiretitan.lan:8000", allowed_hosts="127.0.0.1,localhost,hiretitan.lan"
+        tmp_path, "http://climb.lan:8000", allowed_hosts="127.0.0.1,localhost,climb.lan"
     ) as http:
         assert (await http.get("/api/v1/health")).status_code == 200

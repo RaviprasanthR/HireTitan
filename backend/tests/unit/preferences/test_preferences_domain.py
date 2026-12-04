@@ -6,14 +6,14 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
-from hiretitan.preferences.domain.defaults import (
+from climb.preferences.domain.defaults import (
     DEFAULT_COUNTRY,
     annual_to_lpa,
     default_preferences,
     lpa_to_annual,
 )
-from hiretitan.preferences.domain.model import Pay, Place, Preferences
-from hiretitan.preferences.domain.rules import save_errors
+from climb.preferences.domain.model import Pay, Place, Preferences
+from climb.preferences.domain.rules import save_errors
 
 
 def valid(**changes: object) -> Preferences:

@@ -18,8 +18,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.assistant.application.ports import CallContext, ToolOutcome
-from hiretitan.assistant.application.turn import (
+from climb.assistant.application.ports import CallContext, ToolOutcome
+from climb.assistant.application.turn import (
     REFUSED_TEXT,
     UNBACKED_TEXT,
     DoneEvent,
@@ -35,16 +35,16 @@ from hiretitan.assistant.application.turn import (
     begin,
     run_turn,
 )
-from hiretitan.assistant.infra.models import ConversationRow, MessageRow
-from hiretitan.assistant.infra.repos import ConversationsRepo
-from hiretitan.assistant.infra.turn_store import SqlTurnStore
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.infra.models import LlmCallRow
-from hiretitan.platform.llm.port import AiUnavailable, TextDelta, ToolCall, ToolSpec
-from hiretitan.platform.llm.prompts import PromptRegistry
+from climb.assistant.infra.models import ConversationRow, MessageRow
+from climb.assistant.infra.repos import ConversationsRepo
+from climb.assistant.infra.turn_store import SqlTurnStore
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.infra.models import LlmCallRow
+from climb.platform.llm.port import AiUnavailable, TextDelta, ToolCall, ToolSpec
+from climb.platform.llm.prompts import PromptRegistry
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 JOB = "job:0190a1b2-0000-7000-8000-000000000001"
 OTHER = "job:0190a1b2-0000-7000-8000-0000000000ff"
 
@@ -171,12 +171,12 @@ async def test_US1_AS3_no_data_says_so(sessions: async_sessionmaker[AsyncSession
     llm = FakeLlm()
     empty = ToolOutcome(kind="read", valid=True, payload={"items": [], "total": 0})
     llm.add_turn(ToolCall("c1", "search_companies", '{"name": "Globex"}'))
-    llm.add_turn(TextDelta("I don't have Globex in HireTitan."))
+    llm.add_turn(TextDelta("I don't have Globex in Climb."))
     d = deps(sessions, llm, FakeCatalog({"search_companies": empty}))
 
     events = await turn(d, await conversation(sessions), "What does Globex pay?")
 
-    assert done(events).text == "I don't have Globex in HireTitan."
+    assert done(events).text == "I don't have Globex in Climb."
 
 
 async def test_US1_AS6_read_changes_nothing(sessions: async_sessionmaker[AsyncSession]) -> None:

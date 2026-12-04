@@ -11,11 +11,11 @@ from langgraph.graph import END, START, StateGraph
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.platform.runtime.checkpointer import open_checkpointer
-from hiretitan.platform.runtime.domain.run_state import RunStatus
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.platform.runtime.procrastinate import RunRetry, create_runtime
-from hiretitan.platform.runtime.runner import WorkflowDef, WorkflowRunner
+from climb.platform.runtime.checkpointer import open_checkpointer
+from climb.platform.runtime.domain.run_state import RunStatus
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.platform.runtime.procrastinate import RunRetry, create_runtime
+from climb.platform.runtime.runner import WorkflowDef, WorkflowRunner
 
 
 class State(TypedDict, total=False):
@@ -79,11 +79,11 @@ def test_retry_strategy_follows_the_delay_schedule() -> None:
 async def test_worker_main_starts_checks_the_key_and_exits_when_idle(
     database_url: str, sessions: async_sessionmaker[AsyncSession]
 ) -> None:
-    from hiretitan.platform.config.settings import Settings
-    from hiretitan.platform.llm.infra.provider_status_repo import ProviderStatusRepo
-    from hiretitan.worker_main import run_worker
+    from climb.platform.config.settings import Settings
+    from climb.platform.llm.infra.provider_status_repo import ProviderStatusRepo
+    from climb.worker_main import run_worker
 
-    settings = Settings(DATABASE_URL=database_url, HIRETITAN_LLM="fake")
+    settings = Settings(DATABASE_URL=database_url, CLIMB_LLM="fake")
     await run_worker(settings, wait=False)
 
     async with sessions() as session:

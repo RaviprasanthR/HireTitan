@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hiretitan.drafts.domain.profile_view import (
+from climb.drafts.domain.profile_view import (
     CertificationView,
     ContactView,
     EducationView,

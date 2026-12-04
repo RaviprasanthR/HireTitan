@@ -50,7 +50,7 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* HireTitan colours as utilities (text-success, text-danger, text-link, bg-raised, ...). The
+/* Climb colours as utilities (text-success, text-danger, text-link, bg-raised, ...). The
    values are the tokens in theme/theme.css. Declared here because Tailwind only reads @theme
    from the files it processes. `divider`, `slate` and `muted-small` are older utility names,
    kept as aliases of their new roles: divider = hairline, slate = hairline-strong,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from hiretitan.profile.domain.content import (
+from climb.profile.domain.content import (
     Certification,
     Contact,
     Education,
@@ -14,7 +14,7 @@ from hiretitan.profile.domain.content import (
     Project,
     YearMonth,
 )
-from hiretitan.profile.domain.serialization import content_from_json, content_to_json
+from climb.profile.domain.serialization import content_from_json, content_to_json
 
 
 def full() -> ProfileContent:

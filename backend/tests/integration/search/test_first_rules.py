@@ -13,13 +13,13 @@ from uuid import uuid4
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.search.application.ports import ProposalFacts
-from hiretitan.search.application.rules import RulesService, RulesUnavailableError
-from hiretitan.search.application.tables_seed import load_work_areas
-from hiretitan.search.domain.proposer import PlaceInput, ProposalInput
-from hiretitan.search.infra.models import SearchRuleSetRow
-from hiretitan.search.infra.repos import RuleSetsRepo
-from hiretitan.setup_wiring import SqlDeleteAllStore
+from climb.search.application.ports import ProposalFacts
+from climb.search.application.rules import RulesService, RulesUnavailableError
+from climb.search.application.tables_seed import load_work_areas
+from climb.search.domain.proposer import PlaceInput, ProposalInput
+from climb.search.infra.models import SearchRuleSetRow
+from climb.search.infra.repos import RuleSetsRepo
+from climb.setup_wiring import SqlDeleteAllStore
 
 WORK_AREAS = load_work_areas(Path(__file__).resolve().parents[3] / "seed" / "work_areas.yaml")
 T0 = datetime(2026, 11, 5, tzinfo=UTC)
@@ -158,7 +158,7 @@ async def test_FR002_runs_again_after_delete_all(db_session: AsyncSession) -> No
 
 def test_FR007_first_approval_makes_no_llm_call() -> None:
     """The use case is built from the proposer and the store only; it cannot reach a model."""
-    source = Path(__file__).parents[3] / "src/hiretitan/search/application/rules.py"
+    source = Path(__file__).parents[3] / "src/climb/search/application/rules.py"
     imported = {
         node.module or ""
         for node in ast.walk(ast.parse(source.read_text("utf-8")))

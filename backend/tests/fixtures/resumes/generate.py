@@ -121,7 +121,7 @@ class Page:
 def new_canvas(path: Path, encrypt: StandardEncryption | None = None) -> Canvas:
     canvas = Canvas(str(path), pagesize=A4, invariant=1, pageCompression=0, encrypt=encrypt)
     canvas.setTitle("Synthetic resume")
-    canvas.setAuthor("HireTitan fixtures")
+    canvas.setAuthor("Climb fixtures")
     return canvas
 
 
@@ -182,7 +182,7 @@ def standard_body(extra: Callable[[Page], None] | None = None) -> Callable[[Page
 def new_docx() -> Document:
     document = Document()
     props = document.core_properties
-    props.author = "HireTitan fixtures"
+    props.author = "Climb fixtures"
     props.created = props.modified = props.last_printed = FIXED_DATE
     props.revision = 1
     return document

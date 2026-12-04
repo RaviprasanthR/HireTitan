@@ -7,7 +7,7 @@ Everything below uses synthetic data and the test doubles (fake Gmail with two i
 - Dev stack: `docker compose -p job-agent up --build -d`, then `GET http://127.0.0.1:8000/api/v1/health` is ok.
 - Backend tests: `PYTHONPATH=backend backend/.venv/Scripts/python.exe -m pytest backend/tests -q`.
 - E2E: `node frontend/e2e/prepare.mjs`, `docker compose -p hiretitan-e2e -f docker-compose.yml -f docker-compose.e2e.yml up --build -d`, then `npx playwright test` in `frontend/`.
-- The acceptance layout is recorded in `research.md` R1 (checked 2026-12-01). For the alert reader fixes (R10), take the masked layouts with `python -m hiretitan.mail_shape --site linkedin` before writing fixtures.
+- The acceptance layout is recorded in `research.md` R1 (checked 2026-12-01). For the alert reader fixes (R10), take the masked layouts with `python -m climb.mail_shape --site linkedin` before writing fixtures.
 
 ## Scenarios
 

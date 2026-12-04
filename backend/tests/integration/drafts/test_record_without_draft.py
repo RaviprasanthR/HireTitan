@@ -11,18 +11,18 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.integration.drafts.test_record_sent import job
 
-from hiretitan.drafts.application.sent import (
+from climb.drafts.application.sent import (
     NewContact,
     Recorded,
     SentError,
     record_outreach,
     undo_sent,
 )
-from hiretitan.drafts.infra.models import OutreachRecordRow
-from hiretitan.drafts_wiring import SqlSentStore
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.models import ContactRow
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
+from climb.drafts.infra.models import OutreachRecordRow
+from climb.drafts_wiring import SqlSentStore
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.models import ContactRow
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
 
 NOW = datetime(2026, 12, 1, 9, tzinfo=UTC)
 TODAY = NOW.date()

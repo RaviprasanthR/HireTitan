@@ -16,20 +16,20 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.drafts_env import CONTACT_NAME, NOW, DraftsEnv, make_env
 
-from hiretitan.actions.cards import describe
-from hiretitan.actions.catalogue import EXCLUDED
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionServices
-from hiretitan.api_main import create_app
-from hiretitan.assistant.application.cards import CardFailedError, confirm_card
-from hiretitan.assistant.application.ports import ApplyOutcome, CallContext, ToolOutcome
-from hiretitan.assistant.infra.repos import ConversationsRepo, MessagesRepo
-from hiretitan.assistant_wiring import CatalogAdapter, action_services, card_units
-from hiretitan.drafts.api.drafts import DraftsApiDeps, create_drafts_router
-from hiretitan.drafts.api.resumes import create_resumes_router
-from hiretitan.drafts.infra.models import OutreachDraftRow, TailoredResumeRow
-from hiretitan.drafts_wiring import SqlContacts
-from hiretitan.platform.config.settings import Settings
+from climb.actions.cards import describe
+from climb.actions.catalogue import EXCLUDED
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionServices
+from climb.api_main import create_app
+from climb.assistant.application.cards import CardFailedError, confirm_card
+from climb.assistant.application.ports import ApplyOutcome, CallContext, ToolOutcome
+from climb.assistant.infra.repos import ConversationsRepo, MessagesRepo
+from climb.assistant_wiring import CatalogAdapter, action_services, card_units
+from climb.drafts.api.drafts import DraftsApiDeps, create_drafts_router
+from climb.drafts.api.resumes import create_resumes_router
+from climb.drafts.infra.models import OutreachDraftRow, TailoredResumeRow
+from climb.drafts_wiring import SqlContacts
+from climb.platform.config.settings import Settings
 
 
 @dataclass

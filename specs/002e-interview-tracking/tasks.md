@@ -16,7 +16,7 @@ description: "Task list for 002e-interview-tracking"
 
 - **[P]**: can run in parallel (different files, no dependency on an unfinished task)
 - **[Story]**: US1–US4 from spec.md; Setup, Foundational and Polish tasks have no story label
-- Paths: `backend/src/hiretitan/…` (shortened to the module below), `backend/tests/…`, `frontend/src/…`
+- Paths: `backend/src/climb/…` (shortened to the module below), `backend/tests/…`, `frontend/src/…`
 - Frontend files have no prettier config: format new code with `--no-semi --single-quote --print-width 100`.
 - After any API change run `npm run gen:api` in `frontend/` (writes `backend/openapi.json` and `frontend/src/api/schema.d.ts`) and commit both with the task.
 
@@ -95,7 +95,7 @@ description: "Task list for 002e-interview-tracking"
 **Independent Test**: record everything on a job; Delete all my data leaves none; a search with interview data present sends none of it to the AI; undo and re-mark loses nothing; deleting the job removes its details.
 
 - [x] T015 [P] [US4] Lifecycle: `delete_job` in `search/api/jobs.py` calls `InterviewsRepo.delete_for_job` in the same transaction; the duplicate merge in `search/api/duplicates.py` moves the loser's contact and source only into empty winner fields and its rounds (renumbered 1..n with their questions) only when the winner has none, then deletes the rest of the loser's details (research R7); undo applied or inquired leaves details untouched. Tests first in `backend/tests/api/search/test_interviews_lifecycle.py`: `test_FR011_undo_keeps_details` (SC-006), `test_FR011_delete_job_removes_details`, `test_FR012_merge_keeps_winner_fills_gaps`, `test_FR012_merge_moves_rounds_only_when_winner_has_none`.
-- [x] T016 [P] [US4] Privacy: add `hiretitan.search.domain.interviews` and `hiretitan.search.application.interviews` to the `contacts-stay-out-of-ai-paths` contract in `backend/.importlinter`; in `backend/tests/security/test_contacts_privacy.py` add `test_SC003_no_interview_text_in_ai_calls` (a search run with the scripted fake LLM while a pipeline job has a contact, a firm, rounds, questions and feedback; no recorded call contains any of that text) and extend the no-HTTP-client check to the interview modules; in `backend/tests/api/setup/test_delete_all_api.py` add `test_SC004_delete_all_removes_interview_data`.
+- [x] T016 [P] [US4] Privacy: add `climb.search.domain.interviews` and `climb.search.application.interviews` to the `contacts-stay-out-of-ai-paths` contract in `backend/.importlinter`; in `backend/tests/security/test_contacts_privacy.py` add `test_SC003_no_interview_text_in_ai_calls` (a search run with the scripted fake LLM while a pipeline job has a contact, a firm, rounds, questions and feedback; no recorded call contains any of that text) and extend the no-HTTP-client check to the interview modules; in `backend/tests/api/setup/test_delete_all_api.py` add `test_SC004_delete_all_removes_interview_data`.
 - [x] T016r [US4] Story review: security and database reviewer agents over the US4 diff (T015–T016), with the privacy guard and the merge as the focus; fix findings before US4 is marked done; note them in `docs/CONTEXT.md`.
 
 **Checkpoint**: Ravi reviews.

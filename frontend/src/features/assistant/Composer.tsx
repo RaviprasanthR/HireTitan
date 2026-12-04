@@ -82,7 +82,7 @@ export function Composer({ disabled, unavailable, streaming, draft, onDraftChang
       </div>
       <p className="text-xs text-muted-small">
         What you type here is sent to your AI provider. Contacts, notes and interview details stored
-        in HireTitan are not.
+        in Climb are not.
       </p>
     </form>
   )

@@ -6,8 +6,8 @@ from uuid import UUID
 
 from tests.api.assistant.test_changes_api import NOW, Api, api  # noqa: F401 (the api fixture)
 
-from hiretitan.assistant.infra.repos import ConversationsRepo
-from hiretitan.platform.llm.port import TextDelta
+from climb.assistant.infra.repos import ConversationsRepo
+from climb.platform.llm.port import TextDelta
 
 URL = "/api/v1/assistant/conversations"
 

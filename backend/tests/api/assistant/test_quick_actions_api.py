@@ -1,7 +1,7 @@
 """002m quick actions (FR-029, amended 2026-11-24): the chat's first way in.
 
 Five actions with a small form each: a LinkedIn connection message, a LinkedIn message, an email,
-a job's status, and adding a job. They run HireTitan's own actions; the chat itself makes no AI
+a job's status, and adding a job. They run Climb's own actions; the chat itself makes no AI
 call (a draft is written by the drafts workflow, as on the job's page).
 """
 
@@ -18,26 +18,26 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.actions.cards import describe
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionServices
-from hiretitan.api_main import create_app
-from hiretitan.assistant.api.changes import create_changes_router
-from hiretitan.assistant.api.conversations import create_conversations_router
-from hiretitan.assistant.api.deps import AssistantApiDeps
-from hiretitan.assistant.api.quick import create_quick_router
-from hiretitan.assistant.application.ports import AssistantStatus
-from hiretitan.assistant.application.turn import TurnDeps
-from hiretitan.assistant.domain.quick import QUICK_ACTIONS
-from hiretitan.assistant.infra.turn_store import SqlTurnStore
-from hiretitan.assistant_wiring import CatalogAdapter, card_units, paste_into, undo_units
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo
+from climb.actions.cards import describe
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionServices
+from climb.api_main import create_app
+from climb.assistant.api.changes import create_changes_router
+from climb.assistant.api.conversations import create_conversations_router
+from climb.assistant.api.deps import AssistantApiDeps
+from climb.assistant.api.quick import create_quick_router
+from climb.assistant.application.ports import AssistantStatus
+from climb.assistant.application.turn import TurnDeps
+from climb.assistant.domain.quick import QUICK_ACTIONS
+from climb.assistant.infra.turn_store import SqlTurnStore
+from climb.assistant_wiring import CatalogAdapter, card_units, paste_into, undo_units
+from climb.platform.config.settings import Settings
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.prompts import PromptRegistry
+from climb.search.infra.repos import CompaniesRepo, JobsRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 
 
 class NoClaims:

@@ -125,7 +125,7 @@ export function StagedFlow({
             />
           </label>
           <p className="text-xs text-muted-small">
-            The post is kept only for this draft until you say it can be saved. HireTitan reads its
+            The post is kept only for this draft until you say it can be saved. Climb reads its
             title and company; nothing is sent anywhere.
           </p>
           <div className="flex gap-2">

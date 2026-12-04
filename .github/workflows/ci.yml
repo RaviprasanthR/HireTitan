@@ -23,7 +23,7 @@ jobs:
       run:
         working-directory: backend
     env:
-      HIRETITAN_LLM: fake  # no keys and no cost in CI
+      CLIMB_LLM: fake  # no keys and no cost in CI
     steps:
       - uses: actions/checkout@v5
 
@@ -89,7 +89,7 @@ jobs:
           git checkout -q FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$CAREER_OPS_COMMIT"
 
-      - name: Install its runtime packages from HireTitan's lockfile (no install scripts)
+      - name: Install its runtime packages from Climb's lockfile (no install scripts)
         run: |
           cd backend/scanner
           npm ci --omit=dev --ignore-scripts
@@ -98,7 +98,7 @@ jobs:
       - name: Contract tests (recorded outputs and request allowlist)
         working-directory: backend
         env:
-          HIRETITAN_LLM: fake
+          CLIMB_LLM: fake
         run: |
           export CAREER_OPS_DIR="$RUNNER_TEMP/career-ops"
           uv run pytest tests/contract/careerops -q

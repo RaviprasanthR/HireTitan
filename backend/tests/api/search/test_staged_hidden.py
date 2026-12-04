@@ -16,15 +16,15 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.actions.jobs import SearchJobsArgs, search_jobs
-from hiretitan.actions.spec import ActionContext
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
-from hiretitan.search.api.pipeline import PipelineApiDeps, create_pipeline_router
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo
-from hiretitan.search_wiring import SqlResumeLookup
+from climb.actions.jobs import SearchJobsArgs, search_jobs
+from climb.actions.spec import ActionContext
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
+from climb.search.api.pipeline import PipelineApiDeps, create_pipeline_router
+from climb.search.infra.repos import CompaniesRepo, JobsRepo
+from climb.search_wiring import SqlResumeLookup
 
 NOW = datetime(2026, 11, 24, 9, tzinfo=UTC)
 

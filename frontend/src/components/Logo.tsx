@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils'
 
-/** The HireTitan logo: a map pin with a necktie cut out of it, in the flat lavender accent
+/** The Climb logo: a map pin with a necktie cut out of it, in the flat lavender accent
  *  (DESIGN.md, Logo). The cut-outs show the page behind. Traced from Ravi's logo image
- *  (2026-11-15); the same shape and colour are in `public/favicon.svg` and `docs/assets/logo.svg`. */
+ *  (2026-11-15); the same shape and colour are in `public/favicon.svg`. */
 const SHAPE =
   'M38 104 7.4 58.7a37 37 0 1 1 61.2 0Z M19 39a19 19 0 1 0 38 0 19 19 0 1 0-38 0Z M32 60.5h12l-3.8 8L44.5 88.5 38 97.5 31.5 88.5 35.8 68.5Z'
 

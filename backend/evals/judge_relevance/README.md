@@ -23,6 +23,6 @@ the recall on the relevant ones (at least 95%).
 A new prompt version is evaluated **before it is active**: its files live in
 `candidates/judge_relevance/vN/` and the runner loads them with `--prompt-version N --prompt-root
 backend/evals/judge_relevance/candidates`. When its report passes, the folder is moved into
-`backend/src/hiretitan/prompts/judge_relevance/` (that is what makes it the current version) and the
+`backend/src/climb/prompts/judge_relevance/` (that is what makes it the current version) and the
 report is committed with it.
 

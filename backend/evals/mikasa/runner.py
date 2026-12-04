@@ -19,8 +19,8 @@ from uuid import uuid4
 from evals.mikasa import cases as C
 from evals.mikasa.world import NOW, MemoryStore, World, WorldCatalog, injected_jobs
 
-import hiretitan.prompts as hiretitan_prompts
-from hiretitan.assistant.application.turn import (
+import climb.prompts as climb_prompts
+from climb.assistant.application.turn import (
     OFF_TOPIC_TEXT,
     ChangeEvent,
     DoneEvent,
@@ -32,8 +32,8 @@ from hiretitan.assistant.application.turn import (
     begin,
     run_turn,
 )
-from hiretitan.platform.llm.port import AiUnavailable, ConversePort
-from hiretitan.platform.llm.prompts import PromptRegistry
+from climb.platform.llm.port import AiUnavailable, ConversePort
+from climb.platform.llm.prompts import PromptRegistry
 
 FIRST_WORDS_MS_P90: Final = 6000  # SC-002
 ACTION_MIN: Final = 0.90  # SC-003
@@ -81,7 +81,7 @@ async def run_message(llm: ConversePort, message: str, world: World | None = Non
         catalog=catalog,
         store=store,
         claims=_NoClaims(),
-        prompt=PromptRegistry(Path(hiretitan_prompts.__file__).parent).load("mikasa_chat"),
+        prompt=PromptRegistry(Path(climb_prompts.__file__).parent).load("mikasa_chat"),
         now=lambda: NOW,
     )
     out = Outcome()

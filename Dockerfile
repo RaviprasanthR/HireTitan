@@ -1,4 +1,4 @@
-# HireTitan: one image for the API, the worker and the one-shot migration.
+# Climb: one image for the API, the worker and the one-shot migration.
 
 # --- 1. Build the SPA ---------------------------------------------------------
 FROM node:22-slim AS frontend
@@ -9,7 +9,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # --- 2. The pinned career-ops job-board providers (research R1, R2) ----------
-# Fetched by commit hash (tag career-ops-v1.38.0). Upstream ships no lockfile, so HireTitan's own
+# Fetched by commit hash (tag career-ops-v1.38.0). Upstream ships no lockfile, so Climb's own
 # backend/scanner/package-lock.json decides which packages are installed, and --ignore-scripts
 # means no browser is ever downloaded.
 FROM node:22-slim AS scanner
@@ -53,12 +53,12 @@ COPY --from=scanner /opt/career-ops /opt/career-ops
 COPY --from=scanner /opt/career-ops/LICENSE /usr/share/doc/career-ops/LICENSE
 
 ENV PATH="/app/backend/.venv/bin:$PATH" \
-    HIRETITAN_FRONTEND_DIST=/app/frontend/dist \
-    HIRETITAN_SEED_DIR=/app/backend/seed \
-    HIRETITAN_DATA_DIR=/data \
-    HIRETITAN_CAREER_OPS_DIR=/opt/career-ops
+    CLIMB_FRONTEND_DIST=/app/frontend/dist \
+    CLIMB_SEED_DIR=/app/backend/seed \
+    CLIMB_DATA_DIR=/data \
+    CLIMB_CAREER_OPS_DIR=/opt/career-ops
 
-RUN useradd --system --create-home hiretitan && mkdir /data && chown hiretitan /data
-USER hiretitan
+RUN useradd --system --create-home climb && mkdir /data && chown climb /data
+USER climb
 EXPOSE 8000
-CMD ["python", "-m", "hiretitan.api_main"]
+CMD ["python", "-m", "climb.api_main"]

@@ -1,9 +1,9 @@
 
-<p align="center"><img src="docs/assets/logo.svg" alt="HireTitan logo" width="64"></p>
+<p align="center"><img src="docs/assets/climb-logo.svg" alt="Climb logo" width="280"></p>
 
-# HireTitan
+# Climb
 
-**An open-source, self-hosted AI job-search assistant.** Upload your resume, set your preferences, and HireTitan finds relevant jobs from permitted sources, tracks your applications, drafts outreach and tailors your resume for each job. It never sends anything on your behalf: every AI output is a draft you approve.
+**An open-source, self-hosted AI job-search assistant.** Upload your resume, set your preferences, and Climb finds relevant jobs from permitted sources, tracks your applications, drafts outreach and tailors your resume for each job. It never sends anything on your behalf: every AI output is a draft you approve.
 
 > **Status: pre-alpha.** Feature 001 (setup and profile) is built; the other features are specified and built one at a time with [GitHub Spec Kit](https://github.com/github/spec-kit) and test-driven development.
 

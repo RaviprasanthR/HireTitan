@@ -8,12 +8,12 @@ import yaml
 from evals.judge_relevance.runner import PRECISION_MIN, RECALL_MIN
 from evals.run import REPORTS_DIR
 
-from hiretitan.platform.llm.models import ModelCatalog
+from climb.platform.llm.models import ModelCatalog
 
 PROMPT_META = (
     Path(__file__).resolve().parents[3]
     / "src"
-    / "hiretitan"
+    / "climb"
     / "prompts"
     / "judge_relevance"
     / "v1"

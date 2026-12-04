@@ -1,8 +1,8 @@
 # Shipped company list. Company-level facts only: no HR contacts, notes or other personal data
 # (constitution VIII). Built from the maintainer's sheets (company, city, website, careers link);
 # seed_version 2 = added or changed from the 2026-11-29 sheet.
-# resolution: verified = a job board HireTitan reads; careers_page = the careers page is read;
-# check_manually = HireTitan does not read it, the person opens it; unresolved = no careers link.
+# resolution: verified = a job board Climb reads; careers_page = the careers page is read;
+# check_manually = Climb does not read it, the person opens it; unresolved = no careers link.
 - key: superops
   name: 'Superops'
   city: 'Chennai'

@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from hiretitan.connections.domain.status import (
+from climb.connections.domain.status import (
     NotAllowed,
     RequestDates,
     change_status,

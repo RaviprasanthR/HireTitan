@@ -21,7 +21,7 @@ from tests.api.mail.test_connection_api import (
     save_credentials,
 )
 
-from hiretitan.mail.application.ports import SecretsFileError
+from climb.mail.application.ports import SecretsFileError
 
 
 @pytest.fixture

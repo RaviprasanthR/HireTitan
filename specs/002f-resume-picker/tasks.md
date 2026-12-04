@@ -16,7 +16,7 @@ description: "Task list for 002f-resume-picker"
 
 - **[P]**: can run in parallel (different files, no dependency on an unfinished task)
 - **[Story]**: US1–US4 from spec.md; Setup, Foundational and Polish tasks have no story label
-- Paths: `search/…` means `backend/src/hiretitan/search/…`; tests are under `backend/tests/…`; frontend paths are under `frontend/src/…`
+- Paths: `search/…` means `backend/src/climb/search/…`; tests are under `backend/tests/…`; frontend paths are under `frontend/src/…`
 - Frontend files have no prettier config: format new code with `--no-semi --single-quote --print-width 100`.
 - After any API change run `npm run gen:api` in `frontend/` (writes `backend/openapi.json` and `frontend/src/api/schema.d.ts`) and commit both with the task.
 - Before pushing frontend work run `npm run build` in `frontend/` (its `tsc -b` catches errors `tsc --noEmit -p .` misses).

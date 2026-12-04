@@ -13,7 +13,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "workflow" / "profile"))
 from harness import jane_extraction
 
-from hiretitan.platform.runtime.domain.run_state import WaitingFor
+from climb.platform.runtime.domain.run_state import WaitingFor
 
 HIDDEN_TEXT_FIXTURES = [
     "attack-white-text.pdf",

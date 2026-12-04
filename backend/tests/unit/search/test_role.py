@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.prompts.judge_relevance.v2.checks import role_words_outside
-from hiretitan.search.domain.role import ROLE_MAX, short_role
+from climb.prompts.judge_relevance.v2.checks import role_words_outside
+from climb.search.domain.role import ROLE_MAX, short_role
 
 
 @pytest.mark.parametrize(

@@ -13,15 +13,15 @@ from uuid import UUID
 
 import pytest
 
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.infra.provider_status_repo import ProviderStatusRepo
-from hiretitan.platform.llm.port import AiUnavailable, LlmRequest, LlmResult
-from hiretitan.platform.llm.provider_status import ProviderStatusService
-from hiretitan.platform.runtime.domain.run_state import PauseReason, RunStatus, WaitingFor
-from hiretitan.platform.runtime.resume_paused import resume_paused_runs
-from hiretitan.profile.domain.content import Contact, ProfileContent
-from hiretitan.profile.infra.repos import ResumeFilesRepo, VersionsRepo
-from hiretitan.profile.workflow import nodes
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.infra.provider_status_repo import ProviderStatusRepo
+from climb.platform.llm.port import AiUnavailable, LlmRequest, LlmResult
+from climb.platform.llm.provider_status import ProviderStatusService
+from climb.platform.runtime.domain.run_state import PauseReason, RunStatus, WaitingFor
+from climb.platform.runtime.resume_paused import resume_paused_runs
+from climb.profile.domain.content import Contact, ProfileContent
+from climb.profile.infra.repos import ResumeFilesRepo, VersionsRepo
+from climb.profile.workflow import nodes
 
 sys.path.insert(0, str(Path(__file__).parent))
 from harness import Harness, jane_extraction

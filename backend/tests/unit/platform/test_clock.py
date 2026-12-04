@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from hiretitan.platform.clock import ClockPort, FakeClock, SystemClock
+from climb.platform.clock import ClockPort, FakeClock, SystemClock
 
 
 def test_fake_clock_advances_utc() -> None:

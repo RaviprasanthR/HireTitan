@@ -7,9 +7,9 @@ from datetime import date
 import pytest
 from tests.fakes.drafts_data import EXP_A, TECH_TERMS, synthetic_profile
 
-from hiretitan.drafts.domain.checks import check_length, check_text
-from hiretitan.drafts.domain.facts import drafting_facts, years_of_experience
-from hiretitan.drafts.domain.profile_view import ExperienceView
+from climb.drafts.domain.checks import check_length, check_text
+from climb.drafts.domain.facts import drafting_facts, years_of_experience
+from climb.drafts.domain.profile_view import ExperienceView
 
 TODAY = date(2026, 11, 17)
 PROFILE = synthetic_profile()

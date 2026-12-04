@@ -33,7 +33,7 @@ scan(companies: list[BoardRef]) -> ScanResult        # BoardRef = {company_id, a
 discover(careers_url: str) -> DiscoveryResult | None # vendor, board_id, live_jobs
 ```
 
-- The adapter writes `portals.yml` into HireTitan's own career-ops data folder (`<data>/career-ops/`, never the maintainer's), runs `node scan.mjs --json` with a timeout of 120 s per batch, and parses the JSON into `ScanResult {per_company: {company_id: ok(postings) | error(message)}}`.
+- The adapter writes `portals.yml` into Climb's own career-ops data folder (`<data>/career-ops/`, never the maintainer's), runs `node scan.mjs --json` with a timeout of 120 s per batch, and parses the JSON into `ScanResult {per_company: {company_id: ok(postings) | error(message)}}`.
 - A provider not in the enabled list (R2) is never written to `portals.yml`.
 - **Contract tests** (constitution V):
   - recorded `scan.mjs --json` outputs, one per enabled provider plus an error case, parse correctly;
@@ -46,7 +46,7 @@ discover(careers_url: str) -> DiscoveryResult | None # vendor, board_id, live_jo
 
 ## Prompt `judge_relevance` v1
 
-`backend/src/hiretitan/prompts/judge_relevance/v1/{system.md, user.md.j2, schema.py, meta.yaml}`, tier `fast`, `max_output_tokens` 1,200.
+`backend/src/climb/prompts/judge_relevance/v1/{system.md, user.md.j2, schema.py, meta.yaml}`, tier `fast`, `max_output_tokens` 1,200.
 
 - **Input (rendered, delimited as untrusted)**:
   - **profile card**: target roles, seniority, years, key skills (≤ 30), preferred locations, work modes. Built from the confirmed profile and preferences only.

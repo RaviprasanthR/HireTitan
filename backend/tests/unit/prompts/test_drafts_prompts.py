@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan import prompts as hiretitan_prompts
-from hiretitan.platform.llm.prompts import PromptRegistry
+from climb import prompts as climb_prompts
+from climb.platform.llm.prompts import PromptRegistry
 
-REGISTRY = PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+REGISTRY = PromptRegistry(Path(climb_prompts.__file__).parent)
 VARS = {
     "char_budget": 180,
     "job_title": "Backend Engineer",
@@ -127,7 +127,7 @@ def test_FR021_job_title_and_company_are_not_outside_a_data_block(name: str) -> 
 
 
 def test_FR021_keyword_items_that_look_like_instructions_are_dropped() -> None:
-    from hiretitan.prompts.extract_job_keywords.v1.checks import tidy
+    from climb.prompts.extract_job_keywords.v1.checks import tidy
 
     schema = REGISTRY.load("extract_job_keywords").output_schema
     raw = schema.model_validate(
@@ -155,7 +155,7 @@ def test_002m_email_schema_has_subject_and_the_parts() -> None:
 
 
 def test_002m_email_rules_reject_links_and_unknown_placeholders() -> None:
-    from hiretitan.prompts.draft_email.v1.checks import rule_errors
+    from climb.prompts.draft_email.v1.checks import rule_errors
 
     schema = REGISTRY.load("draft_email").output_schema
     bad = schema.model_validate(

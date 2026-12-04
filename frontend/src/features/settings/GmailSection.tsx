@@ -15,10 +15,10 @@ type Connection = components['schemas']['ConnectionModel']
 const REASONS: Record<string, string> = {
   denied: 'You did not allow access in Google, so nothing was connected.',
   wrong_scope:
-    'Google granted more than read-only access, so HireTitan refused it and handed it back.',
+    'Google granted more than read-only access, so Climb refused it and handed it back.',
   state: 'The sign-in took too long or did not start here. Please try again.',
   exchange_failed:
-    'HireTitan could not finish connecting. Check the client ID and secret, then try again.',
+    'Climb could not finish connecting. Check the client ID and secret, then try again.',
   same_account:
     'That is the same Gmail account as your job-search account, so nothing changed. Pick a different one.',
 }
@@ -454,7 +454,7 @@ export function GmailSection() {
           Gmail job alerts
         </h2>
         <p className="text-sm text-muted-small">
-          HireTitan can only read the job-alert emails from senders you allow.
+          Climb can only read the job-alert emails from senders you allow.
         </p>
         <p className="text-sm text-muted-small">
           It never sends, deletes or changes mail, and you can disconnect at any time.{' '}

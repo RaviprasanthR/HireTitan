@@ -12,12 +12,12 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.api.companies import SearchCompaniesApiDeps, create_companies_router
-from hiretitan.search.infra.careerops.fake import FileCareerOps
-from hiretitan.search.infra.repos import CompaniesRepo
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.api.companies import SearchCompaniesApiDeps, create_companies_router
+from climb.search.infra.careerops.fake import FileCareerOps
+from climb.search.infra.repos import CompaniesRepo
 
 NOW = datetime(2026, 11, 7, 9, tzinfo=UTC)
 BASE = "/api/v1/companies"
@@ -147,8 +147,8 @@ async def test_FR016_delete_removes_a_user_company_and_tombstones_a_built_in_one
 
 
 async def test_US2_AS1_company_row_has_contact_count_and_note_flag(env: Env) -> None:
-    from hiretitan.search.domain.contacts import ContactFields
-    from hiretitan.search.infra.repos import ContactsRepo, NotesRepo
+    from climb.search.domain.contacts import ContactFields
+    from climb.search.infra.repos import ContactsRepo, NotesRepo
 
     busy = await add(env, "Busy Co")
     await add(env, "Quiet Co")
@@ -169,7 +169,7 @@ async def test_US2_AS1_company_row_has_contact_count_and_note_flag(env: Env) -> 
 
 
 async def test_company_row_has_a_short_one_line_note_preview(env: Env) -> None:
-    from hiretitan.search.infra.repos import NotesRepo
+    from climb.search.infra.repos import NotesRepo
 
     long_note = "Spoke to HR on Monday.\n\nShe said   to apply " + "again soon " * 30
     short, long, none = (
@@ -197,8 +197,8 @@ async def test_company_row_has_a_short_one_line_note_preview(env: Env) -> None:
 async def test_companies_list_runs_a_fixed_number_of_queries(env: Env) -> None:
     from sqlalchemy import event
 
-    from hiretitan.search.domain.contacts import ContactFields
-    from hiretitan.search.infra.repos import ContactsRepo
+    from climb.search.domain.contacts import ContactFields
+    from climb.search.infra.repos import ContactsRepo
 
     engine = env.sessions.kw["bind"].sync_engine
     statements: list[str] = []
@@ -235,7 +235,7 @@ async def test_companies_list_runs_a_fixed_number_of_queries(env: Env) -> None:
 async def _job(env: Env, company: UUID, title: str, state: str) -> None:
     from datetime import date
 
-    from hiretitan.search.infra.repos import JobsRepo
+    from climb.search.infra.repos import JobsRepo
 
     async with env.sessions() as session:
         await JobsRepo(session).add(

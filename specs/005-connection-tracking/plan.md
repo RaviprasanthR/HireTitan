@@ -6,7 +6,7 @@
 
 ## Summary
 
-HireTitan records LinkedIn connection requests the person sent for a job, including requests with no note and so no draft, and follows them up in the app. (1) **Recording**: from the job page or Mikasa, with a contact picked or added. It reuses the 004 outreach recording (`sent.py`, now with an optional draft), so the job becomes inquired via connection request and Undo works as it does today. A new `connection_requests` row carries the status (Pending, Accepted, Messaged, Gave up) and its dates. (2) **Acceptances**: the mail check reads LinkedIn "accepted your invitation" emails with a fixed reader and no AI, and matches them by profile slug, then by exact name. One match marks the request Accepted. Several matches, or none, become a Home notice that asks the person. (3) **Reminders**: Home notices computed by query: "send your message?" (opens Mikasa with a LinkedIn message draft), "still waiting or give up?" after 7 days, and one stale-accepted reminder. (4) **Connections tab** in In pipeline and a section on the job page. (5) **Second Gmail account** for LinkedIn mail: `mail_connection` gains a role, the secrets file a second token, and the check reads both accounts in turn, with each one's failures kept separate.
+Climb records LinkedIn connection requests the person sent for a job, including requests with no note and so no draft, and follows them up in the app. (1) **Recording**: from the job page or Mikasa, with a contact picked or added. It reuses the 004 outreach recording (`sent.py`, now with an optional draft), so the job becomes inquired via connection request and Undo works as it does today. A new `connection_requests` row carries the status (Pending, Accepted, Messaged, Gave up) and its dates. (2) **Acceptances**: the mail check reads LinkedIn "accepted your invitation" emails with a fixed reader and no AI, and matches them by profile slug, then by exact name. One match marks the request Accepted. Several matches, or none, become a Home notice that asks the person. (3) **Reminders**: Home notices computed by query: "send your message?" (opens Mikasa with a LinkedIn message draft), "still waiting or give up?" after 7 days, and one stale-accepted reminder. (4) **Connections tab** in In pipeline and a section on the job page. (5) **Second Gmail account** for LinkedIn mail: `mail_connection` gains a role, the secrets file a second token, and the check reads both accounts in turn, with each one's failures kept separate.
 
 (6) **LinkedIn alert reader fixes** (R10): the real digest and job-suggestion layouts left company and place empty or merged two jobs into one, so both are fixed before all LinkedIn mail is read from the LinkedIn account.
 
@@ -69,7 +69,7 @@ specs/005-connection-tracking/
 ### Source Code (repository root)
 
 ```text
-backend/src/hiretitan/
+backend/src/climb/
 ├── connections/                       # NEW module
 │   ├── domain/status.py               #   state machine, reminder dates (FR-007, FR-015, FR-016)
 │   ├── domain/profiles.py             #   profile-link slug and name normalisation (R2)

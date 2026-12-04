@@ -9,11 +9,11 @@ from uuid import UUID
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.drafts.application.sent import SentError, record_sent, undo_sent
-from hiretitan.drafts.infra.models import OutreachDraftRow, OutreachRecordRow
-from hiretitan.drafts_wiring import SqlSentStore
-from hiretitan.search.infra.models import JobRow
-from hiretitan.search.infra.repos import JobsRepo
+from climb.drafts.application.sent import SentError, record_sent, undo_sent
+from climb.drafts.infra.models import OutreachDraftRow, OutreachRecordRow
+from climb.drafts_wiring import SqlSentStore
+from climb.search.infra.models import JobRow
+from climb.search.infra.repos import JobsRepo
 
 NOW = datetime(2026, 11, 28, 9, tzinfo=UTC)
 TODAY = NOW.date()

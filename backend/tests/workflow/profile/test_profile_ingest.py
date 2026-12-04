@@ -6,11 +6,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.platform.runtime.domain.run_state import PauseReason, RunStatus, WaitingFor
-from hiretitan.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
-from hiretitan.profile.domain.serialization import content_to_json
-from hiretitan.profile.infra.repos import Provenance, VersionsRepo
+from climb.platform.llm.port import AiUnavailable
+from climb.platform.runtime.domain.run_state import PauseReason, RunStatus, WaitingFor
+from climb.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
+from climb.profile.domain.serialization import content_to_json
+from climb.profile.infra.repos import Provenance, VersionsRepo
 
 sys.path.insert(0, str(Path(__file__).parent))
 from harness import jane_extraction
@@ -229,7 +229,7 @@ async def test_US3_AS3_paused_run_resumes_from_checkpoint(make_harness: Any) -> 
     run_id = await h.start(PDF)
     await h.run(run_id)
 
-    from hiretitan.platform.runtime.resume_paused import resume_paused_runs
+    from climb.platform.runtime.resume_paused import resume_paused_runs
 
     class _Queue:
         async def enqueue(self, run_id: Any, resume: Any = None) -> None:
@@ -333,7 +333,7 @@ async def test_saving_the_version_twice_creates_one_version(make_harness: Any) -
     assert review is not None
     content = {"action": "confirm", "content": review.extraction}
 
-    from hiretitan.profile.workflow.nodes import save_version
+    from climb.profile.workflow.nodes import save_version
 
     await save_version(h.deps, review_id=review.id, content_json=content["content"])
     await save_version(h.deps, review_id=review.id, content_json=content["content"])
@@ -344,8 +344,8 @@ async def test_saving_the_version_twice_creates_one_version(make_harness: Any) -
 async def test_a_confirm_that_lost_the_race_to_a_discard_creates_no_version(
     make_harness: Any,
 ) -> None:
-    from hiretitan.profile.infra.repos import ReviewsRepo
-    from hiretitan.profile.workflow.nodes import save_version
+    from climb.profile.infra.repos import ReviewsRepo
+    from climb.profile.workflow.nodes import save_version
 
     h = make_harness([jane_extraction()])
     run_id = await h.start(PDF)
@@ -376,7 +376,7 @@ async def test_discard_ends_the_run_without_a_version(make_harness: Any) -> None
 
 
 async def test_content_roundtrip_helper_is_exposed_for_the_api() -> None:
-    from hiretitan.profile.domain.serialization import content_from_json
+    from climb.profile.domain.serialization import content_from_json
 
     c = ProfileContent(contact=Contact(name="A"), skills=("Python",))
     assert content_from_json(content_to_json(c)) == c

@@ -11,9 +11,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.untrusted.mask_contacts import mask_contacts
-from hiretitan.preferences.application.service import (
+from climb.platform.clock import FakeClock
+from climb.platform.untrusted.mask_contacts import mask_contacts
+from climb.preferences.application.service import (
     PreferencesInvalid,
     get_default_country,
     get_preferences,
@@ -21,11 +21,11 @@ from hiretitan.preferences.application.service import (
     save_preferences,
     years_of_experience,
 )
-from hiretitan.preferences.domain.defaults import default_preferences
-from hiretitan.preferences.domain.model import Pay, Place, Preferences
-from hiretitan.preferences.infra.repo import PreferencesRepo
-from hiretitan.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
-from hiretitan.profile.infra.repos import VersionsRepo
+from climb.preferences.domain.defaults import default_preferences
+from climb.preferences.domain.model import Pay, Place, Preferences
+from climb.preferences.infra.repo import PreferencesRepo
+from climb.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
+from climb.profile.infra.repos import VersionsRepo
 
 
 def filled() -> Preferences:

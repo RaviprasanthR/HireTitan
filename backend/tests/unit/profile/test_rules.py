@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from hiretitan.profile.domain.content import (
+from climb.profile.domain.content import (
     Contact,
     Education,
     Experience,
     ProfileContent,
     YearMonth,
 )
-from hiretitan.profile.domain.rules import RuleError, confirm_errors
+from climb.profile.domain.rules import RuleError, confirm_errors
 
 
 def profile(**kw: Any) -> ProfileContent:
@@ -71,7 +71,7 @@ def test_experience_needs_employer_and_title() -> None:
 
 
 def test_other_entries_need_their_name() -> None:
-    from hiretitan.profile.domain.content import Certification, Project
+    from climb.profile.domain.content import Certification, Project
 
     content = profile(
         education=(Education(institution=""),),

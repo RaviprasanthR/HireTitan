@@ -14,8 +14,8 @@ import pytest
 from sqlalchemy import select
 from tests.workflow.mail.test_check import Env
 
-from hiretitan.mail.infra.models import ApplicationReadingRow, MailReadMessageRow
-from hiretitan.search.infra.models import JobRow
+from climb.mail.infra.models import ApplicationReadingRow, MailReadMessageRow
+from climb.search.infra.models import JobRow
 
 CONFIRMATIONS = Path(__file__).resolve().parents[2] / "fixtures" / "mail" / "confirmations"
 

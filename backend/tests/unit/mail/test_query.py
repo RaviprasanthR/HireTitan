@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from hiretitan.mail.domain.senders import (
+from climb.mail.domain.senders import (
     SITE_DOMAINS,
     SenderError,
     build_query,

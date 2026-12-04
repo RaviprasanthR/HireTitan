@@ -2,16 +2,16 @@
 //
 // Loaded with `node --require request_probe.cjs runner.mjs`, so it runs before any ESM import and
 // can wrap both the global `fetch` and undici's `fetch`, the two ways the pinned providers send
-// requests. One JSON line per request ({"method", "url"}) goes to HIRETITAN_PROBE_LOG.
+// requests. One JSON line per request ({"method", "url"}) goes to CLIMB_PROBE_LOG.
 //
-//   HIRETITAN_PROBE_MODE=replay (default): answer every request with 200 {} and touch no network.
-//   HIRETITAN_PROBE_MODE=live            : pass the request through (used only to record a trace).
+//   CLIMB_PROBE_MODE=replay (default): answer every request with 200 {} and touch no network.
+//   CLIMB_PROBE_MODE=live            : pass the request through (used only to record a trace).
 
 const fs = require('node:fs');
 
-const logPath = process.env.HIRETITAN_PROBE_LOG;
-const live = process.env.HIRETITAN_PROBE_MODE === 'live';
-if (!logPath) throw new Error('HIRETITAN_PROBE_LOG is not set');
+const logPath = process.env.CLIMB_PROBE_LOG;
+const live = process.env.CLIMB_PROBE_MODE === 'live';
+if (!logPath) throw new Error('CLIMB_PROBE_LOG is not set');
 
 function wrap(original) {
   return async function probedFetch(input, init) {

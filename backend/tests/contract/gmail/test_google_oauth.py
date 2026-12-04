@@ -15,9 +15,9 @@ import httpx
 import pytest
 import respx
 
-from hiretitan.mail.application.ports import MailAccessEndedError, MailUnavailableError
-from hiretitan.mail.domain.oauth import READONLY_SCOPE, code_challenge
-from hiretitan.mail.infra.google_oauth import GoogleOAuth
+from climb.mail.application.ports import MailAccessEndedError, MailUnavailableError
+from climb.mail.domain.oauth import READONLY_SCOPE, code_challenge
+from climb.mail.infra.google_oauth import GoogleOAuth
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "gmail"
 TOKEN_URL = "https://oauth2.googleapis.com/token"

@@ -726,7 +726,7 @@ export interface paths {
         put?: never;
         /**
          * Mark Sent
-         * @description The person sent this draft themselves; HireTitan only records it (004 FR-021).
+         * @description The person sent this draft themselves; Climb only records it (004 FR-021).
          */
         post: operations["mark_sent_api_v1_drafts__draft_id__sent_post"];
         delete?: never;
@@ -1171,7 +1171,7 @@ export interface paths {
         put?: never;
         /**
          * Record Message
-         * @description The person sent a LinkedIn message themselves; HireTitan only records it (005 R5).
+         * @description The person sent a LinkedIn message themselves; Climb only records it (005 R5).
          */
         post: operations["record_message_api_v1_jobs__job_id__outreach_post"];
         delete?: never;
@@ -3023,7 +3023,7 @@ export interface components {
             resume: components["schemas"]["ResumeChoiceOut"];
             /** Rounds */
             rounds: components["schemas"]["RoundOut"][];
-            source: components["schemas"]["hiretitan__search__api__interviews__SourceOut"] | null;
+            source: components["schemas"]["climb__search__api__interviews__SourceOut"] | null;
             status: components["schemas"]["InterviewStatusOut"];
         };
         /** InterviewStatusOut */
@@ -3103,7 +3103,7 @@ export interface components {
              */
             source_tag: string;
             /** Sources */
-            sources: components["schemas"]["hiretitan__search__api__models__SourceOut"][];
+            sources: components["schemas"]["climb__search__api__models__SourceOut"][];
             /** State */
             state: string;
             /** Title */
@@ -3186,7 +3186,7 @@ export interface components {
              */
             source_tag: string;
             /** Sources */
-            sources: components["schemas"]["hiretitan__search__api__models__SourceOut"][];
+            sources: components["schemas"]["climb__search__api__models__SourceOut"][];
             /** State */
             state: string;
             /** Title */
@@ -3599,7 +3599,7 @@ export interface components {
              */
             source_tag: string;
             /** Sources */
-            sources: components["schemas"]["hiretitan__search__api__models__SourceOut"][];
+            sources: components["schemas"]["climb__search__api__models__SourceOut"][];
             /** State */
             state: string;
             /** Title */
@@ -4767,7 +4767,7 @@ export interface components {
             year: number;
         };
         /** PasteIn */
-        hiretitan__assistant__api__changes__PasteIn: {
+        climb__assistant__api__changes__PasteIn: {
             /** Company */
             company?: string | null;
             /** Description */
@@ -4780,7 +4780,7 @@ export interface components {
             url: string;
         };
         /** StatusIn */
-        hiretitan__assistant__api__quick__StatusIn: {
+        climb__assistant__api__quick__StatusIn: {
             /** Job */
             job: string;
             /**
@@ -4790,7 +4790,7 @@ export interface components {
             status: "applied" | "inquired" | "not_applied" | "not_inquired";
         };
         /** SavedOut */
-        hiretitan__assistant__api__staged__SavedOut: {
+        climb__assistant__api__staged__SavedOut: {
             /** Summary */
             summary: string;
         };
@@ -4798,14 +4798,14 @@ export interface components {
          * SentIn
          * @description The answer to "Did you send it?"; an email's yes also says what it was (004 FR-022).
          */
-        hiretitan__assistant__api__staged__SentIn: {
+        climb__assistant__api__staged__SentIn: {
             /** Purpose */
             purpose?: ("application" | "question") | null;
             /** Sent */
             sent: boolean;
         };
         /** StatusIn */
-        hiretitan__connections__api__connections__StatusIn: {
+        climb__connections__api__connections__StatusIn: {
             /**
              * Status
              * @enum {string}
@@ -4813,7 +4813,7 @@ export interface components {
             status: "accepted" | "gave_up";
         };
         /** SentIn */
-        hiretitan__drafts__api__drafts__SentIn: {
+        climb__drafts__api__drafts__SentIn: {
             /**
              * Add Company
              * @default false
@@ -4828,7 +4828,7 @@ export interface components {
             sent_on?: string | null;
         };
         /** SavedOut */
-        hiretitan__preferences__api__router__SavedOut: {
+        climb__preferences__api__router__SavedOut: {
             /**
              * Saved At
              * Format: date-time
@@ -4836,7 +4836,7 @@ export interface components {
             saved_at: string;
         };
         /** ContactIn */
-        hiretitan__search__api__contacts__ContactIn: {
+        climb__search__api__contacts__ContactIn: {
             /** Confidence */
             confidence?: string | null;
             /** Email */
@@ -4856,7 +4856,7 @@ export interface components {
             role?: string | null;
         };
         /** ContactIn */
-        hiretitan__search__api__interviews__ContactIn: {
+        climb__search__api__interviews__ContactIn: {
             /** Email */
             email?: string | null;
             /** Linkedin Url */
@@ -4872,7 +4872,7 @@ export interface components {
             role?: string | null;
         };
         /** SourceOut */
-        hiretitan__search__api__interviews__SourceOut: {
+        climb__search__api__interviews__SourceOut: {
             /** Firm Name */
             firm_name: string | null;
             /**
@@ -4882,7 +4882,7 @@ export interface components {
             kind: "direct" | "hiring_firm";
         };
         /** PasteIn */
-        hiretitan__search__api__jobs__PasteIn: {
+        climb__search__api__jobs__PasteIn: {
             /** Company */
             company?: string | null;
             /**
@@ -4906,7 +4906,7 @@ export interface components {
             url: string;
         };
         /** SourceOut */
-        hiretitan__search__api__models__SourceOut: {
+        climb__search__api__models__SourceOut: {
             /** Alert Date */
             alert_date?: string | null;
             /** Kind */
@@ -5151,7 +5151,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["hiretitan__assistant__api__changes__PasteIn"];
+                "application/json": components["schemas"]["climb__assistant__api__changes__PasteIn"];
             };
         };
         responses: {
@@ -5188,7 +5188,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["hiretitan__assistant__api__quick__StatusIn"];
+                "application/json": components["schemas"]["climb__assistant__api__quick__StatusIn"];
             };
         };
         responses: {
@@ -5460,7 +5460,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["hiretitan__assistant__api__staged__SavedOut"];
+                    "application/json": components["schemas"]["climb__assistant__api__staged__SavedOut"];
                 };
             };
             /** @description Validation Error */
@@ -5485,7 +5485,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["hiretitan__assistant__api__staged__SentIn"];
+                "application/json": components["schemas"]["climb__assistant__api__staged__SentIn"];
             };
         };
         responses: {
@@ -5495,7 +5495,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["hiretitan__assistant__api__staged__SavedOut"];
+                    "application/json": components["schemas"]["climb__assistant__api__staged__SavedOut"];
                 };
             };
             /** @description Validation Error */
@@ -5818,7 +5818,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["hiretitan__search__api__contacts__ContactIn"];
+                "application/json": components["schemas"]["climb__search__api__contacts__ContactIn"];
             };
         };
         responses: {
@@ -6226,7 +6226,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["hiretitan__connections__api__connections__StatusIn"];
+                "application/json": components["schemas"]["climb__connections__api__connections__StatusIn"];
             };
         };
         responses: {
@@ -6418,7 +6418,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["hiretitan__drafts__api__drafts__SentIn"];
+                "application/json": components["schemas"]["climb__drafts__api__drafts__SentIn"];
             };
         };
         responses: {
@@ -6855,7 +6855,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["hiretitan__search__api__jobs__PasteIn"];
+                "application/json": components["schemas"]["climb__search__api__jobs__PasteIn"];
             };
         };
         responses: {
@@ -7280,7 +7280,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["hiretitan__search__api__interviews__ContactIn"];
+                "application/json": components["schemas"]["climb__search__api__interviews__ContactIn"];
             };
         };
         responses: {
@@ -8458,7 +8458,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["hiretitan__preferences__api__router__SavedOut"];
+                    "application/json": components["schemas"]["climb__preferences__api__router__SavedOut"];
                 };
             };
             /** @description Validation Error */

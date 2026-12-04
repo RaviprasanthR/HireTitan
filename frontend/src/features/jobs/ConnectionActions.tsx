@@ -8,7 +8,7 @@ import {
 } from './connectionsApi'
 
 /** The next sensible steps for one request, the same on the job page and the Connections tab
- * (005 FR-009, FR-018, FR-019). HireTitan never sends; these only note what the person did. */
+ * (005 FR-009, FR-018, FR-019). Climb never sends; these only note what the person did. */
 export function ConnectionActions({ item, now }: { item: Connection; now: number }) {
   const jobId = item.job.ref.replace(/^job:/, '')
   const undo = useUndoRecording(jobId)

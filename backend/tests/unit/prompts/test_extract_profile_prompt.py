@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.platform.untrusted.delimit import delimit
+from climb.platform.llm.prompts import PromptRegistry
+from climb.platform.untrusted.delimit import delimit
 
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 
 
 @pytest.fixture(scope="module")

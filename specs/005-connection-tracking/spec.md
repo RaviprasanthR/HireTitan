@@ -10,9 +10,9 @@
 
 ## Context
 
-Without LinkedIn Premium, a person can add a note to only a few connection requests a month. After that they send requests with no note and plan to message the person once the request is accepted. HireTitan records outreach only when Mikasa drafted it (004 FR-020 to FR-026). A request sent without a note has no draft, so it is never recorded and the follow-up is easy to forget. This feature records such requests against a job, notices when they are accepted (from LinkedIn's own emails) and reminds the person, in the app only, to send their message or to give up on a request that has waited too long.
+Without LinkedIn Premium, a person can add a note to only a few connection requests a month. After that they send requests with no note and plan to message the person once the request is accepted. Climb records outreach only when Mikasa drafted it (004 FR-020 to FR-026). A request sent without a note has no draft, so it is never recorded and the follow-up is easy to forget. This feature records such requests against a job, notices when they are accepted (from LinkedIn's own emails) and reminds the person, in the app only, to send their message or to give up on a request that has waited too long.
 
-LinkedIn notification emails often go to a different Gmail account from the one used for job search (the maintainer's case). HireTitan reads one Gmail account today (002c), so LinkedIn job alerts, LinkedIn application confirmations (004) and acceptance emails are missed in that case. This feature adds an optional second, read-only Gmail connection for LinkedIn mail.
+LinkedIn notification emails often go to a different Gmail account from the one used for job search (the maintainer's case). Climb reads one Gmail account today (002c), so LinkedIn job alerts, LinkedIn application confirmations (004) and acceptance emails are missed in that case. This feature adds an optional second, read-only Gmail connection for LinkedIn mail.
 
 ## Clarifications
 
@@ -27,7 +27,7 @@ LinkedIn notification emails often go to a different Gmail account from the one 
 
 ### User Story 1 - Record a connection request sent for a job (Priority: P1)
 
-The person finds a hiring manager for a job at Acme on LinkedIn and sends a connection request with no note. In HireTitan they open the job, choose "Record a connection request", pick the person from Acme's contacts or add them (name, role, LinkedIn profile link), and the date (today by default). The request appears on the job page and in the Connections list as Pending. They can also tell Mikasa: "I sent a connection request to Priya, the engineering manager at Acme, for the backend job."
+The person finds a hiring manager for a job at Acme on LinkedIn and sends a connection request with no note. In Climb they open the job, choose "Record a connection request", pick the person from Acme's contacts or add them (name, role, LinkedIn profile link), and the date (today by default). The request appears on the job page and in the Connections list as Pending. They can also tell Mikasa: "I sent a connection request to Priya, the engineering manager at Acme, for the backend job."
 
 **Why this priority**: Without the record nothing else works. On its own it already replaces the notes the person would otherwise keep somewhere else.
 
@@ -46,7 +46,7 @@ The person finds a hiring manager for a job at Acme on LinkedIn and sends a conn
 
 ### User Story 2 - Accepted requests are noticed from LinkedIn's emails (Priority: P1)
 
-LinkedIn emails the person when someone accepts their invitation. At the next mail check HireTitan reads that email, finds the matching Pending request by the person's profile link (or by name when there is no link) and marks it Accepted on the email's date. Home shows "Priya accepted your connection request: send your message?", which opens Mikasa with a LinkedIn message draft for that job and contact.
+LinkedIn emails the person when someone accepts their invitation. At the next mail check Climb reads that email, finds the matching Pending request by the person's profile link (or by name when there is no link) and marks it Accepted on the email's date. Home shows "Priya accepted your connection request: send your message?", which opens Mikasa with a LinkedIn message draft for that job and contact.
 
 **Why this priority**: This is the reason the feature exists: the moment to send the message is when the request is accepted, and nobody watches for it by hand.
 
@@ -111,7 +111,7 @@ The person's LinkedIn notifications go to a personal Gmail, while job alerts fro
 1. **Given** only the job-search account is connected, **When** the person opens Settings, **Then** the LinkedIn account shows "Same as job-search account" and all mail is read as today.
 2. **Given** the person connects a second Google account as the LinkedIn account, **When** a mail check runs, **Then** LinkedIn senders are read only from that account and all other senders only from the job-search account, with the same limits and no email read twice.
 3. **Given** the second account's access is revoked or refused (it needs reconnecting), **When** a mail check runs, **Then** the job-search account is still read, LinkedIn mail is not read until the person reconnects, and the check summary and Settings say that the LinkedIn account needs reconnecting. (Disconnecting it on purpose instead returns the role to "same as job-search account", FR-025.)
-4. **Given** the person connects the same Google account in both roles, **Then** HireTitan treats it as "same as job search" and keeps one connection.
+4. **Given** the person connects the same Google account in both roles, **Then** Climb treats it as "same as job search" and keeps one connection.
 5. **Given** the Google sign-in fails because the account is not allowed on the person's Google app (a testing-mode app accepts only listed test users), **Then** Settings explains in plain words how to add the account as a test user, linking the user guide.
 
 ---
@@ -136,7 +136,7 @@ The person's LinkedIn notifications go to a personal Gmail, while job alerts fro
 **Recording requests**
 
 - **FR-001**: The person MUST be able to record a LinkedIn connection request against a job, from the job page and by telling Mikasa, with the recipient (a contact of the job's company, or a new one with a name and, optionally, a role and LinkedIn profile link) and the date sent (default today, never in the future).
-- **FR-002**: Every request MUST belong to exactly one job; HireTitan MUST NOT record requests without a job.
+- **FR-002**: Every request MUST belong to exactly one job; Climb MUST NOT record requests without a job.
 - **FR-003**: Recording a request MUST NOT require a draft. A connection note Mikasa drafted and the person marked sent (004 FR-020) MUST create the same Pending request; at most one open request (Pending or Accepted) MAY exist per contact and job.
 - **FR-004**: Recording a request MUST mark the job inquired via connection request when it is not yet in the pipeline, and MUST leave a job that is already inquired or applied in its state (004 FR-023).
 - **FR-005**: A new contact created for a request MUST be added to the job's company, and adding a company that is not on the list MUST be confirmed by the person first (004 FR-024). A contact with the same name at that company MUST be offered instead of creating a second one.
@@ -150,7 +150,7 @@ The person's LinkedIn notifications go to a personal Gmail, while job alerts fro
 
 **Reading acceptances**
 
-- **FR-010**: HireTitan MUST read LinkedIn "accepted your invitation" emails during the mail check, with the same limits as other mail (only mail received since the last check, no email read twice), using a fixed reader with no AI that takes out only the person's name, headline and profile link.
+- **FR-010**: Climb MUST read LinkedIn "accepted your invitation" emails during the mail check, with the same limits as other mail (only mail received since the last check, no email read twice), using a fixed reader with no AI that takes out only the person's name, headline and profile link.
 - **FR-011**: An acceptance MUST be matched to a Pending request by LinkedIn profile link first, and by exact name (ignoring case and extra spaces) only when the contact has no link. Exactly one match MUST mark the request Accepted on the email's date and save a missing profile link on the contact. Two or more matches MUST change nothing and ask the person which request it was. No match MUST show one Home notice offering to record it as Accepted against a job the person picks, or to dismiss it; a dismissed acceptance MUST NOT be offered again.
 - **FR-012**: Only the fields in FR-010, the email's identifier and its date MAY be stored; the email body MUST NOT be kept, and no link in the email MUST be opened.
 - **FR-013**: Other LinkedIn notification emails (not job alerts, confirmations or acceptances) MUST NOT be read further; only their message id is kept so they are not read again.
@@ -160,7 +160,7 @@ The person's LinkedIn notifications go to a personal Gmail, while job alerts fro
 - **FR-014**: Home MUST show a notice for each request that became Accepted ("<name> accepted your connection request: send your message?"); opening it MUST start Mikasa with a LinkedIn message draft for that contact and job. The notice MUST stay until the person acts on it or the request leaves Accepted.
 - **FR-015**: Home MUST show a notice for each request Pending for more than 7 days, offering Keep waiting, Accepted and Gave up; Keep waiting MUST hide it for another 7 days.
 - **FR-016**: Home MUST show one further notice for a request Accepted for more than 7 days with no message recorded, offering to write the message or give up.
-- **FR-017**: Reminders MUST exist only inside HireTitan. HireTitan MUST NOT send any email, notification, LinkedIn message or connection request (constitution I).
+- **FR-017**: Reminders MUST exist only inside Climb. Climb MUST NOT send any email, notification, LinkedIn message or connection request (constitution I).
 
 **Connections list and job page**
 
@@ -196,7 +196,7 @@ The person's LinkedIn notifications go to a personal Gmail, while job alerts fro
 - **SC-004**: 100% of requests Pending for more than 7 days show a waiting notice, and none Pending for 7 days or fewer do.
 - **SC-005**: With a separate LinkedIn account, 100% of LinkedIn emails in the test set are read from it and 0 from the job-search account, and 0 non-LinkedIn emails are read from it.
 - **SC-006**: When one account fails, 100% of the other account's mail in the test set is still read.
-- **SC-007**: 0 messages, emails, notifications or connection requests are sent by HireTitan (the existing no-outbound architecture test still passes).
+- **SC-007**: 0 messages, emails, notifications or connection requests are sent by Climb (the existing no-outbound architecture test still passes).
 - **SC-008**: Every recording and status change can be undone in one action within 7 days.
 
 ## Assumptions

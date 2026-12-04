@@ -10,16 +10,16 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.search.application.ports import ProposalFacts
-from hiretitan.search.application.rules import (
+from climb.search.application.ports import ProposalFacts
+from climb.search.application.rules import (
     NoProposalError,
     RulesNotApprovedError,
     RulesService,
     RulesUnavailableError,
 )
-from hiretitan.search.domain.proposer import PlaceInput, ProposalInput
-from hiretitan.search.domain.rules import RuleItem, RulesInvalidError
-from hiretitan.search.infra.repos import RuleSetsRepo
+from climb.search.domain.proposer import PlaceInput, ProposalInput
+from climb.search.domain.rules import RuleItem, RulesInvalidError
+from climb.search.infra.repos import RuleSetsRepo
 
 T0 = datetime(2026, 11, 5, tzinfo=UTC)
 SYNONYMS = {"backend engineer": ("backend developer",)}

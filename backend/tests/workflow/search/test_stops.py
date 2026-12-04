@@ -7,10 +7,10 @@ from typing import Any
 from sqlalchemy import func, select, update
 from tests.fakes.search_env import Env, add_company, go, new_search, posting
 
-from hiretitan.platform.llm.port import AiUnavailable, RetryableLlmError
-from hiretitan.search.application.ports import ScanOk
-from hiretitan.search.infra.models import JobRow, RelevanceDecisionRow, SearchRunRow
-from hiretitan.search.infra.repos import SearchRunsRepo
+from climb.platform.llm.port import AiUnavailable, RetryableLlmError
+from climb.search.application.ports import ScanOk
+from climb.search.infra.models import JobRow, RelevanceDecisionRow, SearchRunRow
+from climb.search.infra.repos import SearchRunsRepo
 
 MESSAGE = "You exceeded your current quota, please check your plan and billing details."
 

@@ -1,6 +1,6 @@
 # Recorded career-ops output
 
-What HireTitan's `runner.mjs` printed when it read one public board for each enabled job-board
+What Climb's `runner.mjs` printed when it read one public board for each enabled job-board
 provider (T013), plus two error cases (`error_bad_board.json`: a board that does not exist;
 `error_bad_provider.json`: a provider that is not enabled). The runner calls the pinned career-ops
 v1.38.0 providers (commit `115bc9873e3d43e23883f3c8f16436617facc62c`) directly; `scan.mjs --json`

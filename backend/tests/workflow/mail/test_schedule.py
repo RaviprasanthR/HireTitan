@@ -14,15 +14,15 @@ from sqlalchemy import select, text
 from tests.fakes.mail_env import make_run
 from tests.workflow.mail.test_check import NOW, Env, set_rules, the_check
 
-from hiretitan.mail.application.ports import CheckNotReadyError
-from hiretitan.mail.infra.models import MailCheckRow
-from hiretitan.mail.infra.repos import ConnectionRepo
-from hiretitan.mail.workflow.schedule import ScheduleDeps, after_company_search, daily_tick
-from hiretitan.mail_wiring import chain_mail_after_search
-from hiretitan.platform.runtime.domain.run_state import RunStatus
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.search.domain.rules import SearchRules
-from hiretitan.search.infra.repos import SearchRunsRepo
+from climb.mail.application.ports import CheckNotReadyError
+from climb.mail.infra.models import MailCheckRow
+from climb.mail.infra.repos import ConnectionRepo
+from climb.mail.workflow.schedule import ScheduleDeps, after_company_search, daily_tick
+from climb.mail_wiring import chain_mail_after_search
+from climb.platform.runtime.domain.run_state import RunStatus
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.search.domain.rules import SearchRules
+from climb.search.infra.repos import SearchRunsRepo
 
 
 def schedule(env: Env) -> ScheduleDeps:
@@ -62,7 +62,7 @@ async def test_US5_AS1_daily_tick_does_nothing_before_24h(env: Env) -> None:
 
 
 async def test_FR021_tick_checks_soon_after_start_when_overdue(env: Env) -> None:
-    # HireTitan was off for days: the check made when it starts is the same tick
+    # Climb was off for days: the check made when it starts is the same tick
     await last_check(env, timedelta(days=4))
 
     assert await daily_tick(schedule(env)) is not None
@@ -206,9 +206,9 @@ async def test_FR021_the_mail_checks_own_end_starts_nothing(env: Env) -> None:
 async def test_FR021_a_mail_check_and_a_company_search_cannot_start_together(env: Env) -> None:
     import asyncio
 
-    from hiretitan.search.application.search import SearchAlreadyRunningError
-    from hiretitan.search.infra.repos import RuleSetsRepo
-    from hiretitan.search.infra.search_store import SearchStore
+    from climb.search.application.search import SearchAlreadyRunningError
+    from climb.search.infra.repos import RuleSetsRepo
+    from climb.search.infra.search_store import SearchStore
 
     async def company_search() -> str:
         async with env.sessions() as session:

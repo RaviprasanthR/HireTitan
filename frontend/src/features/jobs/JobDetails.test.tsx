@@ -174,7 +174,7 @@ describe('JobDetails', () => {
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent(
-      'This email contains text that looks like instructions to an AI. HireTitan ignored it.',
+      'This email contains text that looks like instructions to an AI. Climb ignored it.',
     )
     expect(alert).not.toHaveTextContent('This posting contains')
   })

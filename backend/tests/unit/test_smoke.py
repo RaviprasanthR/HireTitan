@@ -2,6 +2,6 @@
 
 
 def test_package_imports() -> None:
-    import hiretitan
+    import climb
 
-    assert hiretitan.__version__
+    assert climb.__version__

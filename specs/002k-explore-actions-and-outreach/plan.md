@@ -6,9 +6,9 @@
 
 ## Summary
 
-The Explore row keeps only **I applied** and **I inquired**. The resume choice and a renamed **Pick a date** move into the expanded row (front end only, using a `compact` form of the existing `PipelineControl`). Each job gains three actions that produce drafts the person edits and copies or downloads: a LinkedIn **connection request** (at most 200 characters), a **referral message** (polite, not pushy) and an **ATS-friendly tailored resume** (PDF and DOCX). HireTitan never sends anything.
+The Explore row keeps only **I applied** and **I inquired**. The resume choice and a renamed **Pick a date** move into the expanded row (front end only, using a `compact` form of the existing `PipelineControl`). Each job gains three actions that produce drafts the person edits and copies or downloads: a LinkedIn **connection request** (at most 200 characters), a **referral message** (polite, not pushy) and an **ATS-friendly tailored resume** (PDF and DOCX). Climb never sends anything.
 
-Approach: a new feature module `hiretitan.drafts` with three tables (migration `0021_drafts`). Each request starts a one-node workflow run (`outreach_draft` or `tailor_resume`) on the existing workflow runner, like 002's `recheck`, which reads the job's description once into bounded keywords, writes with the model chosen for that case (**fast** for keyword extraction and both messages, **strong** for the tailored resume, set in each prompt's `meta.yaml`; the eval compares both tiers for the messages), runs deterministic truthfulness and tone checks, repairs once, then falls back. Contacts and the person's own contact details never reach the AI: prompts use placeholders that HireTitan fills afterwards, keeping 002b's FR-022. Resume facts (employers, titles, dates) are copied from the profile by id; the model only rewords. Files are rendered on request with `python-docx` and `reportlab`. Decisions: [research.md](research.md).
+Approach: a new feature module `climb.drafts` with three tables (migration `0021_drafts`). Each request starts a one-node workflow run (`outreach_draft` or `tailor_resume`) on the existing workflow runner, like 002's `recheck`, which reads the job's description once into bounded keywords, writes with the model chosen for that case (**fast** for keyword extraction and both messages, **strong** for the tailored resume, set in each prompt's `meta.yaml`; the eval compares both tiers for the messages), runs deterministic truthfulness and tone checks, repairs once, then falls back. Contacts and the person's own contact details never reach the AI: prompts use placeholders that Climb fills afterwards, keeping 002b's FR-022. Resume facts (employers, titles, dates) are copied from the profile by id; the model only rewords. Files are rendered on request with `python-docx` and `reportlab`. Decisions: [research.md](research.md).
 
 ## Technical Context
 
@@ -18,7 +18,7 @@ Approach: a new feature module `hiretitan.drafts` with three tables (migration `
 
 **Storage**: PostgreSQL 16, schema `app`. New tables `job_keywords`, `outreach_drafts`, `tailored_resumes` ([data-model.md](data-model.md)); migration `0021_drafts` (parent `0020_first_rules`). No existing table changes. No stored files (PDF and DOCX are rendered on request).
 
-**Testing**: pytest + Testcontainers Postgres (repos, constraints, cascades, delete-all, API); pure domain tests for the checks, tone rules, keyword match and placeholder filling; the scripted fake LLM (`HIRETITAN_LLM=fake`) for worker tasks, repair and fallback, and a recorded-call test for privacy; render tests that read the PDF and DOCX back (`pdfplumber`, `python-docx`); Vitest + Testing Library; the Playwright job-search journey extended. Two eval sets, synthetic only. Test names follow the matrix in [contracts/rest-api.md](contracts/rest-api.md).
+**Testing**: pytest + Testcontainers Postgres (repos, constraints, cascades, delete-all, API); pure domain tests for the checks, tone rules, keyword match and placeholder filling; the scripted fake LLM (`CLIMB_LLM=fake`) for worker tasks, repair and fallback, and a recorded-call test for privacy; render tests that read the PDF and DOCX back (`pdfplumber`, `python-docx`); Vitest + Testing Library; the Playwright job-search journey extended. Two eval sets, synthetic only. Test names follow the matrix in [contracts/rest-api.md](contracts/rest-api.md).
 
 **Target Platform**: unchanged (`docker compose up`, browser on `127.0.0.1`).
 
@@ -42,7 +42,7 @@ Approach: a new feature module `hiretitan.drafts` with three tables (migration `
 
 | Principle | How this plan complies | Pre | Post |
 |---|---|---|---|
-| **I. Human in the loop, no outbound actions** | Drafts and resumes are shown, editable and only copied or downloaded by the person. No adapter can send; the no-send architecture test scans `hiretitan.drafts`. No request to LinkedIn is made. | ✅ | ✅ |
+| **I. Human in the loop, no outbound actions** | Drafts and resumes are shown, editable and only copied or downloaded by the person. No adapter can send; the no-send architecture test scans `climb.drafts`. No request to LinkedIn is made. | ✅ | ✅ |
 | **II. Truthful profile** | Only confirmed-profile facts. Drafts cite fact ids; numbers, technology terms and names outside the profile are rejected by deterministic checks (R4). Resume employers, titles and dates are copied by id, not written by the model (R5). Only profile-backed keywords may be added (R6). | ✅ | ✅ |
 | **III. Untrusted input is data** | The description is sanitized and screened, then only a tool-less fast step with a strict, bounded schema reads it (R3). Drafting and tailoring see only that structured result. Signals are stored and shown. | ✅ | ✅ |
 | **IV. Validated, versioned, provider-agnostic AI** | Four versioned prompts through the LLM port, each with its tier in `meta.yaml` (R1); schema validation, then the checks, one repair, then a defined fallback; every call logged with prompt version and model. Out of credit pauses and shows the provider's message. No cost figures. v1 prompts have eval sets ready for v2 gating (R12). | ✅ | ✅ |
@@ -79,7 +79,7 @@ backend/
 ├── pyproject.toml                               # reportlab -> runtime
 ├── .importlinter                                # drafts in layers/pure-domain; drafts-boundary;
 │                                                # drafts.workflow in contacts-stay-out-of-ai-paths
-├── src/hiretitan/
+├── src/climb/
 │   ├── drafts/
 │   │   ├── domain/
 │   │   │   ├── recipient.py                     # kind from role keywords; first name; placeholders fill
@@ -139,7 +139,7 @@ US1 (Explore row) first, alone mergeable. Then the shared drafting path with US2
 
 | Item | Why needed | Simpler alternative rejected because |
 |---|---|---|
-| New feature module `hiretitan.drafts` | Drafting is a separate capability with its own tables, prompts and endpoints; it lets the contacts contract name `drafts.workflow` as an AI path. | Putting it in `search` grows the largest module and needs a finer contacts contract. |
+| New feature module `climb.drafts` | Drafting is a separate capability with its own tables, prompts and endpoints; it lets the contacts contract name `drafts.workflow` as an AI path. | Putting it in `search` grows the largest module and needs a finer contacts contract. |
 | Three lookups in `drafts/application/ports.py` (`ProfileFactsSource`, `JobSource`, `ContactLookup`) implemented in `drafts_wiring.py` | `drafts` needs the confirmed profile, a job and a company's contacts; the import contracts let a module use another only through its application layer, and the wiring keeps `drafts` testable with plain fakes. Same pattern as 002f's `ResumeLookup` and 002i's `ProposalSource`. | Importing `profile.infra` / `search.infra` repos directly breaks the boundary contracts; copying the queries into `drafts` duplicates them. |
 | Job clean-up hook on `DELETE /jobs/{id}` (list of callables injected by wiring) | Jobs are soft-deleted, so CASCADE does not fire; `search` may not import `drafts`. | Calling drafts code from `search` breaks the module boundary; leaving rows behind breaks FR-009. |
 | One-node graphs instead of the multi-node W5/W6 in `docs/architecture.md` | The review edits the stored row afterwards, so there is no interrupt; one node keeps a retry simple. The runner still gives retries, pause and resume. | A multi-node graph with an interrupt adds checkpoints and a review state with nothing to resume. |

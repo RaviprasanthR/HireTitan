@@ -1,10 +1,10 @@
 """Constitution I: the app never sends messages, emails or applications.
 
-Two static checks over ``src/hiretitan`` (AST, so comments and strings don't count):
+Two static checks over ``src/climb`` (AST, so comments and strings don't count):
 
 * no module that can send messages is imported;
 * every HTTP or AI client is built against a host in
-  ``hiretitan.platform.security.outbound_allowlist``, and no one-shot HTTP helper
+  ``climb.platform.security.outbound_allowlist``, and no one-shot HTTP helper
   (``httpx.get``, ``urllib.request.urlopen``, ``requests``) is used at all.
 
 Each check also runs on planted sources so a broken scanner can't pass silently.
@@ -20,14 +20,14 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from hiretitan.platform.security import outbound_allowlist
-from hiretitan.platform.security.outbound_allowlist import (
+from climb.platform.security import outbound_allowlist
+from climb.platform.security.outbound_allowlist import (
     ALLOWED_HOSTS,
     OutboundHostNotAllowedError,
     allowed_base_url,
 )
 
-PACKAGE = Path(__file__).resolve().parents[2] / "src" / "hiretitan"
+PACKAGE = Path(__file__).resolve().parents[2] / "src" / "climb"
 
 SENDING_MODULES = (
     "smtplib",
@@ -447,7 +447,7 @@ JOB_SITE_HOSTS = (
 # langgraph: the check workflow (mail/workflow) is a LangGraph graph like the other workflows
 MAIL_THIRD_PARTY = frozenset(
     {
-        "hiretitan",
+        "climb",
         "sqlalchemy",
         "pydantic",
         "yaml",

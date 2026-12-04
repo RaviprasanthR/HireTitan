@@ -8,9 +8,9 @@ from uuid import UUID
 import pytest
 from pydantic import BaseModel, Field
 
-from hiretitan.actions.catalogue import EXCLUDED, Catalogue, ExcludedActionError
-from hiretitan.actions.refs import Ref, label_contact, label_round
-from hiretitan.actions.spec import (
+from climb.actions.catalogue import EXCLUDED, Catalogue, ExcludedActionError
+from climb.actions.refs import Ref, label_contact, label_round
+from climb.actions.spec import (
     ActionSpec,
     InvalidActionSpecError,
     PrivateItem,
@@ -148,7 +148,7 @@ def test_T039_tool_schemas_carry_no_noise() -> None:
     """Titles, null defaults and optional-null wrappers cost tokens on every model call."""
     import json
 
-    from hiretitan.actions.registry import build_catalogue
+    from climb.actions.registry import build_catalogue
 
     tools = build_catalogue().tool_specs()
     text = json.dumps([t.parameters for t in tools])

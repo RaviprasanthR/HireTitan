@@ -7,12 +7,12 @@ from sqlalchemy import select, text
 from tests.workflow.mail.test_ai_fallback import with_ai
 from tests.workflow.mail.test_check import Env, count, the_check
 
-from hiretitan.mail.application.ports import MessagePage
-from hiretitan.mail.infra.models import MailReadMessageRow
-from hiretitan.mail.infra.repos import SendersRepo
-from hiretitan.mail_wiring import mail_run_details
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.search.infra.models import JobRow
+from climb.mail.application.ports import MessagePage
+from climb.mail.infra.models import MailReadMessageRow
+from climb.mail.infra.repos import SendersRepo
+from climb.mail_wiring import mail_run_details
+from climb.platform.llm.fake import FakeLlm
+from climb.search.infra.models import JobRow
 
 
 async def messages(env: Env) -> list[MailReadMessageRow]:

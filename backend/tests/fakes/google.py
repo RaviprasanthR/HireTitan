@@ -6,12 +6,12 @@ import asyncio
 from dataclasses import dataclass, field
 from urllib.parse import urlencode
 
-from hiretitan.mail.application.ports import (
+from climb.mail.application.ports import (
     MailAccessEndedError,
     MailUnavailableError,
     TokenGrant,
 )
-from hiretitan.mail.domain.oauth import READONLY_SCOPE
+from climb.mail.domain.oauth import READONLY_SCOPE
 
 ACCESS = "ya29.synthetic-access-token-0001"
 REFRESH = "1//0g-synthetic-refresh-token-0002"

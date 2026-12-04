@@ -1,4 +1,4 @@
-"""T015 (R2, constitution VII): career-ops only makes the requests HireTitan has checked.
+"""T015 (R2, constitution VII): career-ops only makes the requests Climb has checked.
 
 Three layers:
 
@@ -21,15 +21,15 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from hiretitan.search.domain.vendors import ENABLED_VENDORS
-from hiretitan.search.infra.careerops.allowlist import ALLOWED_REQUESTS, violations
-from hiretitan.search.infra.careerops.boards import provider_id
+from climb.search.domain.vendors import ENABLED_VENDORS
+from climb.search.infra.careerops.allowlist import ALLOWED_REQUESTS, violations
+from climb.search.infra.careerops.boards import provider_id
 
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "careerops"
 RUNNER = (
     Path(__file__).parents[3]
     / "src"
-    / "hiretitan"
+    / "climb"
     / "search"
     / "infra"
     / "careerops"
@@ -127,9 +127,9 @@ def test_R2_careerops_requests_stay_in_allowlist(tmp_path: Path) -> None:
     env = {
         **os.environ,
         "CAREER_OPS_DIR": str(CAREER_OPS_DIR),
-        "HIRETITAN_PROBE_LOG": str(log),
-        "HIRETITAN_PROBE_MODE": "replay",
-        "HIRETITAN_BOARD_TIMEOUT_MS": "20000",
+        "CLIMB_PROBE_LOG": str(log),
+        "CLIMB_PROBE_MODE": "replay",
+        "CLIMB_BOARD_TIMEOUT_MS": "20000",
     }
     done = subprocess.run(
         ["node", "--require", str(PROBE), str(RUNNER)],

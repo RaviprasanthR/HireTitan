@@ -11,7 +11,7 @@ import pytest
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
 
-from hiretitan.profile.infra.parsing.sniff import (
+from climb.profile.infra.parsing.sniff import (
     MAX_BYTES,
     CorruptFileError,
     EncryptedFileError,

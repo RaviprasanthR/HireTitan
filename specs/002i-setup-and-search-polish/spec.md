@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description (extended the same day with US5 and US6, see Clarifications): "Four user-facing improvements to HireTitan's first-run setup and search experience, from Ravi's feedback on 2026-11-16. (1) Auto-approve the first search rules when setup completes, so Explore is ready to search at once; later changes still need approval; fix the 'Finish setup first' dead end. (2) Redesign the Search rules page in plain language: no 'Skips jobs' / 'Guides the AI' badges or origin tags. (3) The Preferences step of first-run setup is long and cramped; use the available width. (4) Explore's search progress shows '0 of 0' at the start and batch numbers; show a clear searching state from the first second and less internal detail."
+**Input**: User description (extended the same day with US5 and US6, see Clarifications): "Four user-facing improvements to Climb's first-run setup and search experience, from Ravi's feedback on 2026-11-16. (1) Auto-approve the first search rules when setup completes, so Explore is ready to search at once; later changes still need approval; fix the 'Finish setup first' dead end. (2) Redesign the Search rules page in plain language: no 'Skips jobs' / 'Guides the AI' badges or origin tags. (3) The Preferences step of first-run setup is long and cramped; use the available width. (4) Explore's search progress shows '0 of 0' at the start and batch numbers; show a clear searching state from the first second and less internal detail."
 
 ## Background
 
@@ -23,7 +23,7 @@ Ravi deleted his data, went through first-run setup again (name, resume, profile
 
 ### User Story 1 - Finish setup and search straight away (Priority: P1)
 
-A person finishes the four setup cards. HireTitan approves the search rules it proposes from their profile and preferences on its own, and Explore opens ready to search: the person sees "Search now", not "Finish setup first". The rules can be checked and changed later under Profile > Search rules.
+A person finishes the four setup cards. Climb approves the search rules it proposes from their profile and preferences on its own, and Explore opens ready to search: the person sees "Search now", not "Finish setup first". The rules can be checked and changed later under Profile > Search rules.
 
 **Why this priority**: This is the dead end that stopped Ravi. Without it, a new user finishes setup and cannot search, which breaks the main journey of the app.
 
@@ -32,9 +32,9 @@ A person finishes the four setup cards. HireTitan approves the search rules it p
 **Acceptance Scenarios**:
 
 1. **Given** a person who has confirmed their profile and saved their preferences and has never had approved search rules, **When** they press "Finish setup", **Then** the rules proposed from that profile and preferences are approved, and Explore shows "Search now" with no "Finish setup first" message.
-2. **Given** setup has just finished and the rules were approved automatically, **When** the person opens Profile > Search rules, **Then** they see the approved rules and a short note that HireTitan set them up from their profile and preferences and that they can change them.
+2. **Given** setup has just finished and the rules were approved automatically, **When** the person opens Profile > Search rules, **Then** they see the approved rules and a short note that Climb set them up from their profile and preferences and that they can change them.
 3. **Given** the person already has approved rules (for example they finished setup before), **When** setup is finished again or the preferences are saved again, **Then** the approved rules are not replaced; a change in the profile or preferences still only offers updated rules, as today.
-4. **Given** an install where setup is finished but no rules have ever been approved (for example it finished setup before this feature), **When** HireTitan next starts, **Then** the first rules are approved automatically, as in scenario 1, so Home and Explore are ready when the person opens them.
+4. **Given** an install where setup is finished but no rules have ever been approved (for example it finished setup before this feature), **When** Climb next starts, **Then** the first rules are approved automatically, as in scenario 1, so Home and Explore are ready when the person opens them.
 5. **Given** the proposed rules cannot be approved (for example they contain no job title to look for), **When** setup finishes, **Then** setup still finishes, nothing is approved, and Explore says what is missing in plain words with a link that opens Profile > Search rules.
 6. **Given** any step is still missing (no AI key, no confirmed profile, no saved preferences, no approved rules), **When** Explore has no jobs, **Then** the message names the missing step and links straight to the place where it is done, instead of "Finish setup first".
 
@@ -42,7 +42,7 @@ A person finishes the four setup cards. HireTitan approves the search rules it p
 
 ### User Story 2 - See that a search is running (Priority: P1)
 
-A person presses "Search now". From the first second the panel shows that a search is running: a moving indicator and a plain message such as "Searching your companies…". It never shows "0 of 0" or batch numbers. Once HireTitan knows how many companies it will check, the panel shows simple progress (companies checked out of the total and new jobs found so far). The Stop button stays.
+A person presses "Search now". From the first second the panel shows that a search is running: a moving indicator and a plain message such as "Searching your companies…". It never shows "0 of 0" or batch numbers. Once Climb knows how many companies it will check, the panel shows simple progress (companies checked out of the total and new jobs found so far). The Stop button stays.
 
 **Why this priority**: The current panel made Ravi think the search had found nothing and was not running. A search takes minutes, so the person needs to trust that it is working.
 
@@ -62,7 +62,7 @@ A person presses "Search now". From the first second the panel shows that a sear
 
 ### User Story 3 - Understand and change the search rules (Priority: P2)
 
-A person opens Profile > Search rules and understands at a glance which jobs HireTitan keeps and which it leaves out, in plain language, without internal labels. They can change the rules with one Edit button, and save or cancel.
+A person opens Profile > Search rules and understands at a glance which jobs Climb keeps and which it leaves out, in plain language, without internal labels. They can change the rules with one Edit button, and save or cancel.
 
 **Why this priority**: The rules decide which jobs the person sees (in the last test, almost every job was left out), so they must be easy to read and change. It comes after US1 and US2 because the app works without it, just less clearly.
 
@@ -109,7 +109,7 @@ In Explore, a person clicks a job row and it expands in place to show what the j
 **Acceptance Scenarios**:
 
 1. **Given** Explore lists jobs, **When** the person clicks a row (outside the title and the action buttons), **Then** the row expands in place to show the job's details and actions, and clicking it again collapses it.
-2. **Given** Explore lists jobs, **When** the person clicks the job title, **Then** the posting opens on its own site in a new tab, and HireTitan stays on Explore.
+2. **Given** Explore lists jobs, **When** the person clicks the job title, **Then** the posting opens on its own site in a new tab, and Climb stays on Explore.
 3. **Given** a job has more than one source link, **When** the person clicks the title, **Then** the link of the source where the job was first found opens; the other links are listed in the expanded row.
 4. **Given** a job has no link (for example a pasted job without one), **When** the person looks at the title, **Then** it is plain text, not a link.
 5. **Given** a keyboard user, **When** they tab to a row's expand control and press Enter or Space, **Then** the row expands or collapses, and the expanded state is announced.
@@ -132,7 +132,7 @@ After a search, Explore lists jobs that fit the person's area of work, tech stac
 
 1. **Given** a profile whose work is back end with Python and Go, **When** a search finds "Senior Software Engineer - Frontend", **Then** the job is left out, and the reason says it is front-end work.
 2. **Given** the same profile, **When** a search finds "Senior Software Engineer - BackEnd (Java)", **Then** the job is left out, and the reason says it needs Java, which is not among the person's skills.
-3. **Given** a job whose title alone does not show the area or stack (for example "Software Development Engineer"), **When** the job passes the free rules, **Then** HireTitan reads the posting's description from its source before the AI check, where the source allows it, and the AI decides on the description.
+3. **Given** a job whose title alone does not show the area or stack (for example "Software Development Engineer"), **When** the job passes the free rules, **Then** Climb reads the posting's description from its source before the AI check, where the source allows it, and the AI decides on the description.
 4. **Given** a job whose description cannot be read (the site does not allow it, or it fails), **When** the AI checks it, **Then** the decision is made on the title, company and place only, and the job is kept only if nothing in them points to another area or stack; its reason says the description could not be read.
 5. **Given** a profile and preferences, **When** search rules are proposed, **Then** they include the person's area of work and words to avoid in titles for clearly different areas (for example "frontend", "front end", "android", "ios", "QA" for a back-end engineer), which the person can remove.
 6. **Given** a job title that names a programming language or framework the person does not list (for example "Java Developer" for a person without Java), **When** the free rules run, **Then** the job is left out by the rules with the reason "needs <language>, which is not in your skills", unless the person also lists that language.
@@ -161,7 +161,7 @@ After a search, Explore lists jobs that fit the person's area of work, tech stac
 
 - **FR-001**: When the person finishes first-run setup and has never had approved search rules, the system MUST propose rules from the confirmed profile and saved preferences and approve them, with no extra step or click.
 - **FR-002**: The automatic approval MUST happen at most once per install (or once again after Delete all my data). If approved rules exist or have existed, the system MUST NOT approve anything on its own; a later profile or preference change still only offers updated rules for the person to save.
-- **FR-003**: An install where setup is finished but no rules were ever approved MUST get its first rules approved the same way the next time HireTitan starts (opening a page never changes data).
+- **FR-003**: An install where setup is finished but no rules were ever approved MUST get its first rules approved the same way the next time Climb starts (opening a page never changes data).
 - **FR-004**: If the proposed rules cannot be approved, setup MUST still finish, nothing is approved, and Explore MUST explain what is missing and link to Profile > Search rules.
 - **FR-005**: Automatically approved rules MUST be recorded the same way as rules the person approved (same history and version numbers), with a marker that they were set up automatically, so the Search rules page can say so.
 - **FR-006**: When Explore has no jobs because a step is missing, the message MUST name the first missing step (AI key, profile, preferences or search rules) and link to where it is done.
@@ -184,7 +184,7 @@ After a search, Explore lists jobs that fit the person's area of work, tech stac
 - **FR-017**: When the profile or preferences changed since the rules were approved, the page MUST say so and offer "Update from my profile", which opens the suggested rules in the edit view; nothing changes until Save.
 - **FR-018**: The edit view MUST offer "Start over with suggested rules", which fills the editor with the rules suggested from the current profile and preferences without saving.
 - **FR-019**: Leaving the edit view with unsaved changes MUST ask first, as other edit forms in the app do.
-- **FR-020**: When the rules were set up automatically and not changed since, the page MUST say so in one line ("HireTitan set these up from your profile and preferences. Change anything you like.").
+- **FR-020**: When the rules were set up automatically and not changed since, the page MUST say so in one line ("Climb set these up from your profile and preferences. Change anything you like.").
 
 **Preferences step (US4)**
 
@@ -233,7 +233,7 @@ After a search, Explore lists jobs that fit the person's area of work, tech stac
 - **SC-007**: In Explore, a person can see a job's details without leaving the list, and open its posting with one click on the title.
 - **SC-008**: On the new evaluation cases for a back-end Python and Go profile, at least 95% of front-end, mobile, QA and Java roles are left out, while recall on the existing relevant cases stays at 95% or higher.
 - **SC-009**: In a real search with the AI check on, at least 70% of the jobs that pass the free rules reach the AI check with a description (measured once on Ravi's company list and recorded).
-- **SC-006**: The automatic approval runs at most once per install: a test that finishes setup twice, saves preferences again and restarts HireTitan finds exactly one automatically approved rule set.
+- **SC-006**: The automatic approval runs at most once per install: a test that finishes setup twice, saves preferences again and restarts Climb finds exactly one automatically approved rule set.
 
 ## Assumptions
 

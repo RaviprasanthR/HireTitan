@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.search.application.tables_seed import load_tech_names
-from hiretitan.search.domain.tech_names import names_in, stack_skip_reason
+from climb.search.application.tables_seed import load_tech_names
+from climb.search.domain.tech_names import names_in, stack_skip_reason
 
 TABLE = load_tech_names(Path(__file__).resolve().parents[3] / "seed" / "tech_names.yaml")
 PERSON = ["Python", "Go", "Erlang", "FastAPI", "PostgreSQL", "Docker"]

@@ -11,8 +11,8 @@ import httpx
 import pytest
 import respx
 
-from hiretitan import __version__
-from hiretitan.search.infra.careers_page.fetcher import (
+from climb import __version__
+from climb.search.infra.careers_page.fetcher import (
     MAX_BODY_BYTES,
     MIN_GAP_SECONDS,
     ROBOTS_TTL_SECONDS,
@@ -274,7 +274,7 @@ async def test_FR013_user_agent_is_honest(fetcher: CareersPageFetcher) -> None:
 
         await fetcher.fetch(PAGE)
 
-    expected = f"HireTitan/{__version__} (+https://github.com/RaviprasanthR/HireTitan)"
+    expected = f"Climb/{__version__} (+https://github.com/RaviprasanthR/Climb)"
     assert user_agent() == expected
     assert robots_route.calls[0].request.headers["user-agent"] == expected
     assert page.calls[0].request.headers["user-agent"] == expected
@@ -509,6 +509,6 @@ async def test_SSRF_a_public_address_is_read_as_before(fetcher: CareersPageFetch
     ],
 )
 def test_SSRF_embedded_ipv4_is_judged_as_the_ipv4_it_hides(address: str, public: bool) -> None:
-    from hiretitan.search.infra.careers_page.fetcher import is_public_address
+    from climb.search.infra.careers_page.fetcher import is_public_address
 
     assert is_public_address(address) is public

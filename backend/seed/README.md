@@ -1,6 +1,6 @@
 # Seed data
 
-Data files the app loads on start. They are shipped with HireTitan and updated through releases.
+Data files the app loads on start. They are shipped with Climb and updated through releases.
 
 | File | Arrives in | What it holds |
 |---|---|---|

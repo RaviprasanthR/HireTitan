@@ -60,7 +60,7 @@ export function DeleteAllData() {
               Delete everything?
             </AlertDialog.Title>
             <AlertDialog.Description className="text-sm text-muted-small">
-              This cannot be undone. All your HireTitan data on this computer is erased.
+              This cannot be undone. All your Climb data on this computer is erased.
             </AlertDialog.Description>
             <div className="space-y-1">
               <label htmlFor="confirm-delete" className="block text-sm font-medium">

@@ -4,9 +4,9 @@ Decisions for [plan.md](plan.md). Each: **Decision**, **Rationale**, **Alternati
 
 ## R1. Connecting to Gmail: direct Gmail API with the person's own OAuth client (not MCP)
 
-**Decision**: HireTitan talks to the Gmail REST API itself, over `httpx`, with an OAuth 2.0 *Web application* client that the person creates in their own Google Cloud project (setup guide). Scope requested: exactly `https://www.googleapis.com/auth/gmail.readonly`. Authorization-code flow with PKCE (S256) and a random `state`; the redirect URI is the install's own callback, `http://localhost:<port>/api/v1/mail/google/callback`, shown in Settings so the person registers the exact value. The token response's `scope` must equal `gmail.readonly` (nothing more); otherwise HireTitan revokes the token at once and refuses (FR-002). The address comes from `users/me/profile`.
+**Decision**: Climb talks to the Gmail REST API itself, over `httpx`, with an OAuth 2.0 *Web application* client that the person creates in their own Google Cloud project (setup guide). Scope requested: exactly `https://www.googleapis.com/auth/gmail.readonly`. Authorization-code flow with PKCE (S256) and a random `state`; the redirect URI is the install's own callback, `http://localhost:<port>/api/v1/mail/google/callback`, shown in Settings so the person registers the exact value. The token response's `scope` must equal `gmail.readonly` (nothing more); otherwise Climb revokes the token at once and refuses (FR-002). The address comes from `users/me/profile`.
 
-**Rationale**: the worker must read mail on a schedule without any AI client open, so the reader belongs to HireTitan, not to an assistant. A direct client lets HireTitan ask for read-only access and nothing else, keeps one network boundary it can allowlist and contract-test, and needs no extra process. Each install uses its own client because Google forbids sharing one client secret across an open-source product's users, and personal apps stay in Google's "testing" mode (no verification; the person adds their own address as a test user). In testing mode Google expires refresh tokens after 7 days, which the reconnect path (FR-005) covers.
+**Rationale**: the worker must read mail on a schedule without any AI client open, so the reader belongs to Climb, not to an assistant. A direct client lets Climb ask for read-only access and nothing else, keeps one network boundary it can allowlist and contract-test, and needs no extra process. Each install uses its own client because Google forbids sharing one client secret across an open-source product's users, and personal apps stay in Google's "testing" mode (no verification; the person adds their own address as a test user). In testing mode Google expires refresh tokens after 7 days, which the reconnect path (FR-005) covers.
 
 **Alternatives considered**: a Gmail MCP server (needs Claude or another MCP client running; typically broader scopes, often including send; an extra process); Google's Python client libraries (`google-api-python-client`, `google-auth-oauthlib`: large, synchronous, and harder to keep inside the outbound allowlist); IMAP with an app password (needs full mailbox access, and the no-send test bans `imaplib`); a *Desktop* OAuth client with a loopback port (works, but a fixed web callback on the app's own port is simpler in Docker).
 
@@ -16,7 +16,7 @@ Decisions for [plan.md](plan.md). Each: **Decision**, **Rationale**, **Alternati
 
 **Decision**: a check lists messages with `GET users/me/messages?q=from:(<a> OR <b> ...) after:<epoch>&maxResults=100` (paged, at most 200 ids), where the addresses are the enabled senders and `<epoch>` is the check's start minus 24 hours. Ids already in `mail_read_messages` are skipped. Each remaining message is fetched with `GET users/me/messages/{id}?format=raw`, parsed with the standard library's `email` parser (`policy.default`), and its HTML part (else its text part) is read, then dropped (FR-016). The query string is built from the sender list only, never from free text.
 
-**Rationale**: Gmail applies the sender and date filter on its side, so HireTitan never lists or opens other mail (FR-009, SC-004); a recorded request log in the contract tests shows every request's query. `format=raw` gives one standard MIME parse path. 200 messages per check (FR-012) is about two list pages and 200 small GETs, well under Gmail's per-user quota.
+**Rationale**: Gmail applies the sender and date filter on its side, so Climb never lists or opens other mail (FR-009, SC-004); a recorded request log in the contract tests shows every request's query. `format=raw` gives one standard MIME parse path. 200 messages per check (FR-012) is about two list pages and 200 small GETs, well under Gmail's per-user quota.
 
 **Alternatives considered**: `format=full` (Gmail's JSON part tree: a second parsing path for the same content); history-based sync (`users/me/history`; needs a stored history id and still has to filter by sender; more state for no gain at this volume); Gmail push notifications (needs a public endpoint; out of scope for a localhost app).
 
@@ -65,7 +65,7 @@ Decisions for [plan.md](plan.md). Each: **Decision**, **Rationale**, **Alternati
 
 ## R7. Where the Google secrets live
 
-**Decision**: the OAuth client id and secret and the refresh token are stored in one file, `<HIRETITAN_DATA_DIR>/secrets/gmail.json`, written atomically, with owner-only permissions where the file system has them. The client id and secret may instead come from the environment (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`), which then wins. Access tokens are kept in memory only. The file is never logged, returned by the API (the API returns only "set" or "not set") or passed to the AI; the log redaction filter learns the key names. Disconnect and "Delete all my data" delete the file.
+**Decision**: the OAuth client id and secret and the refresh token are stored in one file, `<CLIMB_DATA_DIR>/secrets/gmail.json`, written atomically, with owner-only permissions where the file system has them. The client id and secret may instead come from the environment (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`), which then wins. Access tokens are kept in memory only. The file is never logged, returned by the API (the API returns only "set" or "not set") or passed to the AI; the log redaction filter learns the key names. Disconnect and "Delete all my data" delete the file.
 
 **Rationale**: constitution: secrets only from local configuration (setup wizard or environment), never in logs or prompts; the data directory is the install's local configuration and is already on the person's volume. Keeping secrets out of PostgreSQL keeps them out of database dumps.
 
@@ -81,7 +81,7 @@ Decisions for [plan.md](plan.md). Each: **Decision**, **Rationale**, **Alternati
 
 ## R9. When checks run: a periodic worker task, plus the button and Search now
 
-**Decision**: a procrastinate periodic task (`cron="7 * * * *"`, hourly) starts a check when Gmail is connected, no search is running, and the last check started more than 24 hours ago (or never). This also covers "soon after HireTitan starts" (FR-021). "Check job-alert mail" starts one at once. "Search now" starts the company search as today; when that run ends, its workflow enqueues a mail check if Gmail is connected. The window is always the 24 hours before the check starts (FR-011).
+**Decision**: a procrastinate periodic task (`cron="7 * * * *"`, hourly) starts a check when Gmail is connected, no search is running, and the last check started more than 24 hours ago (or never). This also covers "soon after Climb starts" (FR-021). "Check job-alert mail" starts one at once. "Search now" starts the company search as today; when that run ends, its workflow enqueues a mail check if Gmail is connected. The window is always the 24 hours before the check starts (FR-011).
 
 **Rationale**: procrastinate 3.10 (already used) has `App.periodic`; the hourly tick needs no new process and makes the daily check robust to restarts.
 
@@ -97,7 +97,7 @@ Decisions for [plan.md](plan.md). Each: **Decision**, **Rationale**, **Alternati
 
 ## R11. Untrusted mail and stored data
 
-**Decision**: the email body is processed in memory and discarded; stored per message: Gmail id, sender, received time, outcome (`read`, `no_jobs`, `unreadable`, `needs_ai`), jobs found, injection signals. Per job: the fields of FR-013 plus an *alert sighting* (site, link as given, alert date). Injection signals from `screen()` over the flattened text are stored on the message and copied to the jobs it yielded (FR-014; shown with the 002k wording adapted: "This email contains text that looks like instructions to an AI. HireTitan ignored it.").
+**Decision**: the email body is processed in memory and discarded; stored per message: Gmail id, sender, received time, outcome (`read`, `no_jobs`, `unreadable`, `needs_ai`), jobs found, injection signals. Per job: the fields of FR-013 plus an *alert sighting* (site, link as given, alert date). Injection signals from `screen()` over the flattened text are stored on the message and copied to the jobs it yielded (FR-014; shown with the 002k wording adapted: "This email contains text that looks like instructions to an AI. Climb ignored it.").
 
 **Rationale**: FR-016 (no bodies kept), constitution III and VIII.
 

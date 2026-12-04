@@ -1,5 +1,5 @@
 #!/bin/sh
-# HireTitan commit-msg hook: enforces the project commit format.
+# Climb commit-msg hook: enforces the project commit format.
 #
 #   [<branch> - <feature>] - If applied this commit will <change>
 #
@@ -25,7 +25,7 @@ fail() {
 }
 
 pattern='^\[[A-Za-z0-9._/-]+ - [^]]*[^] ]\] - If applied this commit will,? [a-z].{9,}$'
-echo "$subject" | grep -Eq "$pattern" || fail "subject does not match the HireTitan commit format."
+echo "$subject" | grep -Eq "$pattern" || fail "subject does not match the Climb commit format."
 
 # The <branch> part must name the branch being committed to (skipped when HEAD is detached, e.g. during a rebase).
 branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null)

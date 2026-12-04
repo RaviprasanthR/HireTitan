@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from hiretitan.profile.domain.content import (
+from climb.profile.domain.content import (
     Certification,
     Contact,
     Education,

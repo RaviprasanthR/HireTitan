@@ -1,6 +1,6 @@
 # Data model: Gmail job alerts (002c)
 
-PostgreSQL 16, schema `app`. Migration `0023_mail_alerts` (parent `0022`, from 002k; this branch is rebased on `master` after PR #18 merges). New module `hiretitan.mail` owns the `mail_*` tables; `hiretitan.search` owns `alert_sightings` and the two widened CHECKs. Secrets are not in the database ([research R7](research.md#r7-where-the-google-secrets-live)).
+PostgreSQL 16, schema `app`. Migration `0023_mail_alerts` (parent `0022`, from 002k; this branch is rebased on `master` after PR #18 merges). New module `climb.mail` owns the `mail_*` tables; `climb.search` owns `alert_sightings` and the two widened CHECKs. Secrets are not in the database ([research R7](research.md#r7-where-the-google-secrets-live)).
 
 ## mail_connection (one row at most)
 

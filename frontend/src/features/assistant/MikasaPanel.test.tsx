@@ -780,7 +780,7 @@ describe('MikasaPanel', () => {
         id: 'm2',
         seq: 2,
         author: 'mikasa',
-        text: 'I can only help with your own job search in HireTitan. Try one of the quick actions.',
+        text: 'I can only help with your own job search in Climb. Try one of the quick actions.',
         status: 'complete',
         refs: [],
         signals: [],

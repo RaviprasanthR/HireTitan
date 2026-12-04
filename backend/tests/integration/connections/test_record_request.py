@@ -10,19 +10,19 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.connections.application.requests import (
+from climb.connections.application.requests import (
     RecordedRequest,
     RequestError,
     record_request,
 )
-from hiretitan.connections.infra.models import ConnectionRequestRow
-from hiretitan.connections_wiring import SqlRequestStore
-from hiretitan.drafts.application.sent import NewContact, record_sent
-from hiretitan.drafts.infra.models import OutreachDraftRow
-from hiretitan.drafts_wiring import SqlSentStore
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.models import ContactRow, JobRow
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
+from climb.connections.infra.models import ConnectionRequestRow
+from climb.connections_wiring import SqlRequestStore
+from climb.drafts.application.sent import NewContact, record_sent
+from climb.drafts.infra.models import OutreachDraftRow
+from climb.drafts_wiring import SqlSentStore
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.models import ContactRow, JobRow
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
 
 NOW = datetime(2026, 12, 1, 9, tzinfo=UTC)
 TODAY = NOW.date()

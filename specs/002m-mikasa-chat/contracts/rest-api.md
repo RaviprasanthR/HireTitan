@@ -18,7 +18,7 @@
 | `POST /assistant/cards/{id}/cancel` | Cancel | `200 {card}` | `409 not_proposed` |
 | `POST /assistant/changes/{id}/undo` | Undo a change | `200 {change}` | `409 changed_since`, `409 not_latest`, `409 too_late`, `409 already_undone`, `409 not_undoable` |
 | `GET /assistant/suggestions` | The fixed suggested questions (FR-029): `[{key, label}]`. Added in T031c | `200` | |
-| `POST /assistant/conversations/{id}/suggestions/{key}` | Run a suggested question: its catalogue actions with fixed arguments, **no AI call**, works with no AI key; stores the person's message (the label) and HireTitan's own answer; a change gets its Undo, a risky one a card | `200 {message_id, text, refs, changes, cards}` | `404 not_found`, `409 turn_running` |
+| `POST /assistant/conversations/{id}/suggestions/{key}` | Run a suggested question: its catalogue actions with fixed arguments, **no AI call**, works with no AI key; stores the person's message (the label) and Climb's own answer; a change gets its Undo, a risky one a card | `200 {message_id, text, refs, changes, cards}` | `404 not_found`, `409 turn_running` |
 | `GET /assistant/refs/{ref}` | The person's own view of an item Mikasa named (title, subtitle, lines, link); private details included, because it goes to the browser, never to the model (R5). Added in T016 | `200 {ref, kind, title, subtitle, lines, link}` | `404 not_found` (gone, or not a ref) |
 | `POST /jobs/paste` *(changed)* | Link-only mode: `description` may be empty when `url`, `title` and `company` are given (R12) | as today | as today |
 
@@ -44,7 +44,7 @@ Closing the request stops the turn; the stored message is `stopped` (FR-002).
 
 ## Test matrix
 
-Tests are named after the requirement or scenario they check. `fake` = scripted `FakeLlm` (`HIRETITAN_LLM=fake`), `pg` = Testcontainers Postgres.
+Tests are named after the requirement or scenario they check. `fake` = scripted `FakeLlm` (`CLIMB_LLM=fake`), `pg` = Testcontainers Postgres.
 
 | Area | Test (file → names) | Kind |
 |---|---|---|

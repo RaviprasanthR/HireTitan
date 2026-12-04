@@ -15,7 +15,7 @@ from evals.mikasa import cases as C
 from evals.mikasa.runner import evaluate, render_report
 from evals.run import main
 
-from hiretitan.platform.llm.port import (
+from climb.platform.llm.port import (
     AiUnavailable,
     ConverseEvent,
     ConverseRequest,

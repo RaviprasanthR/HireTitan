@@ -6,7 +6,7 @@ import itertools
 
 import pytest
 
-from hiretitan.platform.runtime.domain.run_state import (
+from climb.platform.runtime.domain.run_state import (
     ALLOWED_TRANSITIONS,
     FINAL_STATUSES,
     IllegalTransitionError,

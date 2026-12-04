@@ -16,12 +16,12 @@ import pytest
 import respx
 from tests.contract.gmail.test_gmail_profile import fixture, make_client
 
-from hiretitan.mail.application.ports import (
+from climb.mail.application.ports import (
     MailMessageNotFoundError,
     MailUnavailableError,
 )
-from hiretitan.mail.domain.mime import UnreadableMessageError
-from hiretitan.mail.domain.senders import build_query
+from climb.mail.domain.mime import UnreadableMessageError
+from climb.mail.domain.senders import build_query
 
 LIST_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -254,7 +254,7 @@ async def test_SEC_a_403_that_means_slow_down_does_not_end_the_access(reason: st
 
 @pytest.mark.parametrize("reason", ["insufficientPermissions", "authError", "forbidden"])
 async def test_FR005_a_403_about_permission_ends_the_access(reason: str) -> None:
-    from hiretitan.mail.application.ports import MailAccessEndedError
+    from climb.mail.application.ports import MailAccessEndedError
 
     client, ended = make_client()
     with respx.mock() as router:

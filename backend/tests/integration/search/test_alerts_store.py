@@ -15,14 +15,14 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from tests.fakes.mail_env import make_run
 
-from hiretitan.mail.infra.models import MailReadMessageRow
-from hiretitan.search.application.alerts import (
+from climb.mail.infra.models import MailReadMessageRow
+from climb.search.application.alerts import (
     NO_COMPANY,
     AlertPosting,
     store_alert_postings,
 )
-from hiretitan.search.domain.rules import RuleItem, SearchRules
-from hiretitan.search.infra.models import (
+from climb.search.domain.rules import RuleItem, SearchRules
+from climb.search.infra.models import (
     AlertSightingRow,
     CompanyRow,
     JobRow,
@@ -31,8 +31,8 @@ from hiretitan.search.infra.models import (
     RelevanceDecisionRow,
     SearchRunRow,
 )
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo
-from hiretitan.search.infra.search_store import AlertSearchStore
+from climb.search.infra.repos import CompaniesRepo, JobsRepo
+from climb.search.infra.search_store import AlertSearchStore
 
 NOW = datetime(2026, 11, 18, 9, tzinfo=UTC)
 ALERT = NOW - timedelta(hours=5)

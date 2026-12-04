@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from tests.fakes.career_ops import FakeCareerOps
 
-from hiretitan.search.application.ports import (
+from climb.search.application.ports import (
     BoardRef,
     DiscoveryResult,
     Posting,

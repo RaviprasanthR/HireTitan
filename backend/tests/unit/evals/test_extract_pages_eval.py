@@ -14,9 +14,9 @@ from evals.extract_jobs_from_page.runner import (
 )
 from evals.run import main
 
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.search.infra.careers_page.parse import parse_careers_page
-from hiretitan.search.infra.careers_page.text import page_text
+from climb.platform.llm.fake import FakeLlm
+from climb.search.infra.careers_page.parse import parse_careers_page
+from climb.search.infra.careers_page.text import page_text
 
 
 def perfect() -> list[dict[str, Any]]:

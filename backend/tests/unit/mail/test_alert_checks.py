@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from hiretitan.mail.domain.alert_checks import JOBS_MAX, Proposed, accept
-from hiretitan.mail.domain.mime import Flat, Line, Link
+from climb.mail.domain.alert_checks import JOBS_MAX, Proposed, accept
+from climb.mail.domain.mime import Flat, Line, Link
 
 DATE = datetime(2026, 11, 17, 8, tzinfo=UTC)
 
@@ -263,7 +263,7 @@ def test_FR013c_a_footer_line_is_never_a_title_from_the_ai() -> None:
 
 
 def test_FR013c_boilerplate_phrases() -> None:
-    from hiretitan.mail.domain.alerts import is_boilerplate
+    from climb.mail.domain.alerts import is_boilerplate
 
     for text in (
         "This email was intended for Jane Doe",

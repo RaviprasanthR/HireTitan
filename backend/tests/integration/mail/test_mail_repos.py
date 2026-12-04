@@ -9,8 +9,8 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.mail_env import make_run
 
-from hiretitan.mail.domain.senders import SeedSender
-from hiretitan.mail.infra.repos import (
+from climb.mail.domain.senders import SeedSender
+from climb.mail.infra.repos import (
     BuiltInSenderError,
     ConnectionRepo,
     MailChecksRepo,
@@ -18,7 +18,7 @@ from hiretitan.mail.infra.repos import (
     SenderExistsError,
     SendersRepo,
 )
-from hiretitan.mail_wiring import seed_mail_senders
+from climb.mail_wiring import seed_mail_senders
 
 NOW = datetime(2026, 11, 18, 9, tzinfo=UTC)
 SEED = (
@@ -220,7 +220,7 @@ async def test_FR010_seed_loaded_at_api_start(
 async def test_FR010_delete_all_my_data_reseeds_the_alert_senders(
     db_session: AsyncSession, tmp_path: Path
 ) -> None:
-    from hiretitan.setup_wiring import SqlDeleteAllStore
+    from climb.setup_wiring import SqlDeleteAllStore
 
     seed = tmp_path / "mail_senders.yaml"
     seed.write_text("senders:\n  naukri:\n    - alerts@naukri.example.invalid\n", encoding="utf-8")

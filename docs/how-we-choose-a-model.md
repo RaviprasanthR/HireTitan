@@ -1,4 +1,4 @@
-# How we choose an AI model (with real examples from HireTitan)
+# How we choose an AI model (with real examples from Climb)
 
 This page explains, in plain words, how we decided which model reads a resume. You can reuse the same steps for any other AI task later (scoring jobs, tailoring a resume, drafting outreach).
 
@@ -29,7 +29,7 @@ Why such a mix of layouts? Different layouts break different things. A model tha
 
 Why include documents that are not resumes? Because the app must also say "no". A real user once uploaded a relieving letter and it was accepted as a profile, so we added a check and then needed a test for it. The job description is the hardest of the four: it lists skills like a resume does.
 
-Why English only? HireTitan supports English only, so the test is English only. A test should match what you promise users. We first had a Spanish resume in the set and removed it when we decided not to support other languages.
+Why English only? Climb supports English only, so the test is English only. A test should match what you promise users. We first had a Spanish resume in the set and removed it when we decided not to support other languages.
 
 ## 3. Run every candidate the same way
 
@@ -47,7 +47,7 @@ Run it from the repository root so it finds your `.env`. The runner:
 4. runs the same safety checks the app uses (the "grounding" check drops anything not found in the resume);
 5. compares the result with the answer file and writes a report to `backend/evals/reports/`.
 
-We tested two candidates: `fast` (`gpt-5.4-mini`, cheap and quick) and `strong` (`gpt-6-astra`, bigger and slower). They are called *tiers* because the app asks for a tier, not a model name, so you can swap models without touching the code (`backend/src/hiretitan/platform/llm/models.yaml`).
+We tested two candidates: `fast` (`gpt-5.4-mini`, cheap and quick) and `strong` (`gpt-6-astra`, bigger and slower). They are called *tiers* because the app asks for a tier, not a model name, so you can swap models without touching the code (`backend/src/climb/platform/llm/models.yaml`).
 
 ## 4. The numbers we look at
 
@@ -55,7 +55,7 @@ We tested two candidates: `fast` (`gpt-5.4-mini`, cheap and quick) and `strong` 
 
 These two words sound technical but the idea is simple.
 
-- **Precision** = of what the model *said*, how much was right? Low precision means it made things up. For a profile this is the dangerous one, because HireTitan must never invent experience.
+- **Precision** = of what the model *said*, how much was right? Low precision means it made things up. For a profile this is the dangerous one, because Climb must never invent experience.
 - **Recall** = of what was *really there*, how much did the model find? Low recall means it missed things.
 
 Example from our first run (prompt v1, 11 resumes), resume `tables.docx`, which really lists 9 skills:

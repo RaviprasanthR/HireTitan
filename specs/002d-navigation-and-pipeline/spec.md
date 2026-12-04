@@ -6,9 +6,9 @@
 
 **Status**: Draft
 
-**Input**: User description: "Restructure HireTitan's navigation and remove AI cost, decided by Ravi on 2026-11-11, with constitution v2.0.0 (Principle IV: no AI cost estimation, display or cap; the provider's out-of-credit/quota answer is the only spend stop). (1) Home: two tabs above the job list, Explore and In pipeline (every job the person has applied to or inquired about, replacing the Applied page). (2) A new 'I inquired' mark next to 'I applied'. (3) Preferences and Search rules become tabs inside Profile. (4) Review leaves the sidebar and shows as a notice on Home. (5) Settings keeps only the AI key status and Delete all my data. (6) Remove AI cost everywhere. Resulting sidebar: Home, Companies, Profile, Settings."
+**Input**: User description: "Restructure Climb's navigation and remove AI cost, decided by Ravi on 2026-11-11, with constitution v2.0.0 (Principle IV: no AI cost estimation, display or cap; the provider's out-of-credit/quota answer is the only spend stop). (1) Home: two tabs above the job list, Explore and In pipeline (every job the person has applied to or inquired about, replacing the Applied page). (2) A new 'I inquired' mark next to 'I applied'. (3) Preferences and Search rules become tabs inside Profile. (4) Review leaves the sidebar and shows as a notice on Home. (5) Settings keeps only the AI key status and Delete all my data. (6) Remove AI cost everywhere. Resulting sidebar: Home, Companies, Profile, Settings."
 
-Builds on features 001 (`specs/001-setup-and-profile/`), 002 (`specs/002-job-search/`) and 002b (`specs/002b-company-contacts/`). It changes where existing screens live and removes the budget machinery that constitution v2.0.0 no longer allows; it adds one new piece of data, the inquired mark. HireTitan still never sends a message, email or application.
+Builds on features 001 (`specs/001-setup-and-profile/`), 002 (`specs/002-job-search/`) and 002b (`specs/002b-company-contacts/`). It changes where existing screens live and removes the budget machinery that constitution v2.0.0 no longer allows; it adds one new piece of data, the inquired mark. Climb still never sends a message, email or application.
 
 ## Clarifications
 
@@ -21,7 +21,7 @@ Builds on features 001 (`specs/001-setup-and-profile/`), 002 (`specs/002-job-sea
 
 ### User Story 1 - One home for new jobs and my pipeline (Priority: P1)
 
-The person opens HireTitan and sees two tabs above the job list: **Explore**, with the jobs found by searches (the search panel, filters and possible duplicates stay here), and **In pipeline**, with every job they have applied to or inquired about. They switch between the two without leaving Home. The separate Applied page and its menu entry are gone; a saved link to it opens the In pipeline tab.
+The person opens Climb and sees two tabs above the job list: **Explore**, with the jobs found by searches (the search panel, filters and possible duplicates stay here), and **In pipeline**, with every job they have applied to or inquired about. They switch between the two without leaving Home. The separate Applied page and its menu entry are gone; a saved link to it opens the In pipeline tab.
 
 **Why this priority**: the job list is where the person spends most of their time; seeing new jobs and jobs already in motion in one place is the main point of the change.
 
@@ -111,11 +111,11 @@ The menu has four entries: **Home**, **Companies**, **Profile**, **Settings**. I
 
 ### User Story 6 - A calmer, flat look (Priority: P2)
 
-The whole app uses one flat dark theme: a dark navy page, a slightly lighter sidebar, white text, and one warm accent, orange, for the active menu item, links, focus and selected states. There are no gradients or glows. The sidebar shows an outline icon next to every item and a thin line on its right edge. There is no logo anywhere: the app name is plain text, HireTitan, at the top of the sidebar, and the browser tab has no icon. On the Companies page each company is a plain line with a thin divider instead of a card, with a smaller second line under the name (the company's website), a plain title-case column header, and the row action icons in their own colours. Hovering a row tints it with a soft, see-through rust. The page's buttons (Show, Import / export, Check manually, Add a company) are filled slate chips with an icon.
+The whole app uses one flat dark theme: a dark navy page, a slightly lighter sidebar, white text, and one warm accent, orange, for the active menu item, links, focus and selected states. There are no gradients or glows. The sidebar shows an outline icon next to every item and a thin line on its right edge. There is no logo anywhere: the app name is plain text, Climb, at the top of the sidebar, and the browser tab has no icon. On the Companies page each company is a plain line with a thin divider instead of a card, with a smaller second line under the name (the company's website), a plain title-case column header, and the row action icons in their own colours. Hovering a row tints it with a soft, see-through rust. The page's buttons (Show, Import / export, Check manually, Add a company) are filled slate chips with an icon.
 
 **Why this priority**: the app is used for long sessions; a calm, flat look with one accent is easier on the eyes and makes the important things (the active section, the row under the pointer) stand out.
 
-**Independent Test**: open any page: the page is flat navy, the active menu item is orange with its icon, every menu item has an icon, the name HireTitan is plain text at the top of the sidebar with no logo; on Companies the rows are lines with dividers and a second line, hovering a row shows a soft rust tint, the action icons keep their colours, the toolbar buttons are slate chips with icons; every text colour on the page and the surfaces meets the AA contrast ratio.
+**Independent Test**: open any page: the page is flat navy, the active menu item is orange with its icon, every menu item has an icon, the name Climb is plain text at the top of the sidebar with no logo; on Companies the rows are lines with dividers and a second line, hovering a row shows a soft rust tint, the action icons keep their colours, the toolbar buttons are slate chips with icons; every text colour on the page and the surfaces meets the AA contrast ratio.
 
 **Acceptance Scenarios**:
 
@@ -176,7 +176,7 @@ The whole app uses one flat dark theme: a dark navy page, a slightly lighter sid
 **Look (User Story 6)**
 
 - **FR-021**: The app MUST use one flat dark theme: no gradients or glows; a dark navy page, a slightly lighter sidebar and panels, white and muted grey text, and orange as the only accent (active menu item, links, focus ring, selected states). Every text colour MUST reach a contrast ratio of at least 4.5:1 on the page and panel colours.
-- **FR-022**: The sidebar MUST show an outline icon next to each item, highlight the current section with the accent, and have a thin divider on its right edge. The app MUST show no logo or other graphic mark anywhere (sidebar, setup screens, browser tab, README); the app name is plain text, HireTitan, at the top of the sidebar. **Change note (2026-11-15): superseded for the logo.** Ravi supplied a logo (a map pin with a necktie cut out of it). It now shows in the accent colour before the name in the sidebar and the setup header, as the browser tab icon (`frontend/public/favicon.svg`) and at the top of the README (`docs/assets/logo.svg`). The rest of FR-022 stands.
+- **FR-022**: The sidebar MUST show an outline icon next to each item, highlight the current section with the accent, and have a thin divider on its right edge. The app MUST show no logo or other graphic mark anywhere (sidebar, setup screens, browser tab, README); the app name is plain text, Climb, at the top of the sidebar. **Change note (2026-11-15): superseded for the logo.** Ravi supplied a logo (a map pin with a necktie cut out of it). It now shows in the accent colour before the name in the sidebar and the setup header, as the browser tab icon (`frontend/public/favicon.svg`) and at the top of the README (`docs/assets/logo.svg`). The rest of FR-022 stands.
 - **FR-023**: On the Companies page each company MUST be a plain line with a thin divider (not a card), with the website shown as a smaller second line under the name when the company has one, and a plain title-case column header.
 - **FR-024**: Pointing at a company row MUST tint it with a soft, see-through rust; the row action icons MUST keep their own colours (details, website, careers page, hide, edit, delete).
 - **FR-025**: The Companies toolbar buttons (Show, Import / export, Check manually, Add a company) MUST be filled slate chips, each with an icon.

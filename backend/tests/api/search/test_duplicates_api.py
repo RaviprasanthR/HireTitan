@@ -14,13 +14,13 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.resume_files import add_resume_file
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.api.duplicates import SearchDuplicatesApiDeps, create_duplicates_router
-from hiretitan.search.infra.interviews_repo import InterviewsRepo
-from hiretitan.search.infra.models import JobRow, JobSourceRow, PossibleDuplicateRow
-from hiretitan.search.infra.repos import CompaniesRepo, DuplicatesRepo, JobsRepo
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.api.duplicates import SearchDuplicatesApiDeps, create_duplicates_router
+from climb.search.infra.interviews_repo import InterviewsRepo
+from climb.search.infra.models import JobRow, JobSourceRow, PossibleDuplicateRow
+from climb.search.infra.repos import CompaniesRepo, DuplicatesRepo, JobsRepo
 
 NOW = datetime(2026, 11, 6, 9, tzinfo=UTC)
 BASE = "/api/v1/jobs/duplicates"

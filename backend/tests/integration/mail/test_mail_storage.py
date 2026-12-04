@@ -17,15 +17,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from tests.fakes.mail_env import make_job, make_run
 
-from hiretitan.mail.infra.models import (
+from climb.mail.infra.models import (
     MailCheckRow,
     MailConnectionRow,
     MailReadMessageRow,
     MailSenderRow,
 )
-from hiretitan.platform.db import create_engine as create_engine_for
-from hiretitan.platform.db import session_factory
-from hiretitan.search.infra.models import AlertSightingRow, JobSourceRow
+from climb.platform.db import create_engine as create_engine_for
+from climb.platform.db import session_factory
+from climb.search.infra.models import AlertSightingRow, JobSourceRow
 
 NOW = datetime(2026, 11, 18, 9, tzinfo=UTC)
 TABLES = {
@@ -412,7 +412,7 @@ async def test_FR026_a_check_can_end_as_failed(db_session: AsyncSession) -> None
 
 
 async def test_FR021_only_one_mail_check_can_be_active(db_session: AsyncSession) -> None:
-    from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
+    from climb.platform.runtime.infra.runs_repo import RunsRepo
 
     await RunsRepo(db_session).create("mail_check")
     with pytest.raises(IntegrityError):

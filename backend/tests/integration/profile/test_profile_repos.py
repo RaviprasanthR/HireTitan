@@ -9,9 +9,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
-from hiretitan.profile.infra.repos import (
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
+from climb.profile.infra.repos import (
     Provenance,
     ResumeFilesRepo,
     ReviewsRepo,

@@ -14,18 +14,18 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.mail_env import make_run
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionServices
-from hiretitan.assistant.application.cards import confirm_card
-from hiretitan.assistant.application.ports import ApplyOutcome, CallContext, ToolOutcome
-from hiretitan.assistant.infra.repos import ConversationsRepo, MessagesRepo
-from hiretitan.assistant_wiring import CatalogAdapter, card_units
-from hiretitan.preferences.application.service import get_preferences
-from hiretitan.preferences.infra.repo import PreferencesRepo
-from hiretitan.search.application.rules import RulesService
-from hiretitan.search.infra.repos import RuleSetsRepo
-from hiretitan.search_wiring import ProfileAndPreferencesSource
-from hiretitan.setup.infra.settings_repo import SettingsRepo
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionServices
+from climb.assistant.application.cards import confirm_card
+from climb.assistant.application.ports import ApplyOutcome, CallContext, ToolOutcome
+from climb.assistant.infra.repos import ConversationsRepo, MessagesRepo
+from climb.assistant_wiring import CatalogAdapter, card_units
+from climb.preferences.application.service import get_preferences
+from climb.preferences.infra.repo import PreferencesRepo
+from climb.search.application.rules import RulesService
+from climb.search.infra.repos import RuleSetsRepo
+from climb.search_wiring import ProfileAndPreferencesSource
+from climb.setup.infra.settings_repo import SettingsRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 

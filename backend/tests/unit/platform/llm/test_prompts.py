@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.platform.llm.prompts import PromptNotFoundError, PromptRegistry, PromptVersion
+from climb.platform.llm.prompts import PromptNotFoundError, PromptRegistry, PromptVersion
 
 SCHEMA = """
 from pydantic import BaseModel

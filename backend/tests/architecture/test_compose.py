@@ -64,7 +64,7 @@ def test_api_and_worker_start_after_migrations_and_share_the_data_volume(
         assert service["env_file"] == [".env"] or service["env_file"] == ".env"
         assert any(str(v).endswith(":/data") for v in service["volumes"])
     assert compose["services"]["migrate"]["command"][:3] == ["alembic", "upgrade", "head"]
-    assert compose["services"]["worker"]["command"] == ["python", "-m", "hiretitan.worker_main"]
+    assert compose["services"]["worker"]["command"] == ["python", "-m", "climb.worker_main"]
 
 
 def test_containers_reach_the_database_by_service_name(compose: dict[str, Any]) -> None:

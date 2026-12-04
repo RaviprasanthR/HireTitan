@@ -7,14 +7,14 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from hiretitan.platform.config.settings import Settings
+from climb.platform.config.settings import Settings
 
 ENV_VARS = (
     "OPENAI_API_KEY",
-    "HIRETITAN_DATA_DIR",
-    "HIRETITAN_HOST",
-    "HIRETITAN_PORT",
-    "HIRETITAN_LLM",
+    "CLIMB_DATA_DIR",
+    "CLIMB_HOST",
+    "CLIMB_PORT",
+    "CLIMB_LLM",
     "DATABASE_URL",
     "POSTGRES_USER",
     "POSTGRES_PASSWORD",
@@ -72,7 +72,7 @@ def test_defaults_bind_localhost() -> None:
 
 def test_reads_dotenv_file(tmp_path: Path) -> None:
     env_file = tmp_path / ".env"
-    env_file.write_text("OPENAI_API_KEY=sk-from-file\nHIRETITAN_LLM=fake\nHIRETITAN_PORT=9000\n")
+    env_file.write_text("OPENAI_API_KEY=sk-from-file\nCLIMB_LLM=fake\nCLIMB_PORT=9000\n")
     settings = Settings(_env_file=env_file)  # type: ignore[call-arg]
     assert settings.openai_api_key is not None
     assert settings.openai_api_key.get_secret_value() == "sk-from-file"
@@ -82,8 +82,8 @@ def test_reads_dotenv_file(tmp_path: Path) -> None:
 
 def test_environment_overrides_dotenv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     env_file = tmp_path / ".env"
-    env_file.write_text("HIRETITAN_LLM=openai\n")
-    monkeypatch.setenv("HIRETITAN_LLM", "fake")
+    env_file.write_text("CLIMB_LLM=openai\n")
+    monkeypatch.setenv("CLIMB_LLM", "fake")
     assert Settings(_env_file=env_file).llm == "fake"  # type: ignore[call-arg]
 
 
@@ -112,4 +112,4 @@ def test_explicit_database_url_wins() -> None:
 
 def test_unknown_llm_mode_rejected() -> None:
     with pytest.raises(ValidationError):
-        load(HIRETITAN_LLM="anthropic")
+        load(CLIMB_LLM="anthropic")

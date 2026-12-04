@@ -12,14 +12,14 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
-from hiretitan.search.api.pipeline import PipelineApiDeps, create_pipeline_router
-from hiretitan.search.infra.interviews_repo import InterviewsRepo
-from hiretitan.search.infra.repos import CompaniesRepo, JobsRepo
-from hiretitan.search_wiring import SqlResumeLookup
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
+from climb.search.api.pipeline import PipelineApiDeps, create_pipeline_router
+from climb.search.infra.interviews_repo import InterviewsRepo
+from climb.search.infra.repos import CompaniesRepo, JobsRepo
+from climb.search_wiring import SqlResumeLookup
 
 NOW = datetime(2026, 11, 6, 9, tzinfo=UTC)
 TODAY = date(2026, 11, 6)
@@ -302,7 +302,7 @@ async def test_explore_list_has_no_interview(env: Env) -> None:
 
 
 async def test_004_FR017_rows_carry_the_channel_and_source_tag(env: Env) -> None:
-    from hiretitan.search.domain.job_state import JobState
+    from climb.search.domain.job_state import JobState
 
     job_id = await add_job(env, "Applied on LinkedIn", state="applied")
     await add_job(env, "Found by a search", state="inquired")

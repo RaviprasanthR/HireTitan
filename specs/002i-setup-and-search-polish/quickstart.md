@@ -15,7 +15,7 @@ How to check the feature by hand once it is built. Automated tests are listed in
 1. Settings → Delete all my data → type `DELETE`.
 2. Go through setup with a synthetic resume: name, resume, review, preferences, **Finish setup**.
 3. Expect Explore (Home → Explore) to show **Search now**, not "Finish setup first".
-4. Profile → Search rules: approved rules and the line "HireTitan set these up from your profile and preferences. Change anything you like."
+4. Profile → Search rules: approved rules and the line "Climb set these up from your profile and preferences. Change anything you like."
 5. Restart the API (`docker compose restart api`): still one approved rule set (the version number has not changed).
 
 Existing install that finished setup without rules (Ravi's state on 2026-11-16): rebuild the stack; after the API starts, Search rules shows approved rules.
@@ -43,7 +43,7 @@ Run setup again (Delete all) at 1280 × 800: the Preferences step shows the grou
 ## 5. Explore rows (US5)
 
 1. Explore: click a row → details open under it; click again → closed.
-2. Click a title → the posting opens in a new tab; HireTitan stays on Explore.
+2. Click a title → the posting opens in a new tab; Climb stays on Explore.
 3. Tab to a row's expand button, press Enter → it opens; the screen reader says "expanded".
 
 ## 6. Relevant jobs only (US6)

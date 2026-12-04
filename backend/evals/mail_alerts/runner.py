@@ -17,10 +17,10 @@ from typing import Any, Final
 
 import yaml
 
-from hiretitan.mail.domain.alerts import AlertJob
-from hiretitan.mail.domain.mime import flatten_message
-from hiretitan.mail.domain.readers import READERS, read_alert
-from hiretitan.mail.domain.senders import site_for_address
+from climb.mail.domain.alerts import AlertJob
+from climb.mail.domain.mime import flatten_message
+from climb.mail.domain.readers import READERS, read_alert
+from climb.mail.domain.senders import site_for_address
 
 FIXTURES: Final = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mail"
 JOB_RECALL_MIN: Final = 0.95

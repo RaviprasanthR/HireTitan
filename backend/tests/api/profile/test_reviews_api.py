@@ -16,14 +16,14 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "workflow" / "profile"))
 from harness import Harness, jane_extraction
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.runtime.api import create_runs_router
-from hiretitan.platform.runtime.domain.run_state import RunStatus, WaitingFor
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.profile.api.resumes import ProfileApiDeps
-from hiretitan.profile.api.reviews import create_reviews_router
-from hiretitan.profile.infra.repos import ReviewsRepo, VersionsRepo
+from climb.api_main import create_app
+from climb.platform.config.settings import Settings
+from climb.platform.runtime.api import create_runs_router
+from climb.platform.runtime.domain.run_state import RunStatus, WaitingFor
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.profile.api.resumes import ProfileApiDeps
+from climb.profile.api.reviews import create_reviews_router
+from climb.profile.infra.repos import ReviewsRepo, VersionsRepo
 
 PDF = "synthetic-mid-2page.pdf"
 
@@ -183,7 +183,7 @@ async def test_confirm_twice_is_a_conflict(env: Env) -> None:
 
 
 async def test_FR014_discard_leaves_current_unchanged(env: Env) -> None:
-    from hiretitan.profile.domain.content import Contact, ProfileContent
+    from climb.profile.domain.content import Contact, ProfileContent
 
     async with env.h.sessions() as session:
         current = await VersionsRepo(session).create_version(
@@ -217,7 +217,7 @@ async def test_discarding_twice_is_a_conflict(env: Env) -> None:
 
 
 async def test_review_detail_includes_the_version_it_is_compared_to(env: Env) -> None:
-    from hiretitan.profile.domain.content import Contact, ProfileContent
+    from climb.profile.domain.content import Contact, ProfileContent
 
     async with env.h.sessions() as session:
         await VersionsRepo(session).create_version(

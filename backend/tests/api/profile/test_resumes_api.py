@@ -13,13 +13,13 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.runtime.domain.run_state import RunStatus
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.platform.storage.local import LocalFileStorage
-from hiretitan.profile.api.resumes import ProfileApiDeps, create_resumes_router
-from hiretitan.profile.infra.repos import Provenance, ResumeFilesRepo, ReviewsRepo
+from climb.api_main import create_app
+from climb.platform.config.settings import Settings
+from climb.platform.runtime.domain.run_state import RunStatus
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.platform.storage.local import LocalFileStorage
+from climb.profile.api.resumes import ProfileApiDeps, create_resumes_router
+from climb.profile.infra.repos import Provenance, ResumeFilesRepo, ReviewsRepo
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "resumes"
 MAX_BYTES = 5_242_880
@@ -161,7 +161,7 @@ async def open_review(env: Env) -> tuple[UUID, UUID]:
             run.id,
             RunStatus.awaiting_review,
             waiting_for=__import__(
-                "hiretitan.platform.runtime.domain.run_state", fromlist=["WaitingFor"]
+                "climb.platform.runtime.domain.run_state", fromlist=["WaitingFor"]
             ).WaitingFor.profile_review,
         )
         review = await ReviewsRepo(session).create(

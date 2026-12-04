@@ -10,11 +10,11 @@ from pydantic import BaseModel, SecretStr
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.platform.llm.infra.provider_status_repo import ProviderStatusRepo
-from hiretitan.platform.llm.models import ModelCatalog
-from hiretitan.platform.llm.openai_adapter import OpenAiAdapter
-from hiretitan.platform.llm.port import AiUnavailable, LlmRequest, RenderedPrompt
-from hiretitan.platform.llm.provider_status import ProviderStatusService
+from climb.platform.llm.infra.provider_status_repo import ProviderStatusRepo
+from climb.platform.llm.models import ModelCatalog
+from climb.platform.llm.openai_adapter import OpenAiAdapter
+from climb.platform.llm.port import AiUnavailable, LlmRequest, RenderedPrompt
+from climb.platform.llm.provider_status import ProviderStatusService
 
 SECRET = "sk-test-very-secret-key"
 
@@ -147,7 +147,7 @@ async def test_status_never_contains_key(sessions: async_sessionmaker[AsyncSessi
 
 
 def test_check_provider_key_is_a_registered_queue_task() -> None:
-    from hiretitan.platform.runtime.procrastinate import CHECK_PROVIDER_KEY_TASK, create_runtime
+    from climb.platform.runtime.procrastinate import CHECK_PROVIDER_KEY_TASK, create_runtime
 
     runtime = create_runtime("postgresql+psycopg://u:p@localhost/db")
     assert CHECK_PROVIDER_KEY_TASK in runtime.app.tasks

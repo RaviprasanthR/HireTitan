@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hiretitan.mail.domain.confirmations.cut import cut
+from climb.mail.domain.confirmations.cut import cut
 
 WORKABLE = [
     "Acme",

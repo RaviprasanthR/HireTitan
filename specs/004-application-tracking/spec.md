@@ -6,11 +6,11 @@
 
 **Status**: Draft
 
-**Input**: User description: "HireTitan is a centralised job-search organiser, so it should know about every application wherever it happened. Read application confirmation emails (LinkedIn, Wellfound, Workable and others) and mark the job applied in In pipeline, creating it when it is not known yet; recommendations stay job alerts. Only job fields are kept, never the person's application data. Mikasa asks whether a draft she made was sent and records it: an email marks the job applied via email, a LinkedIn message or connection request records an inquiry with its channel and the contact it was addressed to (picked from the company's contacts or added). HireTitan never sends anything."
+**Input**: User description: "Climb is a centralised job-search organiser, so it should know about every application wherever it happened. Read application confirmation emails (LinkedIn, Wellfound, Workable and others) and mark the job applied in In pipeline, creating it when it is not known yet; recommendations stay job alerts. Only job fields are kept, never the person's application data. Mikasa asks whether a draft she made was sent and records it: an email marks the job applied via email, a LinkedIn message or connection request records an inquiry with its channel and the contact it was addressed to (picked from the company's contacts or added). Climb never sends anything."
 
 ## Context
 
-HireTitan already reads job-alert emails from Gmail (feature 002c) and puts the jobs in Explore. Its Gmail connection was built to be shared so that application-update mail could be read later without a second connection (002c FR-006). People apply on many platforms (LinkedIn Easy Apply, Wellfound, company career sites run by applicant tracking systems such as Workable), and each sends a confirmation email. Today those applications reach HireTitan only if the person marks them by hand. This feature closes that gap: confirmations become applied jobs in In pipeline, and outreach the person sends after Mikasa drafts it is recorded on the job.
+Climb already reads job-alert emails from Gmail (feature 002c) and puts the jobs in Explore. Its Gmail connection was built to be shared so that application-update mail could be read later without a second connection (002c FR-006). People apply on many platforms (LinkedIn Easy Apply, Wellfound, company career sites run by applicant tracking systems such as Workable), and each sends a confirmation email. Today those applications reach Climb only if the person marks them by hand. This feature closes that gap: confirmations become applied jobs in In pipeline, and outreach the person sends after Mikasa drafts it is recorded on the job.
 
 ## Clarifications
 
@@ -27,7 +27,7 @@ HireTitan already reads job-alert emails from Gmail (feature 002c) and puts the 
 
 ### User Story 1 - Confirmation emails from known platforms mark jobs applied (Priority: P1)
 
-The person applies to a job on LinkedIn. LinkedIn emails them "Jane, your application was sent to Acme". At the next mail check HireTitan reads that email, finds the job (or creates it) and shows it in In pipeline as applied on the date in the email, with LinkedIn as the source. The same works for Wellfound and for company career sites run by Workable.
+The person applies to a job on LinkedIn. LinkedIn emails them "Jane, your application was sent to Acme". At the next mail check Climb reads that email, finds the job (or creates it) and shows it in In pipeline as applied on the date in the email, with LinkedIn as the source. The same works for Wellfound and for company career sites run by Workable.
 
 **Why this priority**: This is the core promise: the In pipeline list reflects every application without manual work. Known formats cover most applications and need no AI, so they cost nothing.
 
@@ -35,7 +35,7 @@ The person applies to a job on LinkedIn. LinkedIn emails them "Jane, your applic
 
 **Acceptance Scenarios**:
 
-1. **Given** a LinkedIn confirmation "Jane, your application was sent to Acme" for "Software Engineer", "Acme · India (Remote)", "Applied on November 27, 2026", and no such job in HireTitan, **When** a mail check runs, **Then** a job "Software Engineer at Acme" is added straight to In pipeline as applied on 27 November 2026, source LinkedIn, marked as added from a confirmation email, with Undo.
+1. **Given** a LinkedIn confirmation "Jane, your application was sent to Acme" for "Software Engineer", "Acme · India (Remote)", "Applied on November 27, 2026", and no such job in Climb, **When** a mail check runs, **Then** a job "Software Engineer at Acme" is added straight to In pipeline as applied on 27 November 2026, source LinkedIn, marked as added from a confirmation email, with Undo.
 2. **Given** the same confirmation and a job "Software Engineer at Acme" already in Explore, **When** a mail check runs, **Then** that job moves to In pipeline as applied on 27 November 2026; no second job is created.
 3. **Given** a Wellfound confirmation "Application to Acme successfully submitted" for "Senior Engineer — Trading Systems", "Acme · Tampa · Remote", "₹1500-2500K", "You applied today", **When** a mail check runs, **Then** the job is applied on the email's received date, with the full title including the dash, the place "Tampa · Remote", and the salary text kept as a note on the job.
 4. **Given** a Workable confirmation "Thanks for applying to Acme" with "Your application for the Backend Engineer job was submitted successfully" followed by the person's name, email, resume file name and answers about salary and notice period, **When** a mail check runs, **Then** the job "Backend Engineer at Acme" is applied, source the company site (via Workable), and none of the name, email, resume file name or answers is stored anywhere.
@@ -46,7 +46,7 @@ The person applies to a job on LinkedIn. LinkedIn emails them "Jane, your applic
 
 ### User Story 2 - Unknown confirmation formats and recommendations are told apart (Priority: P2)
 
-Some confirmations come from platforms with no fixed reader (another applicant tracking system, a smaller job board). Some emails from the same senders are recommendations ("could be a strong match for you, apply now"), not applications. HireTitan must tell them apart: only a real confirmation marks a job applied; a recommendation is a job alert and goes to Explore; anything uncertain never marks a job applied.
+Some confirmations come from platforms with no fixed reader (another applicant tracking system, a smaller job board). Some emails from the same senders are recommendations ("could be a strong match for you, apply now"), not applications. Climb must tell them apart: only a real confirmation marks a job applied; a recommendation is a job alert and goes to Explore; anything uncertain never marks a job applied.
 
 **Why this priority**: Recording an application the person never made puts a false fact in their pipeline. Reading unknown formats widens coverage, but never at the cost of correctness.
 
@@ -98,7 +98,7 @@ After Mikasa drafts a LinkedIn message or a connection request, the person press
 
 ### User Story 5 - A pasted job link is read when the site allows it (Priority: P3)
 
-The person pastes a job link (in Mikasa or the "Add a job" dialog). When the link points to a source HireTitan may read (a public applicant-tracking job board such as Greenhouse, Lever, Ashby or Workable, or a company's own careers page), HireTitan reads the posting and fills in the title, company, place and description. When it may not or cannot read it (LinkedIn, Naukri, Indeed, Wellfound and other sites whose terms forbid it, a page that needs sign-in, a page that fails or has no job in it), it says it could not read the link and asks the person to paste the job description.
+The person pastes a job link (in Mikasa or the "Add a job" dialog). When the link points to a source Climb may read (a public applicant-tracking job board such as Greenhouse, Lever, Ashby or Workable, or a company's own careers page), Climb reads the posting and fills in the title, company, place and description. When it may not or cannot read it (LinkedIn, Naukri, Indeed, Wellfound and other sites whose terms forbid it, a page that needs sign-in, a page that fails or has no job in it), it says it could not read the link and asks the person to paste the job description.
 
 **Why this priority**: It saves typing for links to company and ATS pages, but the paste path already works for every site, so it is a convenience.
 
@@ -106,16 +106,16 @@ The person pastes a job link (in Mikasa or the "Add a job" dialog). When the lin
 
 **Acceptance Scenarios**:
 
-1. **Given** a link to a public ATS posting, **When** the person pastes it, **Then** HireTitan reads the posting and shows the title, company, place and description for the person to add, treating the page text as untrusted.
-2. **Given** a LinkedIn, Naukri, Indeed or Wellfound job link, **When** the person pastes it, **Then** HireTitan makes no request to that site and replies "I can't read links from <site>. Paste the job description and I'll add it." with the paste option.
-3. **Given** a company careers page and no AI key, **When** the person pastes it, **Then** HireTitan asks for the description instead of reading it; with a key, the AI reads the page and the job is shown to add.
-4. **Given** a company careers page that refuses automated reading, needs sign-in, fails or contains no job, **When** the person pastes it, **Then** HireTitan says it could not read the link and asks for the description; the link is kept so it can be saved with the pasted job.
+1. **Given** a link to a public ATS posting, **When** the person pastes it, **Then** Climb reads the posting and shows the title, company, place and description for the person to add, treating the page text as untrusted.
+2. **Given** a LinkedIn, Naukri, Indeed or Wellfound job link, **When** the person pastes it, **Then** Climb makes no request to that site and replies "I can't read links from <site>. Paste the job description and I'll add it." with the paste option.
+3. **Given** a company careers page and no AI key, **When** the person pastes it, **Then** Climb asks for the description instead of reading it; with a key, the AI reads the page and the job is shown to add.
+4. **Given** a company careers page that refuses automated reading, needs sign-in, fails or contains no job, **When** the person pastes it, **Then** Climb says it could not read the link and asks for the description; the link is kept so it can be saved with the pasted job.
 
 ---
 
 ### Edge Cases
 
-- **Same job, several sources**: an Easy Apply confirmation for a job HireTitan found in an alert: matched by the platform's job id when the link has one, otherwise by company plus a very similar title; a weak match is offered as a possible duplicate (002c FR-023) instead of being merged silently.
+- **Same job, several sources**: an Easy Apply confirmation for a job Climb found in an alert: matched by the platform's job id when the link has one, otherwise by company plus a very similar title; a weak match is offered as a possible duplicate (002c FR-023) instead of being merged silently.
 - **Two jobs could match**: two open jobs at the same company with similar titles: the confirmation does not pick one; the summary asks the person which job it was (or to add it as new).
 - **Confirmation for a hidden or skipped job**: the job moves to In pipeline as applied; the person applied, so the rules no longer apply to it.
 - **Confirmation for a deleted job**: the job is created again in In pipeline from the confirmation.
@@ -135,8 +135,8 @@ The person pastes a job link (in Mikasa or the "Add a job" dialog). When the lin
 
 **Reading confirmations**
 
-- **FR-001**: HireTitan MUST read application confirmation emails through the existing Gmail connection (002c), with read-only access and no new permission.
-- **FR-002**: HireTitan MUST ship a built-in list of confirmation senders covering at least LinkedIn (`jobs-noreply@linkedin.com`), Wellfound (`team@hi.wellfound.com`) and Workable (`noreply@candidates.workablemail.com`); the person MUST be able to switch each off and add their own sender addresses.
+- **FR-001**: Climb MUST read application confirmation emails through the existing Gmail connection (002c), with read-only access and no new permission.
+- **FR-002**: Climb MUST ship a built-in list of confirmation senders covering at least LinkedIn (`jobs-noreply@linkedin.com`), Wellfound (`team@hi.wellfound.com`) and Workable (`noreply@candidates.workablemail.com`); the person MUST be able to switch each off and add their own sender addresses.
 - **FR-003**: Confirmations MUST be read in the same mail check as job alerts, with the same limits (only mail received since the last check, at most 200 emails per check, no email read twice).
 - **FR-004**: Each built-in confirmation sender MUST have a fixed reader that needs no AI and takes out the company, the job title, the place (when given), the applied date and the platform job link or identifier (when given).
 - **FR-005**: When an email gives no applied date, or says "today", the email's received date MUST be used.
@@ -149,7 +149,7 @@ The person pastes a job link (in Mikasa or the "Add a job" dialog). When the lin
 
 - **FR-010**: Only job fields (company, title, place, applied date, platform, job link or identifier, salary text) and the email's identifier, sender and date MAY be stored; the email body MUST NOT be kept after reading (002c FR-016).
 - **FR-011**: The person's own application data that a confirmation repeats (name, email address, phone, resume file name, answers to screening questions such as salary or notice period) MUST NOT be stored and MUST NOT be sent to an AI; before any AI call the text after the job heading lines MUST be cut, and the existing private-value checks MUST confirm no such value is in the request.
-- **FR-012**: HireTitan MUST NOT open any link in a confirmation (such as "View my application" or "Withdraw this application").
+- **FR-012**: Climb MUST NOT open any link in a confirmation (such as "View my application" or "Withdraw this application").
 
 **Updating the pipeline**
 
@@ -159,14 +159,14 @@ The person pastes a job link (in Mikasa or the "Add a job" dialog). When the lin
 - **FR-016**: Every change made from a confirmation MUST have an Undo that stays available for 7 days, and MUST be listed in the check summary with the job and what changed.
 - **FR-016a**: When a mail check adds or moves applications, Home MUST show a notice with how many ("3 applications added from email") that opens the check summary with each change and its Undo; the notice MUST stay until the person opens it.
 - **FR-017**: Each applied job MUST show how the person applied: the platform (LinkedIn, Wellfound, Indeed, a company site and its tracking system) or email; the In pipeline source column MUST show it.
-- **FR-017a**: In the Explore and In pipeline tables, each source tag (LinkedIn, Wellfound, Indeed, Naukri, other job sites, a company site and its tracking system, email alert, email, pasted by the person, HireTitan search) MUST have its own colour from the app's theme, the same in both tables and on the job page; the source name MUST always be shown as text (colour is never the only signal), and every tag MUST meet the theme's contrast rules (the theme is dark only).
+- **FR-017a**: In the Explore and In pipeline tables, each source tag (LinkedIn, Wellfound, Indeed, Naukri, other job sites, a company site and its tracking system, email alert, email, pasted by the person, Climb search) MUST have its own colour from the app's theme, the same in both tables and on the job page; the source name MUST always be shown as text (colour is never the only signal), and every tag MUST meet the theme's contrast rules (the theme is dark only).
 - **FR-018**: Salary text found in a confirmation MAY be stored as text on the job and shown on the job page; it MUST NOT be interpreted as numbers.
 - **FR-019**: Jobs created from confirmations MUST NOT go through the search rules or the AI relevance check (the person already applied).
 
 **Recording outreach with Mikasa**
 
 - **FR-020**: Every email, LinkedIn message or connection request draft Mikasa shows MUST have a "Mark as sent" button under it. Mikasa MUST NOT ask right after showing the draft; if the draft is still unmarked when the person comes back to that job or opens a new conversation, she MUST ask once whether they sent it, and MUST NOT ask about that draft again after any answer. In the chat she asks as her own message with only **Yes** and **Not yet**, and while the question waits the chat offers nothing else; the quick actions are also her message in the chat, hidden while the person types (Ravi, 2026-11-28). Amended 2026-11-29 (Ravi) for a draft written from a pasted post in the chat: under the draft she offers **Edit**, **Write another** and **Looks good**; only then save or discard; after a save she asks "Did you send it?" at once (Yes records it, so the job moves to In pipeline as applied via email (an email's Yes is the application; a question can be marked on the job page) or inquired; Not yet keeps it in Explore and she asks once more later). The truthfulness checks treat the job's summary, must-haves and keywords as the job, so a draft may name what the job asks for but never claim it.
-- **FR-021**: HireTitan MUST NOT send, post or submit anything; recording only states that the person sent it themselves.
+- **FR-021**: Climb MUST NOT send, post or submit anything; recording only states that the person sent it themselves.
 - **FR-022**: Recording a sent email MUST mark the job applied via email when the email was an application, and inquired via email when it was a referral request or a question to a recruiter, on today's date or the date the person gives; Mikasa MUST decide from the draft's kind and ask the person when it is unclear.
 - **FR-023**: Recording a sent LinkedIn message or connection request MUST mark the job inquired with that channel, unless it is already applied, in which case the job keeps its state and the outreach is added to its history.
 - **FR-024**: For LinkedIn outreach, Mikasa MUST ask whom it went to: when the company is on the list she MUST offer its contacts by ref; otherwise, or when the person names someone else, she MUST ask for the name and, optionally, the role and LinkedIn profile link, and add the contact to the company before linking it to the job. Adding a company that is not on the list MUST be confirmed by the person first.
@@ -175,11 +175,11 @@ The person pastes a job link (in Mikasa or the "Add a job" dialog). When the lin
 
 **Reading a pasted job link**
 
-- **FR-027**: When the person pastes a job link, HireTitan MUST read it only if it points to a permitted source: a public applicant-tracking job board or a company's own careers page (constitution VII), honouring robots.txt, with conservative rate limits and an honest client name.
-- **FR-028**: HireTitan MUST NOT request pages from LinkedIn, Naukri, Indeed, Wellfound, Cutshort or other sites whose terms forbid automated reading; for those, and for any link that cannot be read (refused, sign-in needed, error, no job found), it MUST say it could not read the link and ask the person to paste the job description, keeping the link for the pasted job.
+- **FR-027**: When the person pastes a job link, Climb MUST read it only if it points to a permitted source: a public applicant-tracking job board or a company's own careers page (constitution VII), honouring robots.txt, with conservative rate limits and an honest client name.
+- **FR-028**: Climb MUST NOT request pages from LinkedIn, Naukri, Indeed, Wellfound, Cutshort or other sites whose terms forbid automated reading; for those, and for any link that cannot be read (refused, sign-in needed, error, no job found), it MUST say it could not read the link and ask the person to paste the job description, keeping the link for the pasted job.
 - **FR-027a**: Links to public applicant-tracking job boards MUST be read through their public job data with no AI call; a company careers page MUST be read by the AI (the existing page reader, quarantined) only when an AI key is set and the AI is available, and otherwise the person MUST be asked to paste the description.
-- **FR-028a**: Before reading a pasted link, and again at every redirect, HireTitan MUST refuse it when it is not a plain web address (only `http` and `https`), points to the person's own machine or local network (localhost, private or link-local addresses, including names that resolve to them), carries a user name or password, or redirects more than 3 times or to a forbidden site; the person MUST be told the link was not read and why, in plain words.
-- **FR-028b**: Reading a link MUST be bounded (at most 10 seconds and 2 MB, web page or text content only); HireTitan MUST NOT run scripts, download files, send cookies or credentials, or follow links found inside the page.
+- **FR-028a**: Before reading a pasted link, and again at every redirect, Climb MUST refuse it when it is not a plain web address (only `http` and `https`), points to the person's own machine or local network (localhost, private or link-local addresses, including names that resolve to them), carries a user name or password, or redirects more than 3 times or to a forbidden site; the person MUST be told the link was not read and why, in plain words.
+- **FR-028b**: Reading a link MUST be bounded (at most 10 seconds and 2 MB, web page or text content only); Climb MUST NOT run scripts, download files, send cookies or credentials, or follow links found inside the page.
 - **FR-028c**: Links shown to the person (a pasted link, a job's posting link, a link from an email) MUST show their real domain and open only as plain web links in a new tab; a link whose shown text names a different domain from where it points MUST be flagged as suspicious.
 - **FR-029**: Text read from a link MUST be treated as untrusted (sanitised, delimited, screened); the job MUST be shown to the person to add, not added silently.
 
@@ -200,7 +200,7 @@ The person pastes a job link (in Mikasa or the "Add a job" dialog). When the lin
 - **SC-002**: 0 recommendation or alert emails in the test set (at least 20, including emails from confirmation senders) mark a job applied.
 - **SC-003**: 0 of the person's own application values (name, email, phone, resume file name, screening answers) appear in any stored record or AI request across the test set.
 - **SC-004**: At least 90% of unknown-format confirmations in the AI eval set are classified "confirmation" with correct job fields, and 0 recommendations are classified "confirmation".
-- **SC-005**: A confirmation for a job already in HireTitan never creates a second job when the platform job identifier or posting link matches (0 duplicates across the test set).
+- **SC-005**: A confirmation for a job already in Climb never creates a second job when the platform job identifier or posting link matches (0 duplicates across the test set).
 - **SC-006**: Recording a sent draft with Mikasa takes at most two answers from the person (yes, and the contact for LinkedIn outreach) in at least 90% of eval conversations.
 - **SC-007**: Every change made from a confirmation or a recording can be undone in one action (within 7 days for confirmation changes).
 - **SC-008**: 0 requests are made to forbidden job sites across the test set of pasted links, and 100% of unreadable links end with the "paste the job description" prompt.

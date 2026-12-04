@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.mail.infra.fake_gmail import FakeGmail
+from climb.mail.infra.fake_gmail import FakeGmail
 
 EML = Path(__file__).resolve().parents[2] / "fixtures" / "mail" / "eml"
 
@@ -102,11 +102,11 @@ async def _no_publish(name: str, data: dict[str, object]) -> None:
 
 
 def test_FR001_wiring_picks_the_scripted_mailbox_when_asked(mailbox: Path) -> None:
-    from hiretitan.mail_wiring import build_reader
-    from hiretitan.platform.config.settings import Settings
+    from climb.mail_wiring import build_reader
+    from climb.platform.config.settings import Settings
 
     reader = build_reader(
-        Settings(_env_file=None, HIRETITAN_MAIL="fake", HIRETITAN_FAKE_GMAIL_DIR=str(mailbox)),  # type: ignore[call-arg]
+        Settings(_env_file=None, CLIMB_MAIL="fake", CLIMB_FAKE_GMAIL_DIR=str(mailbox)),  # type: ignore[call-arg]
         None,  # type: ignore[arg-type]  (a scripted mailbox never touches the database)
         _no_publish,
     )
@@ -115,12 +115,12 @@ def test_FR001_wiring_picks_the_scripted_mailbox_when_asked(mailbox: Path) -> No
 
 
 def test_FR001_a_scripted_mailbox_needs_its_folder() -> None:
-    from hiretitan.mail_wiring import build_reader
-    from hiretitan.platform.config.settings import Settings
+    from climb.mail_wiring import build_reader
+    from climb.platform.config.settings import Settings
 
-    with pytest.raises(ValueError, match="HIRETITAN_FAKE_GMAIL_DIR"):
+    with pytest.raises(ValueError, match="CLIMB_FAKE_GMAIL_DIR"):
         build_reader(
-            Settings(_env_file=None, HIRETITAN_MAIL="fake"),  # type: ignore[call-arg]
+            Settings(_env_file=None, CLIMB_MAIL="fake"),  # type: ignore[call-arg]
             None,  # type: ignore[arg-type]
             _no_publish,
         )

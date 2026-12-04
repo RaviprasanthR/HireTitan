@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type APIRequestContext } from '@playwright/test'
 
-// Feature 002c quickstart: connect Gmail (the scripted Google of HIRETITAN_MAIL=fake), check the
+// Feature 002c quickstart: connect Gmail (the scripted Google of CLIMB_MAIL=fake), check the
 // job-alert mail, see the alert jobs with their site, a posting two alerts mention shown once,
 // restore a job the rules left out, disconnect. The mailbox holds synthetic alerts from
 // backend/tests/fixtures/mail, re-dated to the last hour so the 24-hour check reads them.

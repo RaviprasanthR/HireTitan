@@ -11,9 +11,9 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 
-from hiretitan.mail.domain.mime import _flatten_html, flatten_message
-from hiretitan.mail.domain.readers import read_alert
-from hiretitan.mail.workflow.check import read_email
+from climb.mail.domain.mime import _flatten_html, flatten_message
+from climb.mail.domain.readers import read_alert
+from climb.mail.workflow.check import read_email
 
 ALERTS = Path(__file__).resolve().parents[2] / "fixtures" / "mail" / "alerts"
 WHEN = datetime(2026, 11, 17, 2, 30, tzinfo=UTC)

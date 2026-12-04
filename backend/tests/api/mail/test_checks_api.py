@@ -19,19 +19,19 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.mail_env import make_run
 
-from hiretitan.api_main import create_app
-from hiretitan.mail.api.checks import MailChecksApiDeps, create_checks_router
-from hiretitan.mail.infra.models import MailReadMessageRow
-from hiretitan.mail.infra.repos import ConnectionRepo, MailChecksRepo
-from hiretitan.mail_wiring import SqlCheckRuns, mail_run_details
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
-from hiretitan.search.api.runs import SearchRunsApiDeps, create_search_runs_router
-from hiretitan.search.application.synonyms_seed import load_title_synonyms
-from hiretitan.search.infra.models import AlertSightingRow
-from hiretitan.search.infra.repos import JobsRepo, RuleSetsRepo
-from hiretitan.search_wiring import ProfileAndPreferencesSource
+from climb.api_main import create_app
+from climb.mail.api.checks import MailChecksApiDeps, create_checks_router
+from climb.mail.infra.models import MailReadMessageRow
+from climb.mail.infra.repos import ConnectionRepo, MailChecksRepo
+from climb.mail_wiring import SqlCheckRuns, mail_run_details
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
+from climb.search.api.runs import SearchRunsApiDeps, create_search_runs_router
+from climb.search.application.synonyms_seed import load_title_synonyms
+from climb.search.infra.models import AlertSightingRow
+from climb.search.infra.repos import JobsRepo, RuleSetsRepo
+from climb.search_wiring import ProfileAndPreferencesSource
 
 SEED = Path(__file__).resolve().parents[3] / "seed" / "title_synonyms.yaml"
 NOW = datetime(2026, 11, 18, 9, tzinfo=UTC)

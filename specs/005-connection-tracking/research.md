@@ -48,7 +48,7 @@
 
 ## R7. Google testing-mode refusal
 
-- **Finding**: when the Google app is in testing mode and the account is not a listed test user, Google shows its own "access blocked" page and may not redirect back. HireTitan cannot always detect it.
+- **Finding**: when the Google app is in testing mode and the account is not a listed test user, Google shows its own "access blocked" page and may not redirect back. Climb cannot always detect it.
 - **Decision**: the LinkedIn account's Connect button shows, before sign-in, one line: "If Google blocks the sign-in, add this account as a test user of your Google app", linking the user guide section. A callback that does come back with `error=access_denied` shows the same help (FR-026).
 
 ## R8. Home notices

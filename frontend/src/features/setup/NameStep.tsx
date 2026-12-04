@@ -47,7 +47,7 @@ export function NameStep({
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Welcome to HireTitan</h1>
+        <h1 className="text-2xl font-semibold">Welcome to Climb</h1>
         <p className="text-sm text-muted-small">
           Your own job-search assistant. Everything stays on this computer.
         </p>

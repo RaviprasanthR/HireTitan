@@ -1,4 +1,4 @@
-# Specification Quality Checklist: UI redesign to the HireTitan design system
+# Specification Quality Checklist: UI redesign to the Climb design system
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-11-25

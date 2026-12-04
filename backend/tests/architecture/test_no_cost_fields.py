@@ -1,4 +1,4 @@
-"""Feature 002d: HireTitan has no AI cost, budget or spend anywhere (SC-003, SC-004)."""
+"""Feature 002d: Climb has no AI cost, budget or spend anywhere (SC-003, SC-004)."""
 
 from __future__ import annotations
 

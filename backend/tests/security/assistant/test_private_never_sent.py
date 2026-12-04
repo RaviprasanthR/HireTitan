@@ -16,21 +16,21 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.assistant.application.turn import DoneEvent, TurnDeps, begin, run_turn
-from hiretitan.assistant.infra.repos import ConversationsRepo
-from hiretitan.assistant.infra.turn_store import SqlTurnStore
-from hiretitan.assistant_wiring import CatalogAdapter
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.port import TextDelta, ToolCall
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.profile.infra.repos import ResumeFilesRepo
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.interviews_repo import InterviewsRepo
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo, NotesRepo
+from climb.actions.registry import build_catalogue
+from climb.assistant.application.turn import DoneEvent, TurnDeps, begin, run_turn
+from climb.assistant.infra.repos import ConversationsRepo
+from climb.assistant.infra.turn_store import SqlTurnStore
+from climb.assistant_wiring import CatalogAdapter
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.port import TextDelta, ToolCall
+from climb.platform.llm.prompts import PromptRegistry
+from climb.profile.infra.repos import ResumeFilesRepo
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.interviews_repo import InterviewsRepo
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo, NotesRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 PLANTED = (
     "Zebulon Quarrington",
     "zebulon.private@example.invalid",

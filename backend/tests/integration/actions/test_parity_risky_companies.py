@@ -15,24 +15,24 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.career_ops import FakeCareerOps
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionServices
-from hiretitan.assistant.application.cards import confirm_card
-from hiretitan.assistant.application.ports import ApplyOutcome, CallContext, ToolOutcome
-from hiretitan.assistant.infra.repos import ConversationsRepo, MessagesRepo
-from hiretitan.assistant_wiring import CatalogAdapter, card_units
-from hiretitan.profile.infra.repos import ResumeFilesRepo
-from hiretitan.search.application.ports import DiscoveryResult
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.interviews_repo import InterviewsRepo
-from hiretitan.search.infra.models import (
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionServices
+from climb.assistant.application.cards import confirm_card
+from climb.assistant.application.ports import ApplyOutcome, CallContext, ToolOutcome
+from climb.assistant.infra.repos import ConversationsRepo, MessagesRepo
+from climb.assistant_wiring import CatalogAdapter, card_units
+from climb.profile.infra.repos import ResumeFilesRepo
+from climb.search.application.ports import DiscoveryResult
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.interviews_repo import InterviewsRepo
+from climb.search.infra.models import (
     CompanyRow,
     ContactRow,
     InterviewQuestionRow,
     InterviewRoundRow,
     PipelineDetailsRow,
 )
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 PRIVATE = ("Zebulon", "zeb@example.invalid", "Ottoline", "secret-question-41", "cv-file-55.pdf")

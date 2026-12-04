@@ -18,28 +18,28 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.actions.cards import describe
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.api_main import create_app
-from hiretitan.assistant.api.conversations import create_conversations_router
-from hiretitan.assistant.api.deps import AssistantApiDeps
-from hiretitan.assistant.api.refs import create_refs_router
-from hiretitan.assistant.api.status import create_status_router
-from hiretitan.assistant.api.turns import create_turns_router
-from hiretitan.assistant.application.ports import AssistantStatus
-from hiretitan.assistant.application.turn import TurnDeps
-from hiretitan.assistant.infra.repos import ConversationsRepo
-from hiretitan.assistant.infra.turn_store import SqlTurnStore
-from hiretitan.assistant_wiring import CatalogAdapter, card_units, paste_into, undo_units
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.port import TextDelta, ToolCall
-from hiretitan.platform.llm.prompts import PromptRegistry
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
+from climb.actions.cards import describe
+from climb.actions.registry import build_catalogue
+from climb.api_main import create_app
+from climb.assistant.api.conversations import create_conversations_router
+from climb.assistant.api.deps import AssistantApiDeps
+from climb.assistant.api.refs import create_refs_router
+from climb.assistant.api.status import create_status_router
+from climb.assistant.api.turns import create_turns_router
+from climb.assistant.application.ports import AssistantStatus
+from climb.assistant.application.turn import TurnDeps
+from climb.assistant.infra.repos import ConversationsRepo
+from climb.assistant.infra.turn_store import SqlTurnStore
+from climb.assistant_wiring import CatalogAdapter, card_units, paste_into, undo_units
+from climb.platform.config.settings import Settings
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.port import TextDelta, ToolCall
+from climb.platform.llm.prompts import PromptRegistry
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo, JobsRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 
 
 class NoClaims:

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from hiretitan.mail.application.ports import SinkCounts
-from hiretitan.mail.workflow.check import MESSAGES_MAX
-from hiretitan.search.application.alerts import AlertCounts
+from climb.mail.application.ports import SinkCounts
+from climb.mail.workflow.check import MESSAGES_MAX
+from climb.search.application.alerts import AlertCounts
 
 
 @pytest.mark.parametrize(

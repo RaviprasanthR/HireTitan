@@ -75,7 +75,7 @@ No `NEEDS CLARIFICATION` remains in the plan. Each item below is a design choice
 
 ## R9. Keeping contacts away from the AI
 
-- **Decision**: three layers. (1) An import-linter contract: `hiretitan.search.workflow`, `hiretitan.prompts` and `hiretitan.platform.llm` may not import the contacts, sheet-import, or notes modules. (2) A security test runs a search with the scripted fake LLM while contacts and notes exist, and asserts none of their strings appear in any recorded request. (3) A test adds a `contacts` field to a seed file and expects the loader's existing "unknown field" rejection.
+- **Decision**: three layers. (1) An import-linter contract: `climb.search.workflow`, `climb.prompts` and `climb.platform.llm` may not import the contacts, sheet-import, or notes modules. (2) A security test runs a search with the scripted fake LLM while contacts and notes exist, and asserts none of their strings appear in any recorded request. (3) A test adds a `contacts` field to a seed file and expects the loader's existing "unknown field" rejection.
 - **Rationale**: the rule is easy to break by accident later (someone adds "company notes" to a prompt). A lint failure catches it before any test run.
 
 ## R10. The page: where the data shows

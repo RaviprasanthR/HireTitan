@@ -16,11 +16,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "workflow" / "profile"))
 from harness import Harness
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.runtime.domain.run_state import RunStatus
-from hiretitan.profile.api.resumes import ProfileApiDeps
-from hiretitan.profile.api.reviews import create_reviews_router
+from climb.api_main import create_app
+from climb.platform.config.settings import Settings
+from climb.platform.runtime.domain.run_state import RunStatus
+from climb.profile.api.resumes import ProfileApiDeps
+from climb.profile.api.reviews import create_reviews_router
 
 URL = "/api/v1/profile/reviews/manual"
 
@@ -93,7 +93,7 @@ async def test_FR041_cancel_active_run_then_open_manual_review(env: Env) -> None
 async def test_a_running_import_gives_a_conflict_even_with_cancel(
     env: Env, sessions: async_sessionmaker[AsyncSession]
 ) -> None:
-    from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
+    from climb.platform.runtime.infra.runs_repo import RunsRepo
 
     uploaded = await env.h.start("synthetic-mid-2page.pdf")
     async with sessions() as session:

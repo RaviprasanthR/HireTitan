@@ -19,22 +19,22 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.actions.catalogue import Catalogue
-from hiretitan.actions.refs import Ref
-from hiretitan.actions.spec import ActionContext, ActionError, ActionSpec, Applied
-from hiretitan.assistant.application.cards import (
+from climb.actions.catalogue import Catalogue
+from climb.actions.refs import Ref
+from climb.actions.spec import ActionContext, ActionError, ActionSpec, Applied
+from climb.assistant.application.cards import (
     CardFailedError,
     CardInvalidError,
     CardRefusedError,
     cancel_card,
     confirm_card,
 )
-from hiretitan.assistant.application.ports import CallContext, ToolOutcome
-from hiretitan.assistant.infra.models import CardRow, ChangeRow
-from hiretitan.assistant.infra.repos import ConversationsRepo, MessagesRepo
-from hiretitan.assistant_wiring import CatalogAdapter, card_units
-from hiretitan.search.infra.models import CompanyRow
-from hiretitan.search.infra.repos import CompaniesRepo
+from climb.assistant.application.ports import CallContext, ToolOutcome
+from climb.assistant.infra.models import CardRow, ChangeRow
+from climb.assistant.infra.repos import ConversationsRepo, MessagesRepo
+from climb.assistant_wiring import CatalogAdapter, card_units
+from climb.search.infra.models import CompanyRow
+from climb.search.infra.repos import CompaniesRepo
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 queued: list[str] = []
@@ -170,7 +170,7 @@ async def test_US2_AS4_risky_needs_confirm(world: World) -> None:
     outcome = await world.propose(company=f"company:{acme}")
 
     assert outcome.card is not None
-    assert outcome.card.summary == "Clear the city of: Acme"  # written by HireTitan, not the AI
+    assert outcome.card.summary == "Clear the city of: Acme"  # written by Climb, not the AI
     assert outcome.payload["note"].startswith("Nothing has changed yet")
     assert await world.city(acme) == "Pune"  # nothing changed
 

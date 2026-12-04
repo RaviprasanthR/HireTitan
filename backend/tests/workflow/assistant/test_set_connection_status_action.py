@@ -12,19 +12,19 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.integration.connections.test_record_request import record
 from tests.workflow.assistant.test_record_connection_action import NOW, PROMPTS, NoClaims, world
 
-from hiretitan.actions.jobs import JobArgs, get_job
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.actions.spec import ActionContext, ReadResult
-from hiretitan.assistant.application.changes import undo_change
-from hiretitan.assistant.application.turn import TurnDeps, begin, run_turn
-from hiretitan.assistant.infra.models import ChangeRow
-from hiretitan.assistant.infra.repos import ConversationsRepo
-from hiretitan.assistant.infra.turn_store import SqlTurnStore
-from hiretitan.assistant_wiring import CatalogAdapter, undo_units
-from hiretitan.connections.infra.models import ConnectionRequestRow
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.port import TextDelta, ToolCall
-from hiretitan.platform.llm.prompts import PromptRegistry
+from climb.actions.jobs import JobArgs, get_job
+from climb.actions.registry import build_catalogue
+from climb.actions.spec import ActionContext, ReadResult
+from climb.assistant.application.changes import undo_change
+from climb.assistant.application.turn import TurnDeps, begin, run_turn
+from climb.assistant.infra.models import ChangeRow
+from climb.assistant.infra.repos import ConversationsRepo
+from climb.assistant.infra.turn_store import SqlTurnStore
+from climb.assistant_wiring import CatalogAdapter, undo_units
+from climb.connections.infra.models import ConnectionRequestRow
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.port import TextDelta, ToolCall
+from climb.platform.llm.prompts import PromptRegistry
 
 
 def test_the_action_is_registered() -> None:

@@ -22,11 +22,11 @@ describe('copy', () => {
 
   it('test_FR029_honest_copy_unchanged', () => {
     const lines: Record<string, string[]> = {
-      'features/drafts/ActOnJob.tsx': ['HireTitan never sends anything.'],
+      'features/drafts/ActOnJob.tsx': ['Climb never sends anything.'],
       'features/drafts/DraftPanel.tsx': [
-        'HireTitan never sends this. Copy it and send it yourself.',
+        'Climb never sends this. Copy it and send it yourself.',
       ],
-      'features/drafts/TailoredResumePage.tsx': ['HireTitan never sends your resume anywhere.'],
+      'features/drafts/TailoredResumePage.tsx': ['Climb never sends your resume anywhere.'],
       'features/settings/SettingsPage.tsx': [
         'Everything here stays on this computer. Nothing is sent anywhere except to the AI',
       ],

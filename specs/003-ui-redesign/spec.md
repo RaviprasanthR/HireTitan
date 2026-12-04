@@ -1,4 +1,4 @@
-# Feature Specification: UI redesign to the HireTitan design system
+# Feature Specification: UI redesign to the Climb design system
 
 **Feature Branch**: `003-ui-redesign` (cut from the `002m-mikasa-chat` tip; its PR merges after 002m's)
 
@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "003-ui-redesign: Redesign the HireTitan app UI to the approved design system in DESIGN.md (repo root), cut from the 002m-mikasa-chat tip. Scope (Ravi, 2026-11-25): system + P0/P1. One flat lavender accent (orange retired, no gradients or glows), a graphite neutral ramp with three text roles, five stage colours used identically everywhere, Geist plus Geist Mono for figures, one card / button / link / tab / table / chip system, named transitions only. P0: Profile and Settings reachable on phones (bottom tab bar below 768px) and no sideways overflow (tables become stacked cards below 768px). P1: the job title link always opens the HireTitan job page with an explicit 'Open posting' external action; 'Check again' split into 'Re-check fit' and 'Test key'; Profile page shows the confirmed profile with 'Update from a new resume' as secondary; colour literals lifted into tokens; no transition-all or width animation; contrast at least 4.5:1 for all text. Also the generated-look fixes from the Hallmark/Impeccable/Unslop reviews: no uppercase tracked labels, no middle-dot meta strings, no side stripes, no card in card, no duplicate donut charts (one stacked stage bar), Mikasa button and avatar flat. Preserve routes, API contracts, backend, handlers, test ids and every user journey. Redesign screen by screen in the order DESIGN.md lists, each verified with screenshots at 1440, 820 and 390. Out of scope: job detail restructure (single save), Mikasa dialog focus fixes, Explore bulk actions, persistent filters."
+**Input**: User description: "003-ui-redesign: Redesign the Climb app UI to the approved design system in DESIGN.md (repo root), cut from the 002m-mikasa-chat tip. Scope (Ravi, 2026-11-25): system + P0/P1. One flat lavender accent (orange retired, no gradients or glows), a graphite neutral ramp with three text roles, five stage colours used identically everywhere, Geist plus Geist Mono for figures, one card / button / link / tab / table / chip system, named transitions only. P0: Profile and Settings reachable on phones (bottom tab bar below 768px) and no sideways overflow (tables become stacked cards below 768px). P1: the job title link always opens the Climb job page with an explicit 'Open posting' external action; 'Check again' split into 'Re-check fit' and 'Test key'; Profile page shows the confirmed profile with 'Update from a new resume' as secondary; colour literals lifted into tokens; no transition-all or width animation; contrast at least 4.5:1 for all text. Also the generated-look fixes from the Hallmark/Impeccable/Unslop reviews: no uppercase tracked labels, no middle-dot meta strings, no side stripes, no card in card, no duplicate donut charts (one stacked stage bar), Mikasa button and avatar flat. Preserve routes, API contracts, backend, handlers, test ids and every user journey. Redesign screen by screen in the order DESIGN.md lists, each verified with screenshots at 1440, 820 and 390. Out of scope: job detail restructure (single save), Mikasa dialog focus fixes, Explore bulk actions, persistent filters."
 
 **Source material**: `DESIGN.md` (the approved visual system, binding for this feature); the Hallmark audit record in `.hallmark/before.txt` (the baseline this feature is checked against); the Impeccable critique and Unslop review of 2026-11-25 (summarised in the Background section).
 
@@ -34,7 +34,7 @@ This feature fixes the system and the P0/P1 problems without changing what the a
 
 ### User Story 1 - Use every part of the app on a phone (Priority: P1)
 
-The person opens HireTitan on a phone (390px wide). They can reach Jobs, Companies, Profile and Settings from a bar at the bottom of the screen within thumb reach. Lists of jobs and companies read as stacked cards, one per item, with the title, company, stage, date and actions visible without scrolling sideways. Nothing on any page runs past the right edge.
+The person opens Climb on a phone (390px wide). They can reach Jobs, Companies, Profile and Settings from a bar at the bottom of the screen within thumb reach. Lists of jobs and companies read as stacked cards, one per item, with the title, company, stage, date and actions visible without scrolling sideways. Nothing on any page runs past the right edge.
 
 **Why this priority**: Today half the app is unreachable on a phone (P0). Setting up the AI key needs Settings, so a phone-only person cannot finish setup.
 
@@ -52,7 +52,7 @@ The person opens HireTitan on a phone (390px wide). They can reach Jobs, Compani
 
 ### User Story 2 - Colours and links mean one thing everywhere (Priority: P1)
 
-The person learns once what a colour or a link does and can rely on it on every page. Each pipeline stage (inquired, applied, interview scheduled, round cleared, failed) has one colour, used the same way in chips, charts and the job page. Lavender always means "you can act here or this is selected". Clicking a job title always opens the job's page inside HireTitan; the original posting opens only from an action labelled "Open posting" marked as leaving the app. Buttons say exactly what they do: the job-fit check reads "Re-check fit", the AI key check reads "Test key".
+The person learns once what a colour or a link does and can rely on it on every page. Each pipeline stage (inquired, applied, interview scheduled, round cleared, failed) has one colour, used the same way in chips, charts and the job page. Lavender always means "you can act here or this is selected". Clicking a job title always opens the job's page inside Climb; the original posting opens only from an action labelled "Open posting" marked as leaving the app. Buttons say exactly what they do: the job-fit check reads "Re-check fit", the AI key check reads "Test key".
 
 **Why this priority**: Inconsistency is the weakest heuristic (1/4). Clicking a title on Explore today leaves the app in a new tab without warning, while the same-looking title on the Pipeline tab does not.
 
@@ -62,14 +62,14 @@ The person learns once what a colour or a link does and can rely on it on every 
 
 1. **Given** a job in the Applied stage, **When** it appears on the Pipeline tab, Explore, Companies or its job page, **Then** its stage is shown in the same applied colour in every place, with its name in text.
 2. **Given** the Explore search summary, **When** it shows new, already known and left-out jobs, **Then** none of these uses a stage colour.
-3. **Given** a job row on Explore, **When** the person clicks the job title, **Then** the HireTitan job page opens in the same tab.
+3. **Given** a job row on Explore, **When** the person clicks the job title, **Then** the Climb job page opens in the same tab.
 4. **Given** a job page or job row with a posting link, **When** the person activates "Open posting", **Then** the posting opens in a new tab, and the control shows an external-link icon and tells screen readers it opens a new tab.
 5. **Given** Settings › AI, **When** the person wants to check the key, **Then** the button reads "Test key"; **and given** a job whose fit was not checked, **Then** its job page offers "Re-check fit" and Explore offers one "Re-check fit" for all such jobs. No button reads "Check again".
 6. **Given** any page, **When** the person looks for interactive elements, **Then** links, the selected tab, the focus ring and the one primary button use the single lavender accent, and nothing is orange.
 
 ---
 
-### User Story 3 - A calm, coherent look that belongs to HireTitan (Priority: P1)
+### User Story 3 - A calm, coherent look that belongs to Climb (Priority: P1)
 
 Every page uses one visual system: a graphite background and surfaces, three text roles, one card style, one button pair, one tab style, one table style, one chip style, figures in a mono face with aligned digits, sentence-case labels, and quiet motion. The two places that deserve richness, the pipeline flow on the Pipeline tab and the search funnel on Explore, are drawn once and with care; duplicate charts are gone. The brand mark is flat lavender and the wordmark is solid text, with no gradient or glow. All text is readable (at least 4.5:1 contrast).
 
@@ -153,7 +153,7 @@ The person opens Profile and sees their confirmed profile (headline, skills, exp
 
 **Consistency (P1)**
 
-- **FR-019**: Activating a job title anywhere MUST open that job's HireTitan page in the same tab.
+- **FR-019**: Activating a job title anywhere MUST open that job's Climb page in the same tab.
 - **FR-020**: Where a job has a posting URL, an "Open posting" action MUST open it in a new tab, carrying an external-link icon and an accessible description that it opens in a new tab. Without a posting URL the action MUST NOT appear.
 - **FR-021**: The job-fit re-check action MUST be labelled "Re-check fit" and the AI key check "Test key"; the label "Check again" MUST NOT remain.
 - **FR-021a**: The first destination MUST be called "Jobs" in the top nav, the bottom bar and its page title; "Home" MUST NOT be used as its label. Its address does not change.
@@ -171,7 +171,7 @@ The person opens Profile and sees their confirmed profile (headline, skills, exp
 **Preservation**
 
 - **FR-028**: Routes, server contracts, data, handlers and existing test ids MUST be unchanged; every existing user journey MUST still complete.
-- **FR-029**: The honest product copy ("HireTitan never sends anything", the Settings privacy line, the injection warning) MUST be kept word for word.
+- **FR-029**: The honest product copy ("Climb never sends anything", the Settings privacy line, the injection warning) MUST be kept word for word.
 - **FR-030**: The redesign MUST NOT add any outbound action, any new data collection or any new external request (fonts are served by the app).
 
 ### Key Entities

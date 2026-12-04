@@ -28,9 +28,9 @@ Findings checked on the running install (Ravi's search of 2026-11-16, 44 compani
 
 Today every job reaches the AI check with an empty description: career-ops' providers return only title, place and link, and the runner passes `description` through only when a provider gives one. None of the recorded provider outputs in `backend/tests/fixtures/careerops/` carry one.
 
-- **Decision**: A new HireTitan description reader, `search/infra/descriptions/`, runs **after the free rules and before the AI check**, only for jobs the rules kept, only in `rules_and_ai` searches (and in Check again). Per source:
+- **Decision**: A new Climb description reader, `search/infra/descriptions/`, runs **after the free rules and before the AI check**, only for jobs the rules kept, only in `rules_and_ai` searches (and in Check again). Per source:
 
-  | Source of the job | Where the description is read | Host already reached by HireTitan? |
+  | Source of the job | Where the description is read | Host already reached by Climb? |
   |---|---|---|
   | Greenhouse | public job API `boards-api.greenhouse.io/v1/boards/{board}/jobs/{id}` (`content`) | yes (listing) |
   | Lever | public postings API `api.lever.co/v0/postings/{board}/{id}` (`descriptionPlain` + lists) | yes |
@@ -43,8 +43,8 @@ Today every job reaches the AI check with an empty description: career-ops' prov
 - **Politeness and limits**: the vendor calls go through a request allowlist (`infra/descriptions/allowlist.py`, the same format and robots check dates as `infra/careerops/allowlist.py`) enforced by a contract test; page reads go through the existing `CareersPageFetcher` (robots.txt, 2 s spacing per host, disk cache, 2 MB cap). Each read has a 20 s timeout. The text is sanitised and screened like any job text (constitution III), capped at 30,000 characters for storage and 1,200 for the AI card (existing `EXCERPT_MAX`).
 - **After reading**: `skills_found` and `years_found` are recomputed with the existing `normalize` helpers, so the card the AI sees and the stored job both gain them.
 - **Failure**: a description that cannot be read leaves the job as today (empty description) and marks `description_status = 'unreadable'` on the in-memory job so the AI is told (FR-034). It never stops the search; Stop and out-of-credit still end it between jobs.
-- **Rationale**: Using the vendors' own public JSON is more reliable than their JavaScript-rendered pages (Workday and Ashby pages carry no text without a browser). All hosts are ones HireTitan already reads for listings, so no new kind of source is added (constitution VII).
-- **Alternatives considered**: changing career-ops' providers (upstream, pinned; HireTitan does not patch it); reading every listed job's description (hundreds of extra requests for jobs the free rules already drop); a headless browser (heavy, against the lean image).
+- **Rationale**: Using the vendors' own public JSON is more reliable than their JavaScript-rendered pages (Workday and Ashby pages carry no text without a browser). All hosts are ones Climb already reads for listings, so no new kind of source is added (constitution VII).
+- **Alternatives considered**: changing career-ops' providers (upstream, pinned; Climb does not patch it); reading every listed job's description (hundreds of extra requests for jobs the free rules already drop); a headless browser (heavy, against the lean image).
 
 ## R5. Area of work and words to avoid (FR-030, FR-031)
 

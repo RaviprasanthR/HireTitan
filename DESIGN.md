@@ -1,4 +1,4 @@
-# HireTitan design system
+# Climb design system
 
 Approved by Ravi on 2026-11-25. This file is the visual source of truth for the app UI. It replaces the
 orange-on-navy look of 2026-11-12 and the gradient brand of 2026-11-15. Built from the Hallmark
@@ -118,7 +118,7 @@ always carry text, never colour alone.
   - Ghost (icon buttons, table actions): no border, `--ht-text-secondary`, hover to `--ht-raised`.
 - **Links:** `--ht-accent`, underline on hover and focus only. A link to another site carries an
   external-link icon and says so to screen readers.
-- **Job title link:** always opens the HireTitan job page. The posting opens from an explicit
+- **Job title link:** always opens the Climb job page. The posting opens from an explicit
   "Open posting" action with the external icon.
 - **Tabs:** text in `--ht-text-secondary`; the selected tab in `--ht-text` with a 2px `--ht-accent` bar.
 - **Tables:** head on `--ht-raised`, 13px secondary sentence case; rows 48px, hairline between rows;
@@ -168,7 +168,7 @@ always carry text, never colour alone.
 - No exclamation marks; no trailing periods on labels, buttons or headings; status lines may be
   sentences.
 - No em or en dashes in copy. An empty cell reads "Not set" in muted text.
-- Keep the honest lines ("HireTitan never sends anything", the Settings privacy line) word for word.
+- Keep the honest lines ("Climb never sends anything", the Settings privacy line) word for word.
 
 ## Screens (redesign order and intent)
 

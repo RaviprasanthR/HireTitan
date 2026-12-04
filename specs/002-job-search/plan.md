@@ -75,7 +75,7 @@ Design decisions are in [research.md](research.md): career-ops as a subprocess (
 | **V. Test-first** | Tests are named after US/FR/SC ids ([test matrix](contracts/job-search-workflow.md#test-matrix-names-reference-requirement-and-scenario-ids)). Real Postgres. Fakes only for career-ops (external CLI), careers pages (external source), the LLM and the clock. Contract tests for `CareerOpsPort`, `CareersPageSource` and the OpenAI 429 mapping. | ✅ | ✅ |
 | **VI. Lean architecture** | Two new ports, both at real boundaries: `CareerOpsPort` (external CLI) and `CareersPageSource` (job source). The rules engine, dedup, rule proposer and synonym expansion are pure functions in `search/domain`, enforced by import-linter. One new module, `search`. W3 reuses the 001 runtime and adds no new infrastructure. | ✅ | ✅ |
 | **VII. Permitted sources only** | Public ATS board APIs via allowlisted career-ops providers, with robots.txt checked per provider and Keka disabled until cleared (R2). Careers pages with robots.txt honoured, ≥ 2 s per host, a cache and an honest User-Agent (R3). Content the person pastes. Nothing from LinkedIn, Naukri, Indeed or Cutshort. Sources are isolated per company (FR-011). | ✅ | ✅ |
-| **VIII. Self-hosted privacy and portability** | The seed list has company columns only. Delete-all clears all search data and re-seeds (SC-013). Per-item delete (job, user company). career-ops runs from HireTitan's own data folder. Synthetic fixtures only. The compose image still works on all three OSes (Node is added to the runtime stage; checked by the compose-smoke CI job). | ✅ | ✅ |
+| **VIII. Self-hosted privacy and portability** | The seed list has company columns only. Delete-all clears all search data and re-seeds (SC-013). Per-item delete (job, user company). career-ops runs from Climb's own data folder. Synthetic fixtures only. The compose image still works on all three OSes (Node is added to the runtime stage; checked by the compose-smoke CI job). | ✅ | ✅ |
 | **Quality gates** | ruff, mypy --strict, import-linter, coverage, frontend gates, licence and vulnerability checks (now including the Node packages of career-ops). The prompt eval report goes in the PR. Per-story reviews: python/FastAPI, security (sources and injection), database, React. | ✅ | ✅ |
 
 **Result**: passes with one new recorded deviation (D3, decided by Ravi on 2026-11-05) and D1 carried over from 001.
@@ -109,7 +109,7 @@ backend/
 │   ├── companies.yaml           # shipped list, company columns only (R10)
 │   └── title_synonyms.yaml      # role synonyms for rule proposal and matching (R9)
 ├── alembic/versions/0012_out_of_credit.py, 0013_search.py
-├── src/hiretitan/
+├── src/climb/
 │   ├── search/
 │   │   ├── domain/              # SearchRules, rule proposer, apply_rules, dedup keys + fuzzy,
 │   │   │                        #   location aliases, job state machine (pure)

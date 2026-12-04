@@ -16,7 +16,7 @@ description: "Task list for 004-application-tracking"
 
 - **[P]**: can run in parallel (different files, no dependency on an unfinished task)
 - **[Story]**: US1–US5 from spec.md; Setup, Foundational and Polish tasks have no story label
-- Paths: `mail/…`, `search/…`, `drafts/…`, `actions/…`, `assistant/…`, `prompts/…` = `backend/src/hiretitan/…`; tests under `backend/tests/…`; frontend under `frontend/src/…`
+- Paths: `mail/…`, `search/…`, `drafts/…`, `actions/…`, `assistant/…`, `prompts/…` = `backend/src/climb/…`; tests under `backend/tests/…`; frontend under `frontend/src/…`
 - Frontend: format new code with `--no-semi --single-quote --print-width 100`; never run plain `prettier --write` on existing files. After an API change run `npm run gen:api` in `frontend/` and commit `backend/openapi.json` and `frontend/src/api/schema.d.ts` with the task.
 - The no-send scanner bans `.delete()`/`.post()`/`.put()`/`.patch()` method-call names in scanned packages; name repo methods `remove`, `clear_*`, `set_*`, `save`.
 - After each phase rebuild the dev stack: `docker compose -p job-agent up --build -d`, then wait for `/api/v1/health`.

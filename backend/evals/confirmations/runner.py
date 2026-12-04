@@ -15,12 +15,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
-import hiretitan.prompts as hiretitan_prompts
-from hiretitan.mail.domain.mime import flatten_message
-from hiretitan.mail.workflow.ai_read import ask_confirmation_ai
-from hiretitan.platform.llm.infra.calls_repo import LlmCallRecord
-from hiretitan.platform.llm.port import LlmPort
-from hiretitan.platform.llm.prompts import PromptRegistry
+import climb.prompts as climb_prompts
+from climb.mail.domain.mime import flatten_message
+from climb.mail.workflow.ai_read import ask_confirmation_ai
+from climb.platform.llm.infra.calls_repo import LlmCallRecord
+from climb.platform.llm.port import LlmPort
+from climb.platform.llm.prompts import PromptRegistry
 
 RECEIVED: Final = datetime(2026, 11, 20, 9, tzinfo=UTC)
 RIGHT_MIN: Final = 0.90
@@ -194,7 +194,7 @@ async def _ignore(_call: LlmCallRecord) -> None:
 
 
 async def evaluate(llm: LlmPort, *, tier: str, model: str) -> ConfirmationsReport:
-    prompts = PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+    prompts = PromptRegistry(Path(climb_prompts.__file__).parent)
     report = ConfirmationsReport(tier, model)
     for case in (*CONFIRMATIONS, *OTHERS):
         raw = raw_email(case)

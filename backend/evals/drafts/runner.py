@@ -19,33 +19,33 @@ from typing import Any, Final
 
 from pydantic import BaseModel
 
-import hiretitan.prompts as hiretitan_prompts
+import climb.prompts as climb_prompts
 from evals.drafts.cases import SEEDED_FABRICATIONS, DraftCase, build_cases
-from hiretitan.drafts.domain.checks import TechTerms, check_text
-from hiretitan.drafts.domain.facts import drafting_facts, years_of_experience
-from hiretitan.drafts.domain.fallback import (
+from climb.drafts.domain.checks import TechTerms, check_text
+from climb.drafts.domain.facts import drafting_facts, years_of_experience
+from climb.drafts.domain.fallback import (
     connection_fallback,
     email_fallback,
     referral_fallback,
 )
-from hiretitan.drafts.domain.keywords import backed, match
-from hiretitan.drafts.domain.recipient import fill
-from hiretitan.drafts.domain.resume_doc import build_from_profile, document_text, plain_reorder
-from hiretitan.drafts.domain.selection import allowed_names, select_facts
-from hiretitan.drafts.domain.tailor_checks import check_choice
-from hiretitan.drafts.workflow.tailor import _profile_block
-from hiretitan.drafts_wiring import tech_terms
-from hiretitan.platform.llm.infra.calls_repo import LlmCallRecord
-from hiretitan.platform.llm.port import LlmPort, LlmRequest
-from hiretitan.platform.llm.prompts import LoadedPrompt, PromptNotFoundError, PromptRegistry
-from hiretitan.platform.llm.validation import TaskSpec, ValidatedLlm
-from hiretitan.platform.untrusted.delimit import delimit
-from hiretitan.platform.untrusted.sanitize import sanitize
-from hiretitan.prompts.draft_connection_request.v1.checks import rule_errors as connection_rules
-from hiretitan.prompts.draft_email.v1.checks import assemble as assemble_email
-from hiretitan.prompts.draft_email.v1.checks import rule_errors as email_rules
-from hiretitan.prompts.draft_referral_message.v1.checks import rule_errors as referral_rules
-from hiretitan.prompts.tailor_resume.v1.checks import choice_of
+from climb.drafts.domain.keywords import backed, match
+from climb.drafts.domain.recipient import fill
+from climb.drafts.domain.resume_doc import build_from_profile, document_text, plain_reorder
+from climb.drafts.domain.selection import allowed_names, select_facts
+from climb.drafts.domain.tailor_checks import check_choice
+from climb.drafts.workflow.tailor import _profile_block
+from climb.drafts_wiring import tech_terms
+from climb.platform.llm.infra.calls_repo import LlmCallRecord
+from climb.platform.llm.port import LlmPort, LlmRequest
+from climb.platform.llm.prompts import LoadedPrompt, PromptNotFoundError, PromptRegistry
+from climb.platform.llm.validation import TaskSpec, ValidatedLlm
+from climb.platform.untrusted.delimit import delimit
+from climb.platform.untrusted.sanitize import sanitize
+from climb.prompts.draft_connection_request.v1.checks import rule_errors as connection_rules
+from climb.prompts.draft_email.v1.checks import assemble as assemble_email
+from climb.prompts.draft_email.v1.checks import rule_errors as email_rules
+from climb.prompts.draft_referral_message.v1.checks import rule_errors as referral_rules
+from climb.prompts.tailor_resume.v1.checks import choice_of
 
 OUTREACH: Final = "outreach_drafts"
 TAILOR: Final = "tailor_resume"
@@ -123,7 +123,7 @@ class _Prompts:
 
     def __init__(self, report: DraftReport, candidates: Path | None) -> None:
         self._report = report
-        self._active = PromptRegistry(Path(hiretitan_prompts.__file__).parent)
+        self._active = PromptRegistry(Path(climb_prompts.__file__).parent)
         self._candidates = PromptRegistry(candidates) if candidates else None
 
     def load(self, name: str) -> LoadedPrompt:
@@ -453,14 +453,14 @@ async def evaluate_tailor(
 
 
 def _blank(view: Any) -> Any:
-    from hiretitan.drafts.domain.resume_doc import ResumeChoice
+    from climb.drafts.domain.resume_doc import ResumeChoice
 
     return ResumeChoice(summary=view.summary or "")
 
 
 def _terms() -> TechTerms:
-    from hiretitan.search.application.tables_seed import load_tech_names
-    from hiretitan.seed_dir import resolve_seed_dir
+    from climb.search.application.tables_seed import load_tech_names
+    from climb.seed_dir import resolve_seed_dir
 
     return tech_terms(load_tech_names(resolve_seed_dir() / "tech_names.yaml"))
 

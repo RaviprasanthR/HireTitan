@@ -18,7 +18,7 @@ description: "Task list for 002b-company-contacts"
 
 - **[P]**: can run in parallel (different files, no dependency on an unfinished task)
 - **[Story]**: US1–US4 from spec.md; Setup, Foundational and Polish tasks have no story label
-- Paths: `backend/src/hiretitan/search/…` (shortened to `search/…` below), `backend/tests/…`, `frontend/src/…`
+- Paths: `backend/src/climb/search/…` (shortened to `search/…` below), `backend/tests/…`, `frontend/src/…`
 - Constraints from data-model.md are quoted in the task text so they are not left to implementation time.
 - Synthetic data only (FR-026): names like "Jane Example", links like `https://www.linkedin.com/in/jane-example`, emails at `example.com`.
 
@@ -28,7 +28,7 @@ description: "Task list for 002b-company-contacts"
 
 **Purpose**: guard rails and fixtures; no feature behaviour yet.
 
-- [X] T001 Extend `backend/.importlinter` and `backend/tests/architecture/test_import_contracts.py`. Test first: `test_FR022_workflows_prompts_and_llm_cannot_import_contacts` plants an import of `hiretitan.search.application.contacts` in `search/workflow/`, `hiretitan/prompts/` and `hiretitan/platform/llm/` and expects the contract to fail for each. Then add the forbidden-import contract for `search.domain.contacts`, `search.domain.contacts_cell`, `search.domain.sheet`, `search.application.contacts`, `search.application.sheet_import` (files may not exist yet; list them by module name). R9.
+- [X] T001 Extend `backend/.importlinter` and `backend/tests/architecture/test_import_contracts.py`. Test first: `test_FR022_workflows_prompts_and_llm_cannot_import_contacts` plants an import of `climb.search.application.contacts` in `search/workflow/`, `climb/prompts/` and `climb/platform/llm/` and expects the contract to fail for each. Then add the forbidden-import contract for `search.domain.contacts`, `search.domain.contacts_cell`, `search.domain.sheet`, `search.application.contacts`, `search.application.sheet_import` (files may not exist yet; list them by module name). R9.
 - [X] T002 [P] Extend `backend/tests/architecture/test_no_send.py` to scan the new contacts files: `test_FR015_no_send_path_in_contacts_code` (no `smtplib`, `email.mime` senders, `sendgrid`, `twilio`, `slack_sdk`, `telegram`) and `test_FR015_contacts_code_has_no_http_client` (none of `httpx`, `requests`, `aiohttp`, `urllib.request` imported by `search/domain/contacts*.py`, `search/domain/sheet.py`, `search/domain/company_match.py`, `search/application/contacts.py`, `search/application/sheet_import.py`).
 - [X] T003 [P] Create the synthetic fixtures with a README stating "synthetic only": `backend/tests/fixtures/sheets/product_companies_sample.csv` (same shape as the maintainer's sheet: five empty rows and two empty columns before the header; headers `Org Name, Location, Company site, Careers page, HR / LinkedIn contacts, Frontend openings, Backend openings, Notes`; about 12 rows covering: a company on the 002 test seed (`seed_v1.yaml`) matched by website with `www.` and trailing slash, one matched by name only, one unknown company, a contacts cell with 3 people with `[High]`/`[Med]`/`[Low]` tags and a link on the next line, a free-text contacts cell, a row with no company name, a row matching two companies, a contacts cell with 25 people, a note of 6,000 characters), `backend/tests/fixtures/sheets/job_titles_labelled.csv` (100 synthetic titles with expected areas `frontend|backend|qa|none` combinations), and `backend/tests/fixtures/sheets/not_a_sheet.csv` (a CSV with no company-name column).
 
@@ -84,7 +84,7 @@ description: "Task list for 002b-company-contacts"
 
 ## Phase 5: User Story 3 - Open front end, back end and QA roles (Priority: P2) - DROPPED 2026-11-11 (built, then removed; see the change note)
 
-**Goal**: per-company open-role counts from HireTitan's own jobs, with filters and click-through.
+**Goal**: per-company open-role counts from Climb's own jobs, with filters and click-through.
 
 **Independent Test**: jobs titled "Senior Frontend Engineer", "Backend Developer (Go)", "SDET", "Marketing Manager" at two companies give the right counts, closed/applied/skipped jobs are not counted, never-searched shows "not searched yet", and the count links match the jobs.
 

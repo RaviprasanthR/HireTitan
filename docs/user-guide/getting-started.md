@@ -1,14 +1,14 @@
 # Getting started
 
-HireTitan runs on your own computer. There is no account and no login, and your data stays on your machine.
+Climb runs on your own computer. There is no account and no login, and your data stays on your machine.
 
 ## 1. Install
 
 You need [Docker](https://www.docker.com/products/docker-desktop/) (Docker Desktop on Windows and macOS, Docker Engine on Linux).
 
 ```bash
-git clone https://github.com/RaviprasanthR/HireTitan.git
-cd HireTitan
+git clone https://github.com/RaviprasanthR/Climb.git
+cd Climb
 cp .env.example .env        # on Windows PowerShell: Copy-Item .env.example .env
 ```
 
@@ -22,9 +22,9 @@ Open <http://127.0.0.1:8000>. The app listens on your computer only.
 
 ## 2. The AI key
 
-Create a key on the OpenAI platform, then give it to HireTitan in one of two ways:
+Create a key on the OpenAI platform, then give it to Climb in one of two ways:
 
-- **In Settings (easiest):** open **Settings → AI**, paste the key into **OpenAI API key** and press **Save key**. HireTitan checks it straight away; no restart. The key is kept only on this computer (`<data folder>/secrets/llm.json`, readable by you) and is never shown again. **Replace** it by saving a new one, or **Remove key**.
+- **In Settings (easiest):** open **Settings → AI**, paste the key into **OpenAI API key** and press **Save key**. Climb checks it straight away; no restart. The key is kept only on this computer (`<data folder>/secrets/llm.json`, readable by you) and is never shown again. **Replace** it by saving a new one, or **Remove key**.
 - **In `.env`:** set `OPENAI_API_KEY=sk-...` and restart with `docker compose restart api worker`. A key in `.env` wins over one saved in Settings, and Settings then says so instead of offering a field.
 
 Either way the key is never stored in the database, never shown in the browser and never written to logs. Settings shows only its status: "Working", "Missing", "Rejected by the provider" or "Out of credit". After fixing a problem, press **Check again**.
@@ -33,13 +33,13 @@ Without a working key the app does not fail: AI tasks wait ("paused") and carry 
 
 ## 3. First-run setup
 
-On a new install four cards guide you: your name, your resume, a review of the profile the AI extracted (edit anything, then confirm), and your job preferences. You can close the tab at any point and come back to the same card. The defaults for preferences are listed in [preference-defaults.md](preference-defaults.md). When you press **Finish setup**, HireTitan also sets up your search rules from your profile and preferences, so the **Search now** button on Explore is ready at once. You can check and change the rules on the Search rules tab of Profile (see [job-search.md](job-search.md)).
+On a new install four cards guide you: your name, your resume, a review of the profile the AI extracted (edit anything, then confirm), and your job preferences. You can close the tab at any point and come back to the same card. The defaults for preferences are listed in [preference-defaults.md](preference-defaults.md). When you press **Finish setup**, Climb also sets up your search rules from your profile and preferences, so the **Search now** button on Explore is ready at once. You can check and change the rules on the Search rules tab of Profile (see [job-search.md](job-search.md)).
 
 Your confirmed profile is the only source of facts about you. The AI never adds experience you did not confirm.
 
 ## 4. Cost
 
-HireTitan shows no AI cost and has no budget. It uses your own AI key, so the provider bills you directly. If your provider account runs out of credit, work pauses and says so; add credit, press **Check again** and it carries on.
+Climb shows no AI cost and has no budget. It uses your own AI key, so the provider bills you directly. If your provider account runs out of credit, work pauses and says so; add credit, press **Check again** and it carries on.
 
 ## 5. What is sent to OpenAI, and what is masked
 
@@ -70,12 +70,12 @@ Postgres in Docker, the rest on your machine. You need Python 3.12 with [uv](htt
 git config core.hooksPath .githooks            # once per clone
 docker compose up -d db                         # set POSTGRES_PORT if 5432 is taken
 cd backend && uv sync && uv run alembic upgrade head
-uv run python -m hiretitan.api_main             # one terminal
-uv run python -m hiretitan.worker_main          # another terminal
+uv run python -m climb.api_main             # one terminal
+uv run python -m climb.worker_main          # another terminal
 cd ../frontend && npm ci && npm run dev         # a third
 ```
 
-Set `HIRETITAN_LLM=fake` in `.env` to run with scripted replies and no key. Tests: `cd backend && uv run pytest` (needs Docker; they start their own PostgreSQL), `cd frontend && npm test`.
+Set `CLIMB_LLM=fake` in `.env` to run with scripted replies and no key. Tests: `cd backend && uv run pytest` (needs Docker; they start their own PostgreSQL), `cd frontend && npm test`.
 
 ## Next
 

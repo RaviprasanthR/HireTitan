@@ -1,6 +1,6 @@
 # Action catalogue: what Mikasa can call
 
-**Feature**: `002m-mikasa-chat` · Package `hiretitan.actions` (shared later with 007 `mcp-access`, FR-028)
+**Feature**: `002m-mikasa-chat` · Package `climb.actions` (shared later with 007 `mcp-access`, FR-028)
 
 Each action matches something the UI does today, and calls the same application function as the endpoint named (FR-006). **Kind** is fixed here, never chosen by the model (FR-010):
 
@@ -18,7 +18,7 @@ Common argument rules: ids are refs the model got from an earlier action in the 
 |---|---|---|---|---|
 | `search_jobs` | read | | `GET /jobs` | filters: tab (explore, pipeline), bucket (match, maybe, hidden), state (applied, inquired), company text, title text, posted or marked between, limit ≤ 50; returns refs, title, company, city, bucket and reason, state, dates |
 | `get_job` | read | | `GET /jobs/{id}` | fields above, source, link, injection-signal flag, and the stored `job_keywords` (skills, seniority, years); never the description (R4) |
-| `find_job_by_link` | read | | `POST /jobs/paste` dedup lookup | canonical-URL match; returns a ref or "not in HireTitan" |
+| `find_job_by_link` | read | | `POST /jobs/paste` dedup lookup | canonical-URL match; returns a ref or "not in Climb" |
 | `get_pipeline_summary` | read | | `GET /pipeline/summary` | counts by state and latest round state (counts only; round contents stay private) |
 | `mark_applied` | small | | `POST /jobs/{id}/applied` | optional date (not in the future); undo = `DELETE /jobs/{id}/applied` |
 | `unmark_applied` | small | | `DELETE /jobs/{id}/applied` | undo = mark again with the old date |
@@ -32,7 +32,7 @@ Common argument rules: ids are refs the model got from an earlier action in the 
 | `recheck_job` | risky | | `POST /jobs/{id}/recheck` | AI work |
 | `merge_duplicate` / `dismiss_duplicate` | risky | | `POST /jobs/duplicates/{id}/merge`, `/dismiss` | |
 
-The composer's **Paste a job description** button (not a model tool) calls `POST /assistant/conversations/{id}/paste`, which runs the full paste use case (or, for a job already in HireTitan, `PUT /jobs/{id}/description`) and records a small change with Undo; the text never reaches the model (FR-021).
+The composer's **Paste a job description** button (not a model tool) calls `POST /assistant/conversations/{id}/paste`, which runs the full paste use case (or, for a job already in Climb, `PUT /jobs/{id}/description`) and records a small change with Undo; the text never reaches the model (FR-021).
 
 ## Searches and mail
 

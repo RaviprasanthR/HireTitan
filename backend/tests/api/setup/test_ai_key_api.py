@@ -12,13 +12,13 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.llm.key_store import KeyStore
-from hiretitan.setup.api.ai_key import AiKeyApiDeps, create_ai_key_router
-from hiretitan.setup.api.status import StatusApiDeps, create_status_router
-from hiretitan.setup_wiring import RepoFacts
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.platform.llm.key_store import KeyStore
+from climb.setup.api.ai_key import AiKeyApiDeps, create_ai_key_router
+from climb.setup.api.status import StatusApiDeps, create_status_router
+from climb.setup_wiring import RepoFacts
 
 KEY = "sk-test-0123456789abcdefghij"
 

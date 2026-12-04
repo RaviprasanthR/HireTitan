@@ -1,4 +1,4 @@
-# HireTitan
+# Climb
 
 Open-source, self-hosted AI job-search assistant (one user per install). Python/FastAPI/LangGraph + React. Built with **GitHub Spec Kit** spec-driven development and TDD.
 

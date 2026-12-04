@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Final
 
-from hiretitan.search.domain.cards import ProfileCard
+from climb.search.domain.cards import ProfileCard
 
 
 @dataclass(frozen=True, slots=True)

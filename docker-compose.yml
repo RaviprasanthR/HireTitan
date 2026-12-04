@@ -1,4 +1,4 @@
-# HireTitan: `docker compose up`, then open http://127.0.0.1:8000
+# Climb: `docker compose up`, then open http://127.0.0.1:8000
 # Copy .env.example to .env first. Ports are published on localhost only: there is no login.
 
 x-app: &app
@@ -7,11 +7,11 @@ x-app: &app
   environment: &app-env
     POSTGRES_HOST: db
     POSTGRES_PORT: "5432"
-    HIRETITAN_DATA_DIR: /data
+    CLIMB_DATA_DIR: /data
     DATABASE_URL: ""  # build the URL from POSTGRES_* inside the stack
     # Set here, not only in the image: .env.example leaves it empty, and env_file would
     # otherwise blank the image setting and stop the web app being served.
-    HIRETITAN_FRONTEND_DIST: /app/frontend/dist
+    CLIMB_FRONTEND_DIST: /app/frontend/dist
 
 services:
   db:
@@ -39,11 +39,11 @@ services:
 
   api:
     <<: *app
-    command: ["python", "-m", "hiretitan.api_main"]
+    command: ["python", "-m", "climb.api_main"]
     environment:
       <<: *app-env
-      HIRETITAN_HOST: 0.0.0.0  # inside the container only; the published port is localhost
-      HIRETITAN_PORT: "8000"
+      CLIMB_HOST: 0.0.0.0  # inside the container only; the published port is localhost
+      CLIMB_PORT: "8000"
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
@@ -57,7 +57,7 @@ services:
 
   worker:
     <<: *app
-    command: ["python", "-m", "hiretitan.worker_main"]
+    command: ["python", "-m", "climb.worker_main"]
     volumes:
       - app-data:/data
     depends_on:

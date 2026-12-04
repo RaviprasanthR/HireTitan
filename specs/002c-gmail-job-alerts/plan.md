@@ -6,9 +6,9 @@
 
 ## Summary
 
-The person connects their own Gmail with read-only access, using an OAuth client they create in their own Google Cloud project. Once a day while HireTitan runs (and on "Check job-alert mail" or after "Search now"), HireTitan asks Gmail only for messages from the enabled job-alert senders received in the last 24 hours, reads each new one once, and turns the jobs it lists into Explore entries. Each entry is marked "Email alert · <site>", filtered by the approved rules and deduplicated with the rules every other source uses.
+The person connects their own Gmail with read-only access, using an OAuth client they create in their own Google Cloud project. Once a day while Climb runs (and on "Check job-alert mail" or after "Search now"), Climb asks Gmail only for messages from the enabled job-alert senders received in the last 24 hours, reads each new one once, and turns the jobs it lists into Explore entries. Each entry is marked "Email alert · <site>", filtered by the approved rules and deduplicated with the rules every other source uses.
 
-Approach: a new module `hiretitan.mail` holds the connection (OAuth, secrets file), the sender list, the read-once registry, the Gmail client (GET only, three paths), and the alert readers. The readers are fixed per site, built on the standard library's HTML parser, with an AI fallback that has a strict schema. A mail check is a search run with `mode = 'mail_alerts'`, so the existing batch writer, summary page, Restore, history, events and "one search at a time" rule all apply ([research R8](research.md#r8-a-mail-check-is-a-search-run-with-mode-mail_alerts)). The module is reusable: the next feature (application-update mail) adds a sender purpose and its own reader on the same connection.
+Approach: a new module `climb.mail` holds the connection (OAuth, secrets file), the sender list, the read-once registry, the Gmail client (GET only, three paths), and the alert readers. The readers are fixed per site, built on the standard library's HTML parser, with an AI fallback that has a strict schema. A mail check is a search run with `mode = 'mail_alerts'`, so the existing batch writer, summary page, Restore, history, events and "one search at a time" rule all apply ([research R8](research.md#r8-a-mail-check-is-a-search-run-with-mode-mail_alerts)). The module is reusable: the next feature (application-update mail) adds a sender purpose and its own reader on the same connection.
 
 ## Technical Context
 
@@ -18,7 +18,7 @@ Approach: a new module `hiretitan.mail` holds the connection (OAuth, secrets fil
 
 **Storage**: PostgreSQL 16, schema `app`. New tables `mail_connection`, `mail_senders`, `mail_read_messages`, `mail_checks`, `alert_sightings`; CHECKs widened on `job_sources.kind` and `search_runs.mode` ([data-model.md](data-model.md)); migration `0023_mail_alerts` (parent `0022`). Secrets in `<data_dir>/secrets/gmail.json`, not in the database (R7). Seed file `backend/seed/mail_senders.yaml`.
 
-**Testing**: pytest + Testcontainers Postgres (repos, CHECKs, cascades, delete-all, API, workflow); pure unit tests for the MIME flattening, each site reader, posting-id and clean-link rules, the query builder, the AI-output checks; contract tests with respx, against recorded fixtures, for every Google request, with a log of every request (SC-004, SC-007); the scripted fake LLM for the fallback; a fake Gmail (`HIRETITAN_MAIL=fake`, synthetic answers from a folder) for the e2e stack; the reader eval `mail_alerts` (no AI) for SC-002. Vitest for the Settings and Explore pieces; one Playwright journey.
+**Testing**: pytest + Testcontainers Postgres (repos, CHECKs, cascades, delete-all, API, workflow); pure unit tests for the MIME flattening, each site reader, posting-id and clean-link rules, the query builder, the AI-output checks; contract tests with respx, against recorded fixtures, for every Google request, with a log of every request (SC-004, SC-007); the scripted fake LLM for the fallback; a fake Gmail (`CLIMB_MAIL=fake`, synthetic answers from a folder) for the e2e stack; the reader eval `mail_alerts` (no AI) for SC-002. Vitest for the Settings and Explore pieces; one Playwright journey.
 
 **Target Platform**: unchanged (`docker compose up`, browser on `localhost`). The OAuth callback needs the browser to reach the API at the redirect URI shown in Settings.
 
@@ -32,7 +32,7 @@ Approach: a new module `hiretitan.mail` holds the connection (OAuth, secrets fil
 - Alert text is untrusted: sanitised, screened, delimited; only the tool-less fallback step with a bounded schema sees it, and links are chosen by index (constitution III, R5).
 - No posting page of LinkedIn, Naukri, Indeed and the others is ever fetched (constitution VII, FR-015).
 - Secrets never in logs, API answers or prompts (constitution VIII, R7).
-- `hiretitan.mail` imports no other feature module; `search` does not import `mail`; the composition root (`mail_wiring.py`) joins them through a port (`AlertJobsSink`).
+- `climb.mail` imports no other feature module; `search` does not import `mail`; the composition root (`mail_wiring.py`) joins them through a port (`AlertJobsSink`).
 - Gmail failures end only the mail check; company searches and everything else keep working (constitution VII, isolated sources).
 
 **Scale/Scope**: one person, tens of alert emails a day. 1 migration, 1 prompt, 10 endpoints + 4 extended, 2 events, 1 new back-end module, 1 periodic task, 1 seed file, 2 new UI areas (Settings → Gmail with senders; the check button and mail summary on Explore), setup guide in `docs/gmail-setup.md`.
@@ -81,7 +81,7 @@ backend/
 ├── seed/mail_senders.yaml
 ├── scripts/check_my_alerts.py               # counts only; output never committed
 ├── evals/mail_alerts/                       # reader eval (SC-002), synthetic emails
-├── src/hiretitan/
+├── src/climb/
 │   ├── mail/                                # NEW: reusable mail reading
 │   │   ├── domain/                          # pure
 │   │   │   ├── senders.py                   # address rules, site values, query builder
@@ -96,7 +96,7 @@ backend/
 │   │   │   ├── secrets_file.py              # <data_dir>/secrets/gmail.json
 │   │   │   ├── google_oauth.py              # POST token, revoke only (exemption)
 │   │   │   ├── gmail_client.py              # GET profile, list, get only (exemption)
-│   │   │   └── fake_gmail.py                # HIRETITAN_MAIL=fake for e2e
+│   │   │   └── fake_gmail.py                # CLIMB_MAIL=fake for e2e
 │   │   ├── workflow/check.py                # mail_check workflow (list → read batches → finish)
 │   │   └── api/{connection,senders,checks}.py
 │   ├── prompts/read_job_alert/v1/           # system, user, schema, checks, meta (fast)
@@ -143,13 +143,13 @@ Pause for the person's review after every phase.
 
 Folded into Phase 9 at Ravi's request. Constitution check: no new dependency; secrets stay out of the database and the repo (VIII); the key is never logged or returned (III); TDD as usual.
 
-**AI key store (`hiretitan.platform.llm.key_store`).** `KeyStore` keeps an OpenAI key in `<data_dir>/secrets/llm.json` (`{"openai_api_key": "..."}`), written atomically with owner-only permissions where supported, like `gmail.json`. `current()` answers `(key, source)` with source `env` (the `OPENAI_API_KEY` setting, which wins), `page` (the file) or `none`; the file is read again only when its modification time changes. Platform code, because both the API and the worker read it, and `mail` must not be imported by `platform`.
+**AI key store (`climb.platform.llm.key_store`).** `KeyStore` keeps an OpenAI key in `<data_dir>/secrets/llm.json` (`{"openai_api_key": "..."}`), written atomically with owner-only permissions where supported, like `gmail.json`. `current()` answers `(key, source)` with source `env` (the `OPENAI_API_KEY` setting, which wins), `page` (the file) or `none`; the file is read again only when its modification time changes. Platform code, because both the API and the worker read it, and `mail` must not be imported by `platform`.
 
 **No restart (FR-030).** The OpenAI adapter takes a key *provider* instead of a key: on each request it asks the store for the current key and keeps one SDK client per key. `ProviderStatusService.has_key` already accepts a callable. Saving a key in the API defers the existing `check_provider_key` task; when the worker finds the key working it re-queues the runs paused for `key_missing` / `key_rejected` (the existing `after_key_works` hook, widened from `out_of_credit` to those reasons).
 
 **Redaction (SC-010).** The log redaction filter gains a callable source of secrets, so a key saved after start-up is scrubbed too; `configure_logging` passes `KeyStore.secrets`.
 
-**API (`hiretitan.setup`, contracts/rest-api.md §AI key).** `PUT /settings/ai-key` (save or replace; 422 shape check; 409 `key_from_environment`; 202 and a key check deferred), `DELETE /settings/ai-key` (204; 409 `key_from_environment`), and `GET /status` gains `ai.key_source`. Delete all my data removes `llm.json` (FR-033).
+**API (`climb.setup`, contracts/rest-api.md §AI key).** `PUT /settings/ai-key` (save or replace; 422 shape check; 409 `key_from_environment`; 202 and a key check deferred), `DELETE /settings/ai-key` (204; 409 `key_from_environment`), and `GET /status` gains `ai.key_source`. Delete all my data removes `llm.json` (FR-033).
 
 **Frontend (`features/settings/`).** `SettingsPage` becomes three parts with an index of anchor links: `AiSection` (status, source, a password field with Save / Replace / Remove, Check again), `GmailSetup` (an ordered step list built from `GET /mail/connection`, `GET /mail/senders` and the last check: Google client, Connect, Senders, First check; each `done` / `current` / `waiting`, current open, done reopenable; the existing credential form, connect button, `MailSenders` and check button move into the steps), and `DataSection` (the existing Delete all my data). Pure step logic in `gmailSteps.ts` with its own tests. Styles follow the theme tokens; no new UI library.
 

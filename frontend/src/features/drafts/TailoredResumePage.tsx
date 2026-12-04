@@ -244,7 +244,7 @@ function Editor({ jobId, tailored }: { jobId: string; tailored: Tailored }) {
         </Button>
       </div>
       <p className="text-xs text-muted-small">
-        Download saves the last saved version. HireTitan never sends your resume anywhere.
+        Download saves the last saved version. Climb never sends your resume anywhere.
       </p>
     </div>
   )

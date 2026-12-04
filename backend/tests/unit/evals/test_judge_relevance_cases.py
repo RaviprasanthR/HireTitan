@@ -17,8 +17,8 @@ from evals.judge_relevance.runner import (
     render_judge_report,
 )
 
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.port import AiUnavailable
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.port import AiUnavailable
 
 
 def label(profile: str, posting: Posting) -> bool:
@@ -247,7 +247,7 @@ def test_a_candidate_prompt_version_is_loaded_from_its_own_folder(tmp_path: Path
     from evals.judge_relevance import runner
 
     active = runner._registry()
-    source = Path(runner.hiretitan_prompts.__file__).parent / "judge_relevance" / "v3"  # type: ignore[attr-defined]
+    source = Path(runner.climb_prompts.__file__).parent / "judge_relevance" / "v3"  # type: ignore[attr-defined]
     candidate = tmp_path / "judge_relevance" / "v9"
     shutil.copytree(source, candidate)
     (candidate / "meta.yaml").write_text(

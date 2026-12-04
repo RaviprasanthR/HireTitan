@@ -75,10 +75,10 @@ test('SC002_job_search_journey', async ({ page, request }) => {
   // 1. Explore does not show the setup checklist.
   await expect(page.getByRole('list', { name: 'Setup checklist' })).toHaveCount(0)
 
-  // 2. Search rules (a Profile tab): approved by HireTitan when setup finished (002i), in plain
+  // 2. Search rules (a Profile tab): approved by Climb when setup finished (002i), in plain
   // words, with the person's area and the title words of other areas to leave out.
   await page.goto('/profile/search-rules')
-  await expect(page.getByText(/HireTitan set these up from your profile/)).toBeVisible()
+  await expect(page.getByText(/Climb set these up from your profile/)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Jobs we keep' })).toBeVisible()
   const leaveOut = page.getByRole('region', { name: 'Jobs we leave out' })
   await expect(leaveOut.getByText('frontend', { exact: true })).toBeVisible()
@@ -286,7 +286,7 @@ test('SC002_job_search_journey', async ({ page, request }) => {
   expect((await draftBox.inputValue()).length).toBeLessThanOrEqual(200)
   await expect(page.getByText(/^\d+ \/ 200$/)).toBeVisible()
   await expect(
-    page.getByText('HireTitan never sends this. Copy it and send it yourself.'),
+    page.getByText('Climb never sends this. Copy it and send it yourself.'),
   ).toBeVisible()
 
   // 8. No page talks about AI cost or a budget (SC-005). "$" is not checked: pay can use it.

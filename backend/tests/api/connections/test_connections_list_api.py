@@ -8,7 +8,7 @@ from uuid import UUID
 from sqlalchemy import delete
 from tests.api.connections.conftest import Env
 
-from hiretitan.search.infra.models import ContactRow, JobRow
+from climb.search.infra.models import ContactRow, JobRow
 
 
 async def add(env: Env, job_id: UUID, name: str, sent_on: str) -> str:

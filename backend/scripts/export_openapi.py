@@ -9,8 +9,8 @@ import json
 import sys
 from pathlib import Path
 
-from hiretitan.api_main import build_app
-from hiretitan.platform.config.settings import Settings
+from climb.api_main import build_app
+from climb.platform.config.settings import Settings
 
 
 def main(argv: list[str]) -> int:

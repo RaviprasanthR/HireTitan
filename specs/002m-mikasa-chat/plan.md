@@ -8,7 +8,7 @@
 
 Mikasa is a chat panel inside the app that answers questions about the person's own data and does what the UI does, through the same rules. Small changes to one item happen at once with an Undo; risky changes wait for a confirm card. She never sends anything, never changes profile facts, never reads outside text raw, and never passes the stored contents of contacts, notes, interview data or the resume picker to the AI.
 
-Approach: the LLM port gains a streaming, tool-calling method `converse` (OpenAI Responses API; scripted in `FakeLlm`). A new package `hiretitan.actions` defines about 60 actions once (kind `read`, `small` or `risky`, a `private` flag, the same application functions the routers call), for Mikasa now and for 007 later. A new module `hiretitan.assistant` runs each turn in the API process as an SSE stream: the versioned prompt `mikasa_chat/v1` (tier `fast`), up to 6 tool rounds, results as bounded structured data blocks, private results as refs the panel fills in. Four tables keep conversations, messages, confirm cards and change records (migration `0026_assistant`). The front end adds a right-hand panel opened from the shell. Decisions: [research.md](research.md).
+Approach: the LLM port gains a streaming, tool-calling method `converse` (OpenAI Responses API; scripted in `FakeLlm`). A new package `climb.actions` defines about 60 actions once (kind `read`, `small` or `risky`, a `private` flag, the same application functions the routers call), for Mikasa now and for 007 later. A new module `climb.assistant` runs each turn in the API process as an SSE stream: the versioned prompt `mikasa_chat/v1` (tier `fast`), up to 6 tool rounds, results as bounded structured data blocks, private results as refs the panel fills in. Four tables keep conversations, messages, confirm cards and change records (migration `0026_assistant`). The front end adds a right-hand panel opened from the shell. Decisions: [research.md](research.md).
 
 ## Technical Context
 
@@ -79,7 +79,7 @@ backend/
 ├── alembic/versions/0026_assistant.py
 ├── .importlinter                         # assistant in layers, pure-domain, contacts-stay-out-of-ai-paths;
 │                                         # assistant-boundary (no feature internals; actions only via protocol)
-├── src/hiretitan/
+├── src/climb/
 │   ├── platform/llm/
 │   │   ├── port.py                       # + ConverseRequest, ToolSpec, ChatMessage, TextDelta, ToolCall, TurnEnd, converse()
 │   │   ├── openai_adapter.py             # + converse (Responses API streaming, strict function tools)
@@ -147,7 +147,7 @@ Ravi can stop after step 2 and ship a read-only Mikasa, then continue with US2 o
 
 | Item | Why needed | Simpler alternative rejected because |
 |---|---|---|
-| New feature module `hiretitan.assistant` | Conversations, cards, changes, the turn loop and the prompt are one capability with its own tables and endpoints; import-linter can then keep it out of contacts code. | Putting it in `search` or `drafts` mixes a cross-cutting chat with one feature and weakens the contacts contract. |
-| Composition-level package `hiretitan.actions` (imports every module's application and infra, like `*_wiring.py`) | One definition per action for Mikasa now and 007 later (FR-028), calling the same use cases as the routers (FR-006). | Ports per action in `assistant/application`: about 60 single-use interfaces. Calling REST from inside the API: no shared transaction for change records and fingerprints. |
+| New feature module `climb.assistant` | Conversations, cards, changes, the turn loop and the prompt are one capability with its own tables and endpoints; import-linter can then keep it out of contacts code. | Putting it in `search` or `drafts` mixes a cross-cutting chat with one feature and weakens the contacts contract. |
+| Composition-level package `climb.actions` (imports every module's application and infra, like `*_wiring.py`) | One definition per action for Mikasa now and 007 later (FR-028), calling the same use cases as the routers (FR-006). | Ports per action in `assistant/application`: about 60 single-use interfaces. Calling REST from inside the API: no shared transaction for change records and fingerprints. |
 | A second LLM port method `converse` | Tool calls and streamed text are not one validated object, so `generate` cannot carry them. | Encoding a plan in `generate`'s structured output: no streaming and one round per call. |
 | Turns run in the API process, not as LangGraph workflows on the worker | A turn is short and interactive; cards and changes are durable rows the person may act on much later, so a graph checkpoint would be a second copy of the same state; tokens through `NOTIFY` would hit its payload limit. | A one-node workflow per turn: still needs token streaming from the worker, and an interrupt per card that may wait for days. |

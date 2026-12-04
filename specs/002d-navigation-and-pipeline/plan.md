@@ -75,7 +75,7 @@ specs/002d-navigation-and-pipeline/
 ```text
 backend/
 ├── alembic/versions/0016_inquired.py, 0017_no_cost.py   # new
-└── src/hiretitan/
+└── src/climb/
     ├── platform/llm/
     │   ├── budget.py                # removed
     │   ├── models.py, models.yaml   # tiers only; prices and cost calculator removed

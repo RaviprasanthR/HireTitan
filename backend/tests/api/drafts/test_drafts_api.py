@@ -14,19 +14,19 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.drafts_env import GOOD_CONNECTION, KEYWORDS, NOW, DraftsEnv, make_env
 
-from hiretitan.api_main import create_app
-from hiretitan.drafts.api.drafts import DraftsApiDeps, create_drafts_router
-from hiretitan.drafts.infra.models import JobKeywordsRow, OutreachDraftRow
-from hiretitan.drafts.workflow.outreach import run_outreach
-from hiretitan.drafts_wiring import SqlContacts, clear_drafts_for_job
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.llm.infra.provider_status_repo import ProviderStatusRepo
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
-from hiretitan.search.domain.contacts import ContactFields
-from hiretitan.search.infra.repos import CompaniesRepo, ContactsRepo
-from hiretitan.search_wiring import SqlResumeLookup
+from climb.api_main import create_app
+from climb.drafts.api.drafts import DraftsApiDeps, create_drafts_router
+from climb.drafts.infra.models import JobKeywordsRow, OutreachDraftRow
+from climb.drafts.workflow.outreach import run_outreach
+from climb.drafts_wiring import SqlContacts, clear_drafts_for_job
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.platform.llm.infra.provider_status_repo import ProviderStatusRepo
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.search.api.jobs import SearchJobsApiDeps, create_search_jobs_router
+from climb.search.domain.contacts import ContactFields
+from climb.search.infra.repos import CompaniesRepo, ContactsRepo
+from climb.search_wiring import SqlResumeLookup
 
 
 @dataclass
@@ -229,7 +229,7 @@ async def test_US2_AS6_paused_run_reason_is_shown_while_writing(api: Api) -> Non
         assert row is not None
         assert row.run_id is not None
         runs = RunsRepo(session)
-        from hiretitan.platform.runtime.domain.run_state import PauseReason, RunStatus
+        from climb.platform.runtime.domain.run_state import PauseReason, RunStatus
 
         await runs.transition(row.run_id, RunStatus.running)
         await runs.transition(row.run_id, RunStatus.paused, pause_reason=PauseReason.out_of_credit)
@@ -397,7 +397,7 @@ async def test_EC06_two_clicks_at_once_give_one_draft_and_one_409(api: Api) -> N
 async def test_EC13_editing_a_failed_draft_makes_it_ready_and_strips_control_characters(
     api: Api,
 ) -> None:
-    from hiretitan.drafts.infra.repos import DraftsRepo
+    from climb.drafts.infra.repos import DraftsRepo
 
     started = (
         await api.client.post(f"/api/v1/jobs/{api.env.job_id}/drafts", json=body(api.env))

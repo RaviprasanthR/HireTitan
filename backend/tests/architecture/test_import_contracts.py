@@ -41,61 +41,61 @@ def test_constitution_VI_import_contracts_hold() -> None:
     assert "0 broken" in result.stdout
 
 
-# violation name -> {path inside the hiretitan package: source}
+# violation name -> {path inside the climb package: source}
 PLANTED_VIOLATIONS: dict[str, dict[str, str]] = {
     "domain_imports_framework": {"profile/domain/bad.py": "import fastapi\n"},
     "domain_imports_runtime": {
         # the runtime package may not exist yet, so the plant brings its own
         "platform/runtime/__init__.py": "",
-        "preferences/domain/bad.py": "import hiretitan.platform.runtime\n",
+        "preferences/domain/bad.py": "import climb.platform.runtime\n",
     },
-    "lower_layer_imports_higher": {"profile/domain/bad.py": "import hiretitan.profile.api\n"},
-    "infra_imports_api": {"setup/infra/bad.py": "import hiretitan.setup.api\n"},
+    "lower_layer_imports_higher": {"profile/domain/bad.py": "import climb.profile.api\n"},
+    "infra_imports_api": {"setup/infra/bad.py": "import climb.setup.api\n"},
     "module_bypasses_application": {
-        "profile/application/bad.py": "import hiretitan.preferences.infra\n",
+        "profile/application/bad.py": "import climb.preferences.infra\n",
     },
-    "platform_imports_feature": {"platform/bad.py": "import hiretitan.profile\n"},
+    "platform_imports_feature": {"platform/bad.py": "import climb.profile\n"},
     # feature 002: the search module is held to the same contracts
     "search_domain_imports_sqlalchemy": {"search/domain/bad.py": "import sqlalchemy\n"},
-    "search_lower_layer_imports_higher": {"search/domain/bad.py": "import hiretitan.search.api\n"},
+    "search_lower_layer_imports_higher": {"search/domain/bad.py": "import climb.search.api\n"},
     # feature 002c: the mail module is held to the same contracts
     "mail_domain_imports_sqlalchemy": {"mail/domain/bad.py": "import sqlalchemy\n"},
     "mail_infra_imports_api": {
         "mail/api/__init__.py": "",
-        "mail/infra/bad.py": "import hiretitan.mail.api\n",
+        "mail/infra/bad.py": "import climb.mail.api\n",
     },
-    "mail_imports_search": {"mail/infra/bad.py": "import hiretitan.search.application\n"},
-    "mail_imports_profile": {"mail/domain/bad.py": "import hiretitan.profile.domain\n"},
-    "search_imports_mail": {"search/application/bad.py": "import hiretitan.mail.domain.senders\n"},
-    "profile_imports_mail": {"profile/application/bad.py": "import hiretitan.mail.infra\n"},
+    "mail_imports_search": {"mail/infra/bad.py": "import climb.search.application\n"},
+    "mail_imports_profile": {"mail/domain/bad.py": "import climb.profile.domain\n"},
+    "search_imports_mail": {"search/application/bad.py": "import climb.mail.domain.senders\n"},
+    "profile_imports_mail": {"profile/application/bad.py": "import climb.mail.infra\n"},
     "search_bypasses_application": {
-        "search/application/bad.py": "import hiretitan.profile.infra\n",
+        "search/application/bad.py": "import climb.profile.infra\n",
     },
     "other_module_bypasses_search_application": {
-        "profile/application/bad.py": "import hiretitan.search.infra\n",
+        "profile/application/bad.py": "import climb.search.infra\n",
     },
-    "platform_imports_search": {"platform/bad.py": "import hiretitan.search\n"},
+    "platform_imports_search": {"platform/bad.py": "import climb.search\n"},
     # feature 002k: the drafts module imports no other feature module, and its domain is pure
-    "drafts_imports_search": {"drafts/application/bad.py": "import hiretitan.search.application\n"},
-    "drafts_imports_profile": {"drafts/workflow/bad.py": "import hiretitan.profile.application\n"},
+    "drafts_imports_search": {"drafts/application/bad.py": "import climb.search.application\n"},
+    "drafts_imports_profile": {"drafts/workflow/bad.py": "import climb.profile.application\n"},
     "drafts_domain_imports_framework": {"drafts/domain/bad.py": "import sqlalchemy\n"},
-    "drafts_lower_layer_imports_higher": {"drafts/domain/bad.py": "import hiretitan.drafts.api\n"},
+    "drafts_lower_layer_imports_higher": {"drafts/domain/bad.py": "import climb.drafts.api\n"},
     "other_module_bypasses_drafts_application": {
-        "profile/application/bad.py": "import hiretitan.drafts.infra\n",
+        "profile/application/bad.py": "import climb.drafts.infra\n",
     },
-    "platform_imports_drafts": {"platform/bad.py": "import hiretitan.drafts\n"},
+    "platform_imports_drafts": {"platform/bad.py": "import climb.drafts\n"},
 }
 
 
 def _lint_with_plants(plants: dict[str, str], tmp_path: Path) -> subprocess.CompletedProcess[str]:
     src_root = tmp_path / "src"
     shutil.copytree(
-        BACKEND / "src" / "hiretitan",
-        src_root / "hiretitan",
+        BACKEND / "src" / "climb",
+        src_root / "climb",
         ignore=shutil.ignore_patterns("__pycache__"),
     )
     for rel_path, source in plants.items():
-        target = src_root / "hiretitan" / rel_path
+        target = src_root / "climb" / rel_path
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists():
             target.write_text(source, encoding="utf-8")
@@ -125,7 +125,7 @@ CONTACTS_PLANTS = {
 def test_FR022_workflows_prompts_and_llm_cannot_import_contacts(where: str, tmp_path: Path) -> None:
     plants = {
         CONTACTS_MODULE: "",
-        CONTACTS_PLANTS[where]: "import hiretitan.search.application.contacts\n",
+        CONTACTS_PLANTS[where]: "import climb.search.application.contacts\n",
     }
 
     result = _lint_with_plants(plants, tmp_path)
@@ -136,16 +136,16 @@ def test_FR022_workflows_prompts_and_llm_cannot_import_contacts(where: str, tmp_
 
 def test_FR022_drafts_contracts_present() -> None:
     config = CONFIG.read_text(encoding="utf-8")
-    assert "hiretitan.drafts.domain" in config  # pure-domain and layer containers
+    assert "climb.drafts.domain" in config  # pure-domain and layer containers
     assert "contract:drafts-boundary" in config
-    for module in ("hiretitan.drafts.infra", "hiretitan.drafts.workflow", "hiretitan.drafts.api"):
+    for module in ("climb.drafts.infra", "climb.drafts.workflow", "climb.drafts.api"):
         assert config.count(module) >= 4, module  # forbidden for the four other modules
 
 
 def test_FR022_drafts_workflow_may_not_import_contacts(tmp_path: Path) -> None:
     plants = {
         CONTACTS_MODULE: "",
-        "drafts/workflow/bad.py": "import hiretitan.search.application.contacts\n",
+        "drafts/workflow/bad.py": "import climb.search.application.contacts\n",
     }
 
     result = _lint_with_plants(plants, tmp_path)
@@ -158,6 +158,6 @@ def test_FR006_mail_contracts_present() -> None:
     config = CONFIG.read_text(encoding="utf-8")
     assert "contract:mail-boundary" in config
     assert "contract:mail-layers" in config
-    assert config.count("hiretitan.mail.domain") >= 2  # pure-domain, and the others' boundaries
-    for module in ("hiretitan.mail.infra", "hiretitan.mail.workflow", "hiretitan.mail.api"):
+    assert config.count("climb.mail.domain") >= 2  # pure-domain, and the others' boundaries
+    for module in ("climb.mail.infra", "climb.mail.workflow", "climb.mail.api"):
         assert config.count(module) >= 4, module  # forbidden for the four other modules

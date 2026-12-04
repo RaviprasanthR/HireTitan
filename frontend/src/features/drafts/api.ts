@@ -88,7 +88,7 @@ export type SentInput = {
   add_company?: boolean
 }
 
-/** The person sent a draft themselves; HireTitan only records it (004 FR-021, FR-026). */
+/** The person sent a draft themselves; Climb only records it (004 FR-021, FR-026). */
 export function useMarkSent(jobId: string) {
   const client = useQueryClient()
   return useMutation({

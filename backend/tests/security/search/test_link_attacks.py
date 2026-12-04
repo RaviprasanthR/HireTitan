@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 import respx
 
-from hiretitan.search.infra.careers_page.fetcher import MAX_BODY_BYTES, CareersPageFetcher
-from hiretitan.search.infra.descriptions.reader import DescriptionReader
-from hiretitan.search.infra.link_reader import PASTE, LinkReader
+from climb.search.infra.careers_page.fetcher import MAX_BODY_BYTES, CareersPageFetcher
+from climb.search.infra.descriptions.reader import DescriptionReader
+from climb.search.infra.link_reader import PASTE, LinkReader
 
 HTML = {"content-type": "text/html; charset=utf-8"}
 

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.infra.calls_repo import LlmCallRecord
-from hiretitan.platform.llm.port import LlmRequest, RenderedPrompt
-from hiretitan.platform.llm.validation import Dropped, TaskSpec, ValidatedLlm
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.infra.calls_repo import LlmCallRecord
+from climb.platform.llm.port import LlmRequest, RenderedPrompt
+from climb.platform.llm.validation import Dropped, TaskSpec, ValidatedLlm
 
 
 class Answer(BaseModel):
@@ -112,7 +112,7 @@ async def test_safety_strips_unexpected_urls() -> None:
 
 
 async def test_refused_answer_goes_straight_to_fallback() -> None:
-    from hiretitan.platform.llm.port import LlmResult, Usage
+    from climb.platform.llm.port import LlmResult, Usage
 
     class Refuser:
         calls = 0

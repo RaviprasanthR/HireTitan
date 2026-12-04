@@ -8,12 +8,12 @@ from pathlib import Path
 import yaml
 from evals.run import REPORTS_DIR, SC003_TARGET
 
-from hiretitan.platform.llm.models import ModelCatalog
+from climb.platform.llm.models import ModelCatalog
 
 PROMPT_META = (
     Path(__file__).resolve().parents[3]
     / "src"
-    / "hiretitan"
+    / "climb"
     / "prompts"
     / "extract_profile"
     / "v1"

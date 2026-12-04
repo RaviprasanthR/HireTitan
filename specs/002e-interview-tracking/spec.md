@@ -8,7 +8,7 @@
 
 **Input**: User description: "In the In pipeline tab, each applied or inquired job gets an expandable detail panel (and the same panel on the job's own page) holding: point of contact (name, role, email/phone/LinkedIn optional); how the job came: direct from the company, or through a hiring firm (firm name); and interview rounds. A job can have multiple rounds (round 1, 2, 3...), each with a type (screening, technical, HR, managerial, other), date/time, interviewer(s), a state (Scheduled, Cleared, Failed; Failed ends the process), a feedback/review note from the interviewer, and a list of questions and answers asked in that round. The Status column of the In pipeline table shows the latest round's state, e.g. 'Round 2 scheduled', 'Round 1 cleared', 'Failed'; with no rounds it keeps showing Applied or Inquired. Data is stored as structured fields so it can be queried for analytics later (no charts or stats page in this feature). All data is the user's own, never sent to AI and never sent anywhere (no messages sent). Delete all my data removes it. Follow constitution 2.0.0 (no cost shown) and the existing 002d UI style."
 
-Builds on feature 002d (`specs/002d-navigation-and-pipeline/`): the In pipeline tab, the applied and inquired marks, and the job page. Decided with Ravi on 2026-11-12: a new feature on its own branch cut from 002d; the Status column shows the latest round's state; the details live in an expandable row and on the job's page; the data is kept as structured fields for later analytics, with no charts in this feature. HireTitan still never sends a message, email or application.
+Builds on feature 002d (`specs/002d-navigation-and-pipeline/`): the In pipeline tab, the applied and inquired marks, and the job page. Decided with Ravi on 2026-11-12: a new feature on its own branch cut from 002d; the Status column shows the latest round's state; the details live in an expandable row and on the job's page; the data is kept as structured fields for later analytics, with no charts in this feature. Climb still never sends a message, email or application.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -108,7 +108,7 @@ Everything recorded here is the person's own: it is never sent to the AI, never 
 - **FR-007**: The Status column of In pipeline MUST show the latest round as "Round N scheduled" or "Round N cleared", and Applied or Inquired when the job has no rounds. If any round is Failed, the status MUST be "Failed in round N" (N = the highest failed round), whatever later rounds exist. Each state MUST have its own colour in the 002d style and meet the theme's contrast level.
 - **FR-008**: Each round MUST hold an ordered list of question-and-answer pairs; the person MUST be able to add, edit and delete each pair; an answer MAY be empty.
 - **FR-009**: Contacts, sources, rounds, questions, answers and notes MUST be stored as separate structured fields (not one free-text blob), so they can be queried later.
-- **FR-010**: None of this data MAY be sent to the AI or to any outside service; HireTitan MUST NOT send any message, email or invitation to a contact.
+- **FR-010**: None of this data MAY be sent to the AI or to any outside service; Climb MUST NOT send any message, email or invitation to a contact.
 - **FR-011**: Delete all my data MUST remove all of it; deleting a job MUST remove its details; undoing Applied or Inquired MUST keep them.
 - **FR-012**: A duplicate merge MUST keep the staying job's details and add the other job's details only where the staying job has none.
 - **FR-013**: Each section (contact, source, each round, each question) MUST be saved by an explicit action with a visible saved or error message; collapsing a row with unsaved edits MUST warn first.
@@ -138,8 +138,8 @@ Everything recorded here is the person's own: it is never sent to the AI, never 
 - One point of contact per job is enough for now; several contacts per job is a later change. This contact is separate from the company contacts of feature 002b (those are the person's network at a company; this is the contact for one application).
 - The hiring firm is a free-text name per job, not a shared list of firms.
 - Round types are a fixed list (screening, technical, HR, managerial, other); "other" covers anything else.
-- No calendar sync, reminders or notifications: HireTitan never sends anything, and reminders are out of scope.
+- No calendar sync, reminders or notifications: Climb never sends anything, and reminders are out of scope.
 - No charts or statistics page in this feature; analytics is a later feature that reads the structured data.
 - An offer or a final "hired" state is out of scope; the person records the last round as cleared.
 - Details are added only to jobs in the pipeline; Explore jobs have no detail panel in the list. A job that left the pipeline (Undo) keeps its details, shown read-only on its own page.
-- English only, like the rest of HireTitan.
+- English only, like the rest of Climb.

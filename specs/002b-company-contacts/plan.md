@@ -59,7 +59,7 @@ Design decisions are in [research.md](research.md).
 | **IV. Validated, versioned, provider-agnostic AI** | No AI call, prompt or model is added. The only AI-related work is a guard: an import-linter contract forbids `search.workflow`, `prompts` and `platform.llm` from importing the contacts modules, and a test runs a search with contacts present and asserts no recorded call contains any contact or note text. | ✅ | ✅ |
 | **V. Test-first** | Tests named after FR/US/SC ids ([test matrix](contracts/rest-api.md#test-matrix-names-reference-requirement-and-scenario-ids)). Real Postgres for repos and APIs. No new fakes (no external boundary is added). | ✅ | ✅ |
 | **VI. Lean architecture** | No new module, port or abstraction. Two tables. Contacts live inside `search` next to `companies`. Pure code (sheet rules, contacts-cell parser, area classifier, keys) is in `search/domain`. Open-role counts are derived, so nothing needs syncing. | ✅ | ✅ |
-| **VII. Permitted sources only** | Adds no source. The sheet is a file the person gives us. LinkedIn links are stored text and never requested by HireTitan (FR-015); a test fails if any contacts module imports an HTTP client. | ✅ | ✅ |
+| **VII. Permitted sources only** | Adds no source. The sheet is a file the person gives us. LinkedIn links are stored text and never requested by Climb (FR-015); a test fails if any contacts module imports an HTTP client. | ✅ | ✅ |
 | **VIII. Self-hosted privacy and portability** | Third-party personal data is stored only in the person's database; never in the seed (the loader rejects unknown fields; a test adds a `contacts` field to a seed file and expects `SeedError`). Delete-all and per-company delete remove it (truncate and cascade). Export leaves it out unless chosen. Fixtures are synthetic. | ✅ | ✅ |
 | **Quality gates** | ruff, mypy `--strict`, import-linter, coverage, frontend gates, licence checks (no new dependency). Reviews per story: Python/FastAPI, security (untrusted file, links), database, React. No prompt change, so no eval report. | ✅ | ✅ |
 
@@ -87,7 +87,7 @@ specs/002b-company-contacts/
 ```text
 backend/
 ├── alembic/versions/0015_company_contacts.py
-├── src/hiretitan/search/
+├── src/climb/search/
 │   ├── domain/
 │   │   ├── contacts.py          # contact fields, checks, name_key and link_key (pure)
 │   │   ├── contacts_cell.py     # contacts-cell parser and renderer (pure; round-trips)

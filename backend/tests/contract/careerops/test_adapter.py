@@ -15,8 +15,8 @@ from uuid import UUID
 
 import pytest
 
-from hiretitan.search.application.ports import BoardRef, ScanError, ScanOk
-from hiretitan.search.infra.careerops.adapter import (
+from climb.search.application.ports import BoardRef, ScanError, ScanOk
+from climb.search.infra.careerops.adapter import (
     CareerOpsAdapter,
     ProcessOutput,
     ProcessTimeoutError,

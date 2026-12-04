@@ -15,8 +15,8 @@ from uuid import UUID, uuid4
 
 from pydantic import ValidationError
 
-from hiretitan.actions.registry import build_catalogue
-from hiretitan.assistant.application.ports import (
+from climb.actions.registry import build_catalogue
+from climb.assistant.application.ports import (
     CallContext,
     CardNotice,
     ChangeNotice,
@@ -24,7 +24,7 @@ from hiretitan.assistant.application.ports import (
     StoredMessage,
     ToolOutcome,
 )
-from hiretitan.platform.llm.port import ToolSpec
+from climb.platform.llm.port import ToolSpec
 
 NOW = datetime(2026, 11, 24, 10, tzinfo=UTC)
 _ID = "0190a1b2-0000-7000-8000-0000000000{:02d}"

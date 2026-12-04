@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.mail.domain.senders import SITES, SenderError, normalize_address, parse_seed
-from hiretitan.mail.infra.seed import load_seed
+from climb.mail.domain.senders import SITES, SenderError, normalize_address, parse_seed
+from climb.mail.infra.seed import load_seed
 
 SEED = Path(__file__).resolve().parents[3] / "seed" / "mail_senders.yaml"
 
@@ -95,6 +95,6 @@ def test_FR009_a_gmail_query_character_cannot_ride_along() -> None:
     ],
 )
 def test_SEC_the_sender_of_an_email_is_its_address_or_nothing(header: str, expected: str) -> None:
-    from hiretitan.mail.domain.senders import address_from_header
+    from climb.mail.domain.senders import address_from_header
 
     assert address_from_header(header) == expected

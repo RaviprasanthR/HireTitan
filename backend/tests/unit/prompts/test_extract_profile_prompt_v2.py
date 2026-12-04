@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.platform.llm.prompts import PromptRegistry
+from climb.platform.llm.prompts import PromptRegistry
 
-PROMPTS = Path(__file__).resolve().parents[3] / "src" / "hiretitan" / "prompts"
+PROMPTS = Path(__file__).resolve().parents[3] / "src" / "climb" / "prompts"
 
 
 @pytest.fixture(scope="module")

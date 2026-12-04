@@ -17,14 +17,14 @@ from tests.integration.connections.test_record_request import (
     requests,
 )
 
-from hiretitan.connections.application.notices import list_notices
-from hiretitan.connections.application.requests import (
+from climb.connections.application.notices import list_notices
+from climb.connections.application.requests import (
     RequestError,
     keep_waiting,
     set_status,
     undo,
 )
-from hiretitan.connections_wiring import SqlNoticeStore
+from climb.connections_wiring import SqlNoticeStore
 
 
 async def a_request(session: AsyncSession) -> UUID:

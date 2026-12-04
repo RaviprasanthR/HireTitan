@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from hiretitan.search.application.tables_seed import (
+from climb.search.application.tables_seed import (
     TablesError,
     load_tech_names,
     load_work_areas,
 )
-from hiretitan.search.domain.rules import AREAS
+from climb.search.domain.rules import AREAS
 
 SEED = Path(__file__).resolve().parents[3] / "seed"
 

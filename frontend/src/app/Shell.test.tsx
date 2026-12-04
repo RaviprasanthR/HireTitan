@@ -208,8 +208,8 @@ describe('Shell', () => {
     const nav = await screen.findByRole('navigation', { name: 'Main' })
     const bar = nav.closest('header') as HTMLElement
 
-    expect(within(bar).getAllByText('HireTitan')).toHaveLength(1)
-    expect(bar.firstElementChild).toHaveTextContent('HireTitan')
+    expect(within(bar).getAllByText('Climb')).toHaveLength(1)
+    expect(bar.firstElementChild).toHaveTextContent('Climb')
     expect(bar.firstElementChild?.querySelector('svg[data-logo]')).not.toBeNull()
     expect(bar.querySelector('img')).toBeNull()
     // the menu runs in a row beside the name, not down the left edge

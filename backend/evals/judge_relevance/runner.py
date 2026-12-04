@@ -17,16 +17,16 @@ from typing import Final
 
 from pydantic import BaseModel
 
-import hiretitan.prompts as hiretitan_prompts
+import climb.prompts as climb_prompts
 from evals.judge_relevance.cases import POSTINGS, PROFILES, Posting
 from evals.judge_relevance.cases_go import GO_POSTINGS, LEFT_OUT_KINDS, postings_for
-from hiretitan.platform.llm.infra.calls_repo import LlmCallRecord
-from hiretitan.platform.llm.port import LlmPort, LlmRequest
-from hiretitan.platform.llm.prompts import LoadedPrompt, PromptRegistry
-from hiretitan.platform.llm.validation import TaskSpec, ValidatedLlm
-from hiretitan.search.application.judge_prompt import render_judge_prompt
-from hiretitan.search.domain.cards import JobCardInput
-from hiretitan.search.domain.normalize import normalize_job
+from climb.platform.llm.infra.calls_repo import LlmCallRecord
+from climb.platform.llm.port import LlmPort, LlmRequest
+from climb.platform.llm.prompts import LoadedPrompt, PromptRegistry
+from climb.platform.llm.validation import TaskSpec, ValidatedLlm
+from climb.search.application.judge_prompt import render_judge_prompt
+from climb.search.domain.cards import JobCardInput
+from climb.search.domain.normalize import normalize_job
 
 PROMPT_NAME: Final = "judge_relevance"
 PROVIDER: Final = "openai"
@@ -89,7 +89,7 @@ class JudgeReport:
 def _checks(root: Path | None, version: int) -> ModuleType:
     """The ``checks.py`` of the version being evaluated (each version ships its own, and a
     candidate is not importable as a package until it is moved into the app)."""
-    base = root or Path(hiretitan_prompts.__file__).parent
+    base = root or Path(climb_prompts.__file__).parent
     path = base / PROMPT_NAME / f"v{version}" / "checks.py"
     spec = importlib.util.spec_from_file_location(f"{PROMPT_NAME}_v{version}_checks", path)
     if spec is None or spec.loader is None:
@@ -102,7 +102,7 @@ def _checks(root: Path | None, version: int) -> ModuleType:
 def _registry(root: Path | None = None) -> PromptRegistry:
     """The shipped prompts, or a folder of candidate versions that are not active yet (a new
     version is evaluated from there and moved into the app only when it passes)."""
-    return PromptRegistry(root or Path(hiretitan_prompts.__file__).parent)
+    return PromptRegistry(root or Path(climb_prompts.__file__).parent)
 
 
 def _label(profile: str, posting: Posting) -> bool:

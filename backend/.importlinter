@@ -2,7 +2,7 @@
 # Checked in CI with `lint-imports` and by tests/architecture/test_import_contracts.py.
 
 [importlinter]
-root_package = hiretitan
+root_package = climb
 include_external_packages = True
 
 # 1. Layers per feature module: api -> workflow -> infra -> application -> domain.
@@ -12,13 +12,13 @@ include_external_packages = True
 name = Feature modules are layered api > workflow > infra > application > domain
 type = layers
 containers =
-    hiretitan.profile
-    hiretitan.preferences
-    hiretitan.setup
-    hiretitan.search
-    hiretitan.drafts
-    hiretitan.assistant
-    hiretitan.connections
+    climb.profile
+    climb.preferences
+    climb.setup
+    climb.search
+    climb.drafts
+    climb.assistant
+    climb.connections
 layers =
     api
     (workflow)
@@ -31,14 +31,14 @@ layers =
 name = Feature domains import no frameworks, persistence, AI SDKs, settings or runtime
 type = forbidden
 source_modules =
-    hiretitan.profile.domain
-    hiretitan.preferences.domain
-    hiretitan.setup.domain
-    hiretitan.search.domain
-    hiretitan.drafts.domain
-    hiretitan.mail.domain
-    hiretitan.assistant.domain
-    hiretitan.connections.domain
+    climb.profile.domain
+    climb.preferences.domain
+    climb.setup.domain
+    climb.search.domain
+    climb.drafts.domain
+    climb.mail.domain
+    climb.assistant.domain
+    climb.connections.domain
 forbidden_modules =
     fastapi
     starlette
@@ -47,7 +47,7 @@ forbidden_modules =
     procrastinate
     openai
     pydantic_settings
-    hiretitan.platform.runtime
+    climb.platform.runtime
 
 # 3. Feature modules talk to each other only through <module>.application.
 [importlinter:contract:profile-boundary]
@@ -55,123 +55,123 @@ name = profile uses other modules only through their application layer
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    hiretitan.profile
+    climb.profile
 forbidden_modules =
-    hiretitan.preferences.domain
-    hiretitan.preferences.infra
-    hiretitan.preferences.api
-    hiretitan.setup.domain
-    hiretitan.setup.infra
-    hiretitan.setup.api
-    hiretitan.search.domain
-    hiretitan.search.infra
-    hiretitan.search.workflow
-    hiretitan.search.api
-    hiretitan.drafts.domain
-    hiretitan.drafts.infra
-    hiretitan.drafts.workflow
-    hiretitan.drafts.api
-    hiretitan.mail.domain
-    hiretitan.mail.infra
-    hiretitan.mail.workflow
-    hiretitan.mail.api
+    climb.preferences.domain
+    climb.preferences.infra
+    climb.preferences.api
+    climb.setup.domain
+    climb.setup.infra
+    climb.setup.api
+    climb.search.domain
+    climb.search.infra
+    climb.search.workflow
+    climb.search.api
+    climb.drafts.domain
+    climb.drafts.infra
+    climb.drafts.workflow
+    climb.drafts.api
+    climb.mail.domain
+    climb.mail.infra
+    climb.mail.workflow
+    climb.mail.api
 
 [importlinter:contract:preferences-boundary]
 name = preferences uses other modules only through their application layer
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    hiretitan.preferences
+    climb.preferences
 forbidden_modules =
-    hiretitan.profile.domain
-    hiretitan.profile.infra
-    hiretitan.profile.workflow
-    hiretitan.profile.api
-    hiretitan.setup.domain
-    hiretitan.setup.infra
-    hiretitan.setup.api
-    hiretitan.search.domain
-    hiretitan.search.infra
-    hiretitan.search.workflow
-    hiretitan.search.api
-    hiretitan.drafts.domain
-    hiretitan.drafts.infra
-    hiretitan.drafts.workflow
-    hiretitan.drafts.api
-    hiretitan.mail.domain
-    hiretitan.mail.infra
-    hiretitan.mail.workflow
-    hiretitan.mail.api
+    climb.profile.domain
+    climb.profile.infra
+    climb.profile.workflow
+    climb.profile.api
+    climb.setup.domain
+    climb.setup.infra
+    climb.setup.api
+    climb.search.domain
+    climb.search.infra
+    climb.search.workflow
+    climb.search.api
+    climb.drafts.domain
+    climb.drafts.infra
+    climb.drafts.workflow
+    climb.drafts.api
+    climb.mail.domain
+    climb.mail.infra
+    climb.mail.workflow
+    climb.mail.api
 
 [importlinter:contract:setup-boundary]
 name = setup uses other modules only through their application layer
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    hiretitan.setup
+    climb.setup
 forbidden_modules =
-    hiretitan.profile.domain
-    hiretitan.profile.infra
-    hiretitan.profile.workflow
-    hiretitan.profile.api
-    hiretitan.preferences.domain
-    hiretitan.preferences.infra
-    hiretitan.preferences.api
-    hiretitan.search.domain
-    hiretitan.search.infra
-    hiretitan.search.workflow
-    hiretitan.search.api
-    hiretitan.drafts.domain
-    hiretitan.drafts.infra
-    hiretitan.drafts.workflow
-    hiretitan.drafts.api
-    hiretitan.mail.domain
-    hiretitan.mail.infra
-    hiretitan.mail.workflow
-    hiretitan.mail.api
+    climb.profile.domain
+    climb.profile.infra
+    climb.profile.workflow
+    climb.profile.api
+    climb.preferences.domain
+    climb.preferences.infra
+    climb.preferences.api
+    climb.search.domain
+    climb.search.infra
+    climb.search.workflow
+    climb.search.api
+    climb.drafts.domain
+    climb.drafts.infra
+    climb.drafts.workflow
+    climb.drafts.api
+    climb.mail.domain
+    climb.mail.infra
+    climb.mail.workflow
+    climb.mail.api
 
 [importlinter:contract:search-boundary]
 name = search uses other modules only through their application layer
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    hiretitan.search
+    climb.search
 forbidden_modules =
-    hiretitan.profile.domain
-    hiretitan.profile.infra
-    hiretitan.profile.workflow
-    hiretitan.profile.api
-    hiretitan.preferences.domain
-    hiretitan.preferences.infra
-    hiretitan.preferences.api
-    hiretitan.setup.domain
-    hiretitan.setup.infra
-    hiretitan.setup.api
-    hiretitan.drafts.domain
-    hiretitan.drafts.infra
-    hiretitan.drafts.workflow
-    hiretitan.drafts.api
-    hiretitan.mail.domain
-    hiretitan.mail.infra
-    hiretitan.mail.workflow
-    hiretitan.mail.api
+    climb.profile.domain
+    climb.profile.infra
+    climb.profile.workflow
+    climb.profile.api
+    climb.preferences.domain
+    climb.preferences.infra
+    climb.preferences.api
+    climb.setup.domain
+    climb.setup.infra
+    climb.setup.api
+    climb.drafts.domain
+    climb.drafts.infra
+    climb.drafts.workflow
+    climb.drafts.api
+    climb.mail.domain
+    climb.mail.infra
+    climb.mail.workflow
+    climb.mail.api
 
 # 4. The shared platform never depends on a feature module.
 [importlinter:contract:platform-independent]
 name = platform never imports feature modules
 type = forbidden
 source_modules =
-    hiretitan.platform
+    climb.platform
 forbidden_modules =
-    hiretitan.profile
-    hiretitan.preferences
-    hiretitan.setup
-    hiretitan.search
-    hiretitan.drafts
-    hiretitan.mail
-    hiretitan.assistant
-    hiretitan.connections
-    hiretitan.actions
+    climb.profile
+    climb.preferences
+    climb.setup
+    climb.search
+    climb.drafts
+    climb.mail
+    climb.assistant
+    climb.connections
+    climb.actions
 
 # 5. Feature 002b (FR-022, research R9): contacts and notes are the person's own data and never
 #    reach an AI prompt. The search workflow, the prompts and the LLM platform may not import the
@@ -182,52 +182,52 @@ name = workflows, prompts and the LLM platform never import contacts code
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    hiretitan.search.workflow
-    hiretitan.drafts.workflow
-    hiretitan.assistant
-    hiretitan.prompts
-    hiretitan.platform.llm
+    climb.search.workflow
+    climb.drafts.workflow
+    climb.assistant
+    climb.prompts
+    climb.platform.llm
 forbidden_modules =
-    hiretitan.search.domain.contacts
-    hiretitan.search.application.contacts
-    hiretitan.search.domain.interviews
-    hiretitan.search.application.interviews
-    hiretitan.search.infra.interviews_repo
-    hiretitan.search.domain.resume_choice
-    hiretitan.search.application.resume_choice
-    hiretitan.search.infra.pipeline_settings_repo
+    climb.search.domain.contacts
+    climb.search.application.contacts
+    climb.search.domain.interviews
+    climb.search.application.interviews
+    climb.search.infra.interviews_repo
+    climb.search.domain.resume_choice
+    climb.search.application.resume_choice
+    climb.search.infra.pipeline_settings_repo
 
 # 6. Feature 002k: the drafts module reads the profile, the jobs and the contacts only through the
-#    ports in drafts.application, which hiretitan/drafts_wiring.py implements. It imports no other
+#    ports in drafts.application, which climb/drafts_wiring.py implements. It imports no other
 #    feature module at all.
 [importlinter:contract:drafts-boundary]
 name = drafts imports no other feature module (it uses ports wired at the composition root)
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    hiretitan.drafts
+    climb.drafts
 forbidden_modules =
-    hiretitan.profile
-    hiretitan.preferences
-    hiretitan.setup
-    hiretitan.search
-    hiretitan.mail
+    climb.profile
+    climb.preferences
+    climb.setup
+    climb.search
+    climb.mail
 
 # 7. Feature 002c: the mail module reads the person's own mail and is reusable by later mail
-#    features. It imports no other feature module; hiretitan/mail_wiring.py joins it to the rest at
+#    features. It imports no other feature module; climb/mail_wiring.py joins it to the rest at
 #    the composition root, through ports in mail.application.
 [importlinter:contract:mail-boundary]
 name = mail imports no other feature module (it uses ports wired at the composition root)
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    hiretitan.mail
+    climb.mail
 forbidden_modules =
-    hiretitan.profile
-    hiretitan.preferences
-    hiretitan.setup
-    hiretitan.search
-    hiretitan.drafts
+    climb.profile
+    climb.preferences
+    climb.setup
+    climb.search
+    climb.drafts
 
 # 8. The mail module is layered like the others. Its application, workflow and api layers arrive
 #    task by task (002c), so every layer is optional until then.
@@ -235,7 +235,7 @@ forbidden_modules =
 name = mail is layered api > workflow > infra > application > domain
 type = layers
 containers =
-    hiretitan.mail
+    climb.mail
 layers =
     (api)
     (workflow)
@@ -245,22 +245,22 @@ layers =
 
 # 9. Feature 002m: Mikasa's module (conversations, turns, cards, changes) imports no other feature
 #    module and not the action catalogue itself: it sees the actions only through the ActionCatalog
-#    protocol in assistant.application, which hiretitan/assistant_wiring.py implements. Contract 5
+#    protocol in assistant.application, which climb/assistant_wiring.py implements. Contract 5
 #    also keeps it away from contacts, interview and resume-choice code (research R5).
 [importlinter:contract:assistant-boundary]
 name = assistant imports no feature module and no actions (it uses ports wired at the composition root)
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    hiretitan.assistant
+    climb.assistant
 forbidden_modules =
-    hiretitan.profile
-    hiretitan.preferences
-    hiretitan.setup
-    hiretitan.search
-    hiretitan.drafts
-    hiretitan.mail
-    hiretitan.actions
+    climb.profile
+    climb.preferences
+    climb.setup
+    climb.search
+    climb.drafts
+    climb.mail
+    climb.actions
 
 # 10. Feature 002m: the actions package and Mikasa sit above the feature modules, like the wiring
 #     files. No feature module may import either of them.
@@ -268,16 +268,16 @@ forbidden_modules =
 name = feature modules never import the assistant or the actions
 type = forbidden
 source_modules =
-    hiretitan.profile
-    hiretitan.preferences
-    hiretitan.setup
-    hiretitan.search
-    hiretitan.drafts
-    hiretitan.mail
-    hiretitan.connections
+    climb.profile
+    climb.preferences
+    climb.setup
+    climb.search
+    climb.drafts
+    climb.mail
+    climb.connections
 forbidden_modules =
-    hiretitan.assistant
-    hiretitan.actions
+    climb.assistant
+    climb.actions
 
 # 11. Feature 005: connections uses the drafts, search and mail modules only through their
 #     application layer (plan.md, Structure Decision).
@@ -286,20 +286,20 @@ name = connections uses other modules only through their application layer
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    hiretitan.connections
+    climb.connections
 forbidden_modules =
-    hiretitan.profile
-    hiretitan.preferences
-    hiretitan.setup
-    hiretitan.search.domain
-    hiretitan.search.infra
-    hiretitan.search.workflow
-    hiretitan.search.api
-    hiretitan.drafts.domain
-    hiretitan.drafts.infra
-    hiretitan.drafts.workflow
-    hiretitan.drafts.api
-    hiretitan.mail.domain
-    hiretitan.mail.infra
-    hiretitan.mail.workflow
-    hiretitan.mail.api
+    climb.profile
+    climb.preferences
+    climb.setup
+    climb.search.domain
+    climb.search.infra
+    climb.search.workflow
+    climb.search.api
+    climb.drafts.domain
+    climb.drafts.infra
+    climb.drafts.workflow
+    climb.drafts.api
+    climb.mail.domain
+    climb.mail.infra
+    climb.mail.workflow
+    climb.mail.api

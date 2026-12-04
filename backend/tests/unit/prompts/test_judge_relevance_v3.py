@@ -14,11 +14,11 @@ from pathlib import Path
 import pytest
 from evals.judge_relevance import runner
 
-from hiretitan.platform.llm.prompts import LoadedPrompt
-from hiretitan.search.application.judge_prompt import render_judge_prompt
-from hiretitan.search.domain.cards import JobCardInput, ProfileCard
+from climb.platform.llm.prompts import LoadedPrompt
+from climb.search.application.judge_prompt import render_judge_prompt
+from climb.search.domain.cards import JobCardInput, ProfileCard
 
-ACTIVE = Path(runner.hiretitan_prompts.__file__).parent  # type: ignore[attr-defined]
+ACTIVE = Path(runner.climb_prompts.__file__).parent  # type: ignore[attr-defined]
 
 
 @pytest.fixture(scope="module")

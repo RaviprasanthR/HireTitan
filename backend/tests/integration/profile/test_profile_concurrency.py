@@ -10,9 +10,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.profile.domain.content import Contact, ProfileContent
-from hiretitan.profile.infra.repos import (
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.profile.domain.content import Contact, ProfileContent
+from climb.profile.infra.repos import (
     Provenance,
     ResumeFilesRepo,
     ReviewsRepo,

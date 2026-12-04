@@ -15,12 +15,12 @@ from tests.workflow.assistant.test_turn import (
     turn,
 )
 
-from hiretitan.assistant.application.turn import ErrorEvent
-from hiretitan.assistant_wiring import StatusCheck
-from hiretitan.platform.llm.fake import FakeLlm
-from hiretitan.platform.llm.infra.provider_status_repo import ProviderStatusRepo
-from hiretitan.platform.llm.models import ModelCatalog
-from hiretitan.platform.llm.port import AiUnavailable, TextDelta, ToolCall
+from climb.assistant.application.turn import ErrorEvent
+from climb.assistant_wiring import StatusCheck
+from climb.platform.llm.fake import FakeLlm
+from climb.platform.llm.infra.provider_status_repo import ProviderStatusRepo
+from climb.platform.llm.models import ModelCatalog
+from climb.platform.llm.port import AiUnavailable, TextDelta, ToolCall
 
 TOOLS = ModelCatalog(
     tiers={"fake": {"fast": "m"}}, capabilities={"fake": {"m": frozenset({"tools"})}}

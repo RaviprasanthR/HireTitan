@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hiretitan.search.domain.interviews import (
+from climb.search.domain.interviews import (
     ANSWER_MAX,
     FEEDBACK_MAX,
     INTERVIEWERS_MAX,

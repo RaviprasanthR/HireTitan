@@ -8,10 +8,10 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.search.application.paste import PasteError, PasteInput, paste_job
-from hiretitan.search.infra.models import JobRow, JobSourceRow, PossibleDuplicateRow
-from hiretitan.search.infra.paste_store import SqlPasteStore
-from hiretitan.search.infra.repos import CompaniesRepo, DecisionsRepo, JobsRepo
+from climb.search.application.paste import PasteError, PasteInput, paste_job
+from climb.search.infra.models import JobRow, JobSourceRow, PossibleDuplicateRow
+from climb.search.infra.paste_store import SqlPasteStore
+from climb.search.infra.repos import CompaniesRepo, DecisionsRepo, JobsRepo
 
 NOW = datetime(2026, 11, 7, 9, tzinfo=UTC)
 DESCRIPTION = (

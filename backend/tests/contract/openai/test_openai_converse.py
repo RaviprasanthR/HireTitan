@@ -14,9 +14,9 @@ import httpx2
 import pytest
 from pydantic import SecretStr
 
-from hiretitan.platform.llm.models import ModelCatalog
-from hiretitan.platform.llm.openai_adapter import OpenAiAdapter
-from hiretitan.platform.llm.port import (
+from climb.platform.llm.models import ModelCatalog
+from climb.platform.llm.openai_adapter import OpenAiAdapter
+from climb.platform.llm.port import (
     AiUnavailable,
     ChatMessage,
     ConverseEvent,
@@ -52,7 +52,7 @@ def _request() -> ConverseRequest:
                 arguments_json="{}",
             ),
             ChatMessage(role="tool_result", tool_call_id="call_0", text="<data>[]</data>"),
-            ChatMessage(role="note", text="HireTitan check: rewrite without the number 40%."),
+            ChatMessage(role="note", text="Climb check: rewrite without the number 40%."),
         ],
         tools=[TOOL],
         tier="fast",
@@ -116,7 +116,7 @@ async def test_FR023_history_and_tools_sent_in_responses_format() -> None:
         {"role": "assistant", "content": "Looking."},
         {"type": "function_call", "call_id": "call_0", "name": "search_jobs", "arguments": "{}"},
         {"type": "function_call_output", "call_id": "call_0", "output": "<data>[]</data>"},
-        {"role": "developer", "content": "HireTitan check: rewrite without the number 40%."},
+        {"role": "developer", "content": "Climb check: rewrite without the number 40%."},
     ]
     assert sent["tools"] == [
         {

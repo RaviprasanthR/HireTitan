@@ -14,7 +14,7 @@ export function InjectionWarning({ flags }: { flags: InjectionFlag[] }) {
     <div role="alert" className="space-y-1 rounded-lg border border-warning p-3 text-sm">
       <p className="font-medium text-warning">
         {fromEmail
-          ? 'This email contains text that looks like instructions to an AI. HireTitan ignored it.'
+          ? 'This email contains text that looks like instructions to an AI. Climb ignored it.'
           : 'This posting contains text that looks like instructions to an AI.'}
       </p>
       {!fromEmail && (

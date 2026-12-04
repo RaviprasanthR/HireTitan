@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hiretitan.search.application.ports import DescribeRequest
-from hiretitan.search.infra.descriptions.fake import FileDescriptions
+from climb.search.application.ports import DescribeRequest
+from climb.search.infra.descriptions.fake import FileDescriptions
 
 
 async def test_a_listed_link_is_read_and_others_are_not(tmp_path: Path) -> None:

@@ -9,18 +9,18 @@ from uuid import UUID
 
 import pytest
 
-from hiretitan.platform.runtime.domain.run_state import RunStatus, WaitingFor
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.profile.application.ingest import OpenReviewError
-from hiretitan.profile.application.manual import (
+from climb.platform.runtime.domain.run_state import RunStatus, WaitingFor
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.profile.application.ingest import OpenReviewError
+from climb.profile.application.manual import (
     ActiveRunError,
     ReadingInProgressError,
     start_manual_review,
 )
-from hiretitan.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
-from hiretitan.profile.domain.serialization import content_to_json
-from hiretitan.profile.infra.ingest_store import SqlIngestStore
-from hiretitan.profile.infra.repos import ReviewsRepo, VersionsRepo
+from climb.profile.domain.content import Contact, Experience, ProfileContent, YearMonth
+from climb.profile.domain.serialization import content_to_json
+from climb.profile.infra.ingest_store import SqlIngestStore
+from climb.profile.infra.repos import ReviewsRepo, VersionsRepo
 
 sys.path.insert(0, str(Path(__file__).parent))
 from harness import Harness
@@ -138,7 +138,7 @@ async def test_FR041_active_run_blocks_unless_cancelled(make_harness: Any) -> No
 
 
 async def test_FR041_a_paused_import_can_be_cancelled(make_harness: Any) -> None:
-    from hiretitan.platform.llm.port import AiUnavailable
+    from climb.platform.llm.port import AiUnavailable
 
     h = make_harness([AiUnavailable("key_missing")])
     uploaded = await h.start(PDF)

@@ -4,7 +4,7 @@ Date: 2026-11-04 · Feature: `001-setup-and-profile` (added before its pull requ
 
 ## 1. Intent
 
-A new user who opens HireTitan for the first time currently lands on the full app: a sidebar with Home, Profile, Preferences, Review and Settings, most of them empty. That is confusing. Instead, a first-time user gets a short guided setup of centred cards, one step at a time, with no sidebar. The usual app appears only once setup is complete.
+A new user who opens Climb for the first time currently lands on the full app: a sidebar with Home, Profile, Preferences, Review and Settings, most of them empty. That is confusing. Instead, a first-time user gets a short guided setup of centred cards, one step at a time, with no sidebar. The usual app appears only once setup is complete.
 
 **Why:** the app is useless until there is a confirmed profile and preferences, so the first visit should lead straight to those and nothing else.
 

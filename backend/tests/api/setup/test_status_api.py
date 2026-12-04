@@ -10,19 +10,19 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hiretitan.api_main import create_app
-from hiretitan.platform.clock import FakeClock
-from hiretitan.platform.config.settings import Settings
-from hiretitan.platform.llm.infra.provider_status_repo import ProviderStatusRepo
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
-from hiretitan.preferences.application.service import save_preferences
-from hiretitan.preferences.domain.defaults import default_preferences
-from hiretitan.preferences.infra.repo import PreferencesRepo
-from hiretitan.profile.domain.content import Contact, ProfileContent
-from hiretitan.profile.infra.repos import ResumeFilesRepo, VersionsRepo
-from hiretitan.search.infra.repos import RuleSetsRepo, SearchRunsRepo
-from hiretitan.setup.api.status import StatusApiDeps, create_status_router
-from hiretitan.setup_wiring import RepoFacts
+from climb.api_main import create_app
+from climb.platform.clock import FakeClock
+from climb.platform.config.settings import Settings
+from climb.platform.llm.infra.provider_status_repo import ProviderStatusRepo
+from climb.platform.runtime.infra.runs_repo import RunsRepo
+from climb.preferences.application.service import save_preferences
+from climb.preferences.domain.defaults import default_preferences
+from climb.preferences.infra.repo import PreferencesRepo
+from climb.profile.domain.content import Contact, ProfileContent
+from climb.profile.infra.repos import ResumeFilesRepo, VersionsRepo
+from climb.search.infra.repos import RuleSetsRepo, SearchRunsRepo
+from climb.setup.api.status import StatusApiDeps, create_status_router
+from climb.setup_wiring import RepoFacts
 
 
 @dataclass

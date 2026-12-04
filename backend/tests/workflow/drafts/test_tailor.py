@@ -9,12 +9,12 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tests.fakes.drafts_env import KEYWORDS, DraftsEnv, make_env
 
-from hiretitan.drafts.domain.resume_doc import ResumeDocument
-from hiretitan.drafts.infra.models import TailoredResumeRow
-from hiretitan.drafts.infra.repos import TailoredRepo
-from hiretitan.drafts.workflow.tailor import TAILOR_WORKFLOW, run_tailor
-from hiretitan.platform.llm.port import AiUnavailable
-from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
+from climb.drafts.domain.resume_doc import ResumeDocument
+from climb.drafts.infra.models import TailoredResumeRow
+from climb.drafts.infra.repos import TailoredRepo
+from climb.drafts.workflow.tailor import TAILOR_WORKFLOW, run_tailor
+from climb.platform.llm.port import AiUnavailable
+from climb.platform.runtime.infra.runs_repo import RunsRepo
 
 
 @pytest.fixture
@@ -163,9 +163,9 @@ async def test_FR014_no_profile_fails(sessions: async_sessionmaker[AsyncSession]
 
 
 async def test_FR013_a_run_that_fails_marks_the_resume_failed(env: DraftsEnv) -> None:
-    from hiretitan.drafts.infra.repos import TailoredRepo
-    from hiretitan.drafts.workflow.tailor import TAILOR_WORKFLOW, WENT_WRONG, tailor_workflow
-    from hiretitan.platform.runtime.infra.runs_repo import RunsRepo
+    from climb.drafts.infra.repos import TailoredRepo
+    from climb.drafts.workflow.tailor import TAILOR_WORKFLOW, WENT_WRONG, tailor_workflow
+    from climb.platform.runtime.infra.runs_repo import RunsRepo
 
     async with env.sessions() as session:
         await TailoredRepo(session).start_writing(env.job_id)

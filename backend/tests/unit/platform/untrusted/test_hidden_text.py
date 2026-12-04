@@ -9,7 +9,7 @@ import pytest
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
 
-from hiretitan.platform.untrusted.hidden_text import HiddenText, detect_hidden, visible_text
+from climb.platform.untrusted.hidden_text import HiddenText, detect_hidden, visible_text
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures" / "resumes"
 
@@ -74,7 +74,7 @@ def test_runs_are_grouped_per_line_with_page_numbers() -> None:
 
 
 def test_the_screen_pipeline_can_still_read_the_hidden_text() -> None:
-    from hiretitan.platform.untrusted.screen import screen
+    from climb.platform.untrusted.screen import screen
 
     flags = screen(hidden_texts(analyse("attack-white-text.pdf")), location="hidden")
     assert {f.rule_id for f in flags} >= {"ai_instruction"}
