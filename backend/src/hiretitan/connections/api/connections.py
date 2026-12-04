@@ -265,6 +265,14 @@ def create_connections_router(deps: ConnectionsApiDeps) -> APIRouter:
         today = deps.clock.now().date()
         return [connection_out(view, today) for view in views]
 
+    @router.get("/connections")
+    async def all_connections(status: Status | None = None) -> list[ConnectionOut]:
+        """Every recorded request across jobs, newest first, for the Connections tab (FR-018)."""
+        async with deps.sessions() as session:
+            views = await deps.store(session).views(status)
+        today = deps.clock.now().date()
+        return [connection_out(view, today) for view in views]
+
     @router.get("/connections/notices")
     async def notices() -> list[NoticeOut]:
         today = deps.clock.now().date()

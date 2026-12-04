@@ -20,6 +20,19 @@ export function useJobConnections(jobId: string) {
   })
 }
 
+/** Every recorded request across jobs, newest first, for the Connections tab (005 FR-018). */
+export function useAllConnections(status: Connection['status'] | '') {
+  return useQuery({
+    queryKey: ['connections', 'all', status],
+    queryFn: () => apiFetch<Connection[]>(status ? `/connections?status=${status}` : '/connections'),
+  })
+}
+
+/** What Mikasa is asked, in the person's words: only a draft comes back, never a sent message. */
+export function messageRequest(c: Connection): string {
+  return `Write a LinkedIn message to ${c.contact_name} for ${c.job.title} at ${c.job.company}. They accepted my connection request.`
+}
+
 function useRefresh(jobId: string) {
   const client = useQueryClient()
   return () => {

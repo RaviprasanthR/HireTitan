@@ -89,8 +89,8 @@ description: "Task list for 005-connection-tracking"
 
 **Goal**: one list of every request across jobs. **Independent test**: quickstart scenario 1 (list part) and US4 scenarios.
 
-- [ ] T024 [US4] `GET /connections?status=` newest first with `last_change_on` and `days_since_change`; deleting a contact keeps `contact_name`. Tests `tests/api/connections/test_connections_list_api.py` (FR-018, FR-020, US4-AS1..3).
-- [ ] T025 [US4] Frontend `features/explore/ConnectionsTab.tsx` as a tab in `features/explore/PipelinePage.tsx` (no new main navigation item): columns person, role, company, job, date sent, status, days since the last change; status filter; row actions as on the job page; links to the job and contact. Tests `ConnectionsTab.test.tsx` and `PipelinePage.test.tsx` (FR-018, US4-AS1, US4-AS2).
+- [X] T024 [US4] `GET /connections?status=` newest first with `last_change_on` and `days_since_change`; deleting a contact keeps `contact_name`. Tests `tests/api/connections/test_connections_list_api.py` (FR-018, FR-020, US4-AS1..3).
+- [X] T025 [US4] Frontend `features/explore/ConnectionsTab.tsx` as a tab in `features/explore/PipelinePage.tsx` (no new main navigation item): columns person, role, company, job, date sent, status, days since the last change; status filter; row actions as on the job page; links to the job and contact. Tests `ConnectionsTab.test.tsx` and `PipelinePage.test.tsx` (FR-018, US4-AS1, US4-AS2).
 
 **Checkpoint**: rebuild; Ravi reviews US4.
 

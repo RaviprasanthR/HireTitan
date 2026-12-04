@@ -4,7 +4,7 @@ import { PipelineChart } from './PipelineChart'
 import { OverviewLayout } from '@/components/OverviewLayout'
 import { SourceTag } from '@/components/SourceTag'
 import { tagOfSourceKind } from '@/components/sourceTagKinds'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import {
   ArrowUpRight,
   ExternalLink,
@@ -26,6 +26,7 @@ import { StageChip } from '@/components/StageChip'
 import { useUnsavedRegistry, type UnsavedRegistry } from '@/features/jobs/interview/unsaved'
 import { EditJobDialog } from '@/features/jobs/EditJobDialog'
 import { resumeName } from '@/features/jobs/resume/resumeApi'
+import { ConnectionsTab } from './ConnectionsTab'
 import { HomeTabs } from './HomeTabs'
 import { formatDay, usePipelineJobs, useJob, type JobCard } from './api'
 
@@ -216,8 +217,39 @@ function Row({ job, registry }: { job: JobCard; registry: UnsavedRegistry }) {
   )
 }
 
-/** Every job marked as applied or inquired, newest first, as a table whose rows open up. */
+const VIEWS = [
+  { key: 'jobs', label: 'Jobs' },
+  { key: 'connections', label: 'Connections' },
+] as const
+
+/** Jobs or Connections inside In pipeline (005 FR-018: no new main navigation item). The choice is
+ * kept in the address so a reload or a link opens the same one. */
+function ViewSwitch({ view, onChange }: { view: string; onChange: (key: string) => void }) {
+  return (
+    <div role="tablist" aria-label="In pipeline views" className="flex gap-1">
+      {VIEWS.map(({ key, label }) => (
+        <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={view === key}
+          className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+            view === key ? 'bg-raised text-foreground' : 'text-muted-small hover:text-link'
+          }`}
+          onClick={() => onChange(key)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Every job marked as applied or inquired, newest first, as a table whose rows open up; or every
+ * connection request recorded, in the Connections view. */
 export function PipelinePage() {
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === 'connections' ? 'connections' : 'jobs'
   const jobs = usePipelineJobs()
   const registry = useUnsavedRegistry()
   const items = jobs.data?.pages.flatMap((page) => page.items) ?? []
@@ -274,9 +306,17 @@ export function PipelinePage() {
       <ConnectionNotices />
       <LeaveGuard when={registry.any} />
       <HomeTabs />
-      <OverviewLayout label="Pipeline overview" overview={<PipelineChart />} overviewFirst>
-        {body}
-      </OverviewLayout>
+      <ViewSwitch
+        view={view}
+        onChange={(key) => setParams(key === 'jobs' ? {} : { view: key })}
+      />
+      {view === 'connections' ? (
+        <ConnectionsTab />
+      ) : (
+        <OverviewLayout label="Pipeline overview" overview={<PipelineChart />} overviewFirst>
+          {body}
+        </OverviewLayout>
+      )}
     </section>
   )
 }

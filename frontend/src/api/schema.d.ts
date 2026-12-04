@@ -524,6 +524,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * All Connections
+         * @description Every recorded request across jobs, newest first, for the Connections tab (FR-018).
+         */
+        get: operations["all_connections_api_v1_connections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/connections/acceptances/{acceptance_id}/dismiss": {
         parameters: {
             query?: never;
@@ -2165,6 +2185,25 @@ export interface components {
              */
             run_id: string;
         };
+        /** AccountModel */
+        AccountModel: {
+            /** Address */
+            address: string | null;
+            /** Connected At */
+            connected_at: string | null;
+            /** Last Error */
+            last_error: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "job_search" | "linkedin";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "not_connected" | "connected" | "needs_reconnect" | "same_as_job_search";
+        };
         /** AiOut */
         AiOut: {
             /** Checked At */
@@ -2462,6 +2501,8 @@ export interface components {
         };
         /** ConnectionModel */
         ConnectionModel: {
+            /** Accounts */
+            accounts: components["schemas"]["AccountModel"][];
             /** Address */
             address: string | null;
             /** Credentials From Environment */
@@ -3241,6 +3282,19 @@ export interface components {
             truncated: boolean;
         };
         /**
+         * MailAccountOut
+         * @description How one Gmail account's part of a check ended (005 FR-024).
+         */
+        MailAccountOut: {
+            /** Ended */
+            ended: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "job_search" | "linkedin";
+        };
+        /**
          * MailPipelineOut
          * @description An alert posting that is already in the pipeline: not listed again (US3 AS4).
          */
@@ -3260,6 +3314,11 @@ export interface components {
          * @description What a mail check read (feature 002c): only for runs in the mode ``mail_alerts``.
          */
         MailRunOut: {
+            /**
+             * Accounts
+             * @default []
+             */
+            accounts: components["schemas"]["MailAccountOut"][];
             /**
              * Already In Pipeline
              * @default []
@@ -5977,6 +6036,37 @@ export interface operations {
             };
         };
     };
+    all_connections_api_v1_connections_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "accepted" | "messaged" | "gave_up") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     dismiss_acceptance_api_v1_connections_acceptances__acceptance_id__dismiss_post: {
         parameters: {
             query?: never;
@@ -7904,7 +7994,10 @@ export interface operations {
     };
     connect_api_v1_mail_connect_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Which Gmail account */
+                role?: "job_search" | "linkedin";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7918,6 +8011,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuthorizeModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -7944,7 +8046,10 @@ export interface operations {
     };
     disconnect_api_v1_mail_connection_delete: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Which Gmail account */
+                role?: "job_search" | "linkedin";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7958,6 +8063,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DisconnectModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

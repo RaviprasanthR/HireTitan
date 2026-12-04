@@ -5,6 +5,7 @@ import type { components } from "@/api/schema";
 import { useJobChoices } from "@/features/assistant/api";
 import { prepareMikasa } from "@/features/assistant/prepared";
 import { Button } from "@/components/ui/button";
+import { messageRequest } from "@/features/jobs/connectionsApi";
 
 type Notice = components["schemas"]["NoticeOut"];
 type Connection = components["schemas"]["ConnectionOut"];
@@ -20,10 +21,6 @@ function problem(error: unknown): string {
 
 const forJob = (c: Connection) => `${c.job.title} at ${c.job.company}`;
 
-/** What Mikasa is asked, in the person's words: only a draft comes back, never a sent message. */
-function messageRequest(c: Connection): string {
-  return `Write a LinkedIn message to ${c.contact_name} for ${forJob(c)}. They accepted my connection request.`;
-}
 
 function Unmatched({ acceptance, act }: { acceptance: Acceptance; act: Act }) {
   const jobs = useJobChoices(true);

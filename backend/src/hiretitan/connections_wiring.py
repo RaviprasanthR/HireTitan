@@ -54,6 +54,11 @@ class SqlRequestStore:
             return None
         return await _views(self._session, ConnectionRequestRow.job_id == job_id)
 
+    async def views(self, status: str | None) -> list[ConnectionView]:
+        if status is None:
+            return await _views(self._session)
+        return await _views(self._session, ConnectionRequestRow.status == status)
+
 
 async def _views(session: AsyncSession, *conditions: ColumnElement[bool]) -> list[ConnectionView]:
     rows = await session.execute(
@@ -61,7 +66,7 @@ async def _views(session: AsyncSession, *conditions: ColumnElement[bool]) -> lis
         .join(OutreachRecordRow, OutreachRecordRow.id == ConnectionRequestRow.outreach_record_id)
         .join(JobRow, JobRow.id == ConnectionRequestRow.job_id)
         .outerjoin(ContactRow, ContactRow.id == ConnectionRequestRow.contact_id)
-        .where(*conditions)
+        .where(JobRow.state != "deleted", *conditions)  # a deleted job takes them away (FR-020)
         .order_by(ConnectionRequestRow.sent_on.desc(), ConnectionRequestRow.created_at.desc())
         .execution_options(populate_existing=True)
     )

@@ -55,6 +55,7 @@ function renderPage(initial?: unknown[], summary: unknown = SUMMARY) {
     }
     if (call.path.startsWith('/jobs?')) return { items: rows, next_cursor: null }
     if (call.path === '/pipeline/summary') return summary
+    if (call.path === '/connections') return []
     return undefined
   })
   render(
@@ -73,6 +74,18 @@ function renderPage(initial?: unknown[], summary: unknown = SUMMARY) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('PipelinePage', () => {
+  it('test_FR018_a_connections_tab_inside_in_pipeline', async () => {
+    const calls = renderPage()
+    expect(await screen.findByRole('table', { name: 'Pipeline jobs' })).toBeVisible()
+    expect(screen.getByRole('tab', { name: 'Jobs', selected: true })).toBeVisible()
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Connections' }))
+
+    expect(await screen.findByText('No connection requests recorded yet.')).toBeVisible()
+    expect(screen.queryByRole('table', { name: 'Pipeline jobs' })).toBeNull()
+    expect(calls.some((c) => c.path === '/connections')).toBe(true)
+  })
+
   it('test_FR023a_pipeline_overview_beside_the_table', async () => {
     renderPage()
 

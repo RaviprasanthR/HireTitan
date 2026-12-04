@@ -69,6 +69,71 @@
         "title": "AcceptedOut",
         "type": "object"
       },
+      "AccountModel": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "connected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connected At"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "role": {
+            "enum": [
+              "job_search",
+              "linkedin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "not_connected",
+              "connected",
+              "needs_reconnect",
+              "same_as_job_search"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "state",
+          "address",
+          "connected_at",
+          "last_error"
+        ],
+        "title": "AccountModel",
+        "type": "object"
+      },
       "AiOut": {
         "properties": {
           "checked_at": {
@@ -943,6 +1008,13 @@
       },
       "ConnectionModel": {
         "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountModel"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
           "address": {
             "anyOf": [
               {
@@ -1011,7 +1083,8 @@
           "redirect_uri",
           "last_check_started_at",
           "last_error",
-          "window_hours"
+          "window_hours",
+          "accounts"
         ],
         "title": "ConnectionModel",
         "type": "object"
@@ -3412,6 +3485,29 @@
         "title": "LinkedinImportOut",
         "type": "object"
       },
+      "MailAccountOut": {
+        "description": "How one Gmail account's part of a check ended (005 FR-024).",
+        "properties": {
+          "ended": {
+            "title": "Ended",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "job_search",
+              "linkedin"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "ended"
+        ],
+        "title": "MailAccountOut",
+        "type": "object"
+      },
       "MailPipelineOut": {
         "description": "An alert posting that is already in the pipeline: not listed again (US3 AS4).",
         "properties": {
@@ -3440,6 +3536,14 @@
       "MailRunOut": {
         "description": "What a mail check read (feature 002c): only for runs in the mode ``mail_alerts``.",
         "properties": {
+          "accounts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MailAccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
           "already_in_pipeline": {
             "default": [],
             "items": {
@@ -9918,6 +10022,66 @@
         ]
       }
     },
+    "/api/v1/connections": {
+      "get": {
+        "description": "Every recorded request across jobs, newest first, for the Connections tab (FR-018).",
+        "operationId": "all_connections_api_v1_connections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "accepted",
+                    "messaged",
+                    "gave_up"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConnectionOut"
+                  },
+                  "title": "Response All Connections Api V1 Connections Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "All Connections",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/api/v1/connections/acceptances/{acceptance_id}/dismiss": {
       "post": {
         "operationId": "dismiss_acceptance_api_v1_connections_acceptances__acceptance_id__dismiss_post",
@@ -12726,6 +12890,24 @@
     "/api/v1/mail/connect": {
       "post": {
         "operationId": "connect_api_v1_mail_connect_post",
+        "parameters": [
+          {
+            "description": "Which Gmail account",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "default": "job_search",
+              "description": "Which Gmail account",
+              "enum": [
+                "job_search",
+                "linkedin"
+              ],
+              "title": "Role",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -12736,6 +12918,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Connect",
@@ -12747,6 +12939,24 @@
     "/api/v1/mail/connection": {
       "delete": {
         "operationId": "disconnect_api_v1_mail_connection_delete",
+        "parameters": [
+          {
+            "description": "Which Gmail account",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "default": "job_search",
+              "description": "Which Gmail account",
+              "enum": [
+                "job_search",
+                "linkedin"
+              ],
+              "title": "Role",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -12757,6 +12967,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Disconnect",

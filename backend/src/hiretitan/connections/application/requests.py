@@ -82,6 +82,10 @@ class RequestStore(Protocol):
         """None when there is no such job."""
         ...
 
+    async def views(self, status: str | None) -> list[ConnectionView]:
+        """Every request across jobs, newest first (FR-018)."""
+        ...
+
 
 async def record_request(
     sent: SentStore,
