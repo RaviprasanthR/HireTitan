@@ -30,6 +30,7 @@ function renderIt(items: unknown[] = [ITEM]) {
   const calls = stubApi((call) => {
     if (call.path === '/jobs/j1/connections') return items
     if (call.path === '/outreach/o1/undo') return {}
+    if (call.path.startsWith('/connections/r1/')) return ITEM
     if (call.path === '/jobs/j1/recipients') return { contacts: [], kinds: [] }
     return undefined
   })
@@ -66,5 +67,32 @@ describe('ConnectionsSection', () => {
     expect(await screen.findByText('No connection requests recorded yet.')).toBeVisible()
     await userEvent.click(screen.getByRole('button', { name: 'Record a connection request' }))
     expect(screen.getByRole('form', { name: 'Record a connection request' })).toBeVisible()
+  })
+
+  it('test_FR009_a_pending_request_is_marked_accepted_or_gave_up_by_hand', async () => {
+    const calls = renderIt()
+    await userEvent.click(await screen.findByRole('button', { name: 'Accepted' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Gave up' }))
+    await waitFor(() =>
+      expect(
+        calls
+          .filter((c) => c.method === 'POST' && c.path === '/connections/r1/status')
+          .map((c) => c.body),
+      ).toEqual([{ status: 'accepted' }, { status: 'gave_up' }]),
+    )
+  })
+
+  it('test_FR006_undo_of_a_status_change_restores_it', async () => {
+    const calls = renderIt([
+      { ...ITEM, status: 'gave_up', closed_on: '2026-12-01', last_change_on: '2026-12-01' },
+    ])
+    expect(await screen.findByText('Gave up on 2026-12-01')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Accepted' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() =>
+      expect(calls.some((c) => c.method === 'POST' && c.path === '/connections/r1/undo')).toBe(
+        true,
+      ),
+    )
   })
 })

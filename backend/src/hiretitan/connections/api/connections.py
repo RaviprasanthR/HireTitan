@@ -31,7 +31,10 @@ from hiretitan.connections.application.requests import (
     ConnectionView,
     RequestError,
     RequestStore,
+    keep_waiting,
     record_request,
+    set_status,
+    undo,
 )
 from hiretitan.drafts.application.sent import NewContact, SentStore
 from hiretitan.platform.clock import ClockPort, SystemClock
@@ -45,6 +48,9 @@ _STATUS = {
     "already_recorded": 409,
     "already_resolved": 409,
     "not_a_candidate": 409,
+    "not_allowed": 409,
+    "nothing_to_undo": 409,
+    "undo_expired": 409,
     "invalid_kind": 422,
 }
 
@@ -142,9 +148,13 @@ class AcceptanceOut(BaseModel):
 
 
 class NoticeOut(BaseModel):
-    kind: Literal["accepted", "acceptance"]
+    kind: Literal["accepted", "accepted_stale", "waiting", "acceptance"]
     connection: ConnectionOut | None
     acceptance: AcceptanceOut | None
+
+
+class StatusIn(BaseModel):
+    status: Literal["accepted", "gave_up"]
 
 
 class AnsweredIn(BaseModel):
@@ -171,7 +181,7 @@ def _acceptance_out(found: OpenAcceptance, today: date) -> AcceptanceOut:
 
 def _notice_out(notice: Notice, today: date) -> NoticeOut:
     return NoticeOut(
-        kind="accepted" if notice.kind == "accepted" else "acceptance",
+        kind=notice.kind,  # list_notices makes only these kinds
         connection=None if notice.connection is None else connection_out(notice.connection, today),
         acceptance=None if notice.acceptance is None else _acceptance_out(notice.acceptance, today),
     )
@@ -259,8 +269,44 @@ def create_connections_router(deps: ConnectionsApiDeps) -> APIRouter:
     async def notices() -> list[NoticeOut]:
         today = deps.clock.now().date()
         async with deps.sessions() as session:
-            found = await list_notices(deps.notices(session))
+            found = await list_notices(deps.notices(session), today)
         return [_notice_out(n, today) for n in found]
+
+    @router.post("/connections/{request_id}/status")
+    async def change_status(request_id: UUID, body: StatusIn) -> ConnectionOut:
+        """The person marks a request Accepted or Gave up (FR-009), today, with Undo for 7 days."""
+        now = deps.clock.now()
+        async with deps.sessions() as session:
+            try:
+                view = await set_status(deps.notices(session), request_id, body.status, now)
+            except RequestError as error:
+                raise _problem(error) from error
+            await session.commit()
+        return connection_out(view, now.date())
+
+    @router.post("/connections/{request_id}/keep-waiting")
+    async def keep_waiting_on(request_id: UUID) -> ConnectionOut:
+        """Hide the waiting notice for another 7 days (FR-015)."""
+        today = deps.clock.now().date()
+        async with deps.sessions() as session:
+            try:
+                view = await keep_waiting(deps.notices(session), request_id, today)
+            except RequestError as error:
+                raise _problem(error) from error
+            await session.commit()
+        return connection_out(view, today)
+
+    @router.post("/connections/{request_id}/undo")
+    async def undo_change(request_id: UUID) -> ConnectionOut:
+        """Undo the request's last status change (FR-006)."""
+        now = deps.clock.now()
+        async with deps.sessions() as session:
+            try:
+                view = await undo(deps.notices(session), request_id, now)
+            except RequestError as error:
+                raise _problem(error) from error
+            await session.commit()
+        return connection_out(view, now.date())
 
     @router.post("/connections/{request_id}/notice-answered", status_code=204)
     async def notice_answered(request_id: UUID, body: AnsweredIn) -> None:

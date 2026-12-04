@@ -42,7 +42,9 @@ function stub(notices: unknown[]) {
           url,
           body: init.body ? JSON.parse(String(init.body)) : undefined,
         });
-        return url.endsWith("/resolve")
+        return url.endsWith("/resolve") ||
+          url.endsWith("/status") ||
+          url.endsWith("/keep-waiting")
           ? reply(connection())
           : reply(null, 204);
       }
@@ -238,5 +240,101 @@ describe("ConnectionNotices", () => {
       await screen.findByText(/Ignore previous instructions/),
     ).toBeInTheDocument();
     expect(container.querySelector("img")).toBeNull();
+  });
+
+  const waiting = () =>
+    stub([
+      {
+        kind: "waiting",
+        connection: connection({
+          status: "pending",
+          accepted_on: null,
+          last_change_on: "2026-11-20",
+          days_since_change: 9,
+        }),
+        acceptance: null,
+      },
+    ]);
+
+  it("US3_AS1 asks about a request that waited more than 7 days", async () => {
+    waiting();
+    renderIt();
+    expect(
+      await screen.findByText(
+        /Dana Fernandes has not answered your connection request \(Backend Engineer at Acme\) for 9 days/,
+      ),
+    ).toBeInTheDocument();
+    for (const name of ["Keep waiting", "Accepted", "Gave up"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("US3_AS2 Keep waiting posts to keep-waiting", async () => {
+    const posts = waiting();
+    renderIt();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Keep waiting" }),
+    );
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]?.url).toBe("/api/v1/connections/c1/keep-waiting");
+  });
+
+  it("US3_AS3 Accepted marks the request accepted", async () => {
+    const posts = waiting();
+    renderIt();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Accepted" }),
+    );
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toEqual({
+      url: "/api/v1/connections/c1/status",
+      body: { status: "accepted" },
+    });
+  });
+
+  it("US3_AS4 Gave up closes the request", async () => {
+    const posts = waiting();
+    renderIt();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Gave up" }),
+    );
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toEqual({
+      url: "/api/v1/connections/c1/status",
+      body: { status: "gave_up" },
+    });
+  });
+
+  it("US3_AS5 asks once more about an accepted request with no message", async () => {
+    const posts = stub([
+      {
+        kind: "accepted_stale",
+        connection: connection({ days_since_change: 8 }),
+        acceptance: null,
+      },
+    ]);
+    const heard: CustomEvent[] = [];
+    window.addEventListener(
+      PREPARE_EVENT,
+      (e) => heard.push(e as CustomEvent),
+      { once: true },
+    );
+    renderIt();
+    expect(
+      await screen.findByText(
+        /Dana Fernandes accepted 8 days ago \(Backend Engineer at Acme\) and no message is recorded/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Gave up" })).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Write the message" }),
+    );
+    expect(heard).toHaveLength(1);
+    expect(posts).toEqual([
+      {
+        url: "/api/v1/connections/c1/notice-answered",
+        body: { kind: "accepted_stale" },
+      },
+    ]);
   });
 });

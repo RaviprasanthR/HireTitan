@@ -3,7 +3,7 @@ with the search module's jobs and contacts and the drafts module's outreach reco
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, select
@@ -13,7 +13,7 @@ from hiretitan.connections.application.acceptances import AcceptanceReading, tak
 from hiretitan.connections.application.notices import OPEN_OUTCOMES, OpenAcceptance
 from hiretitan.connections.application.requests import ConnectionView, ContactView
 from hiretitan.connections.domain.matching import Candidate
-from hiretitan.connections.domain.status import RequestDates, StatusChange
+from hiretitan.connections.domain.status import WAIT, RequestDates, StatusChange
 from hiretitan.connections.infra.models import ConnectionAcceptanceRow, ConnectionRequestRow
 from hiretitan.connections.infra.repos import ConnectionRequestsRepo
 from hiretitan.drafts.infra.models import OutreachRecordRow
@@ -109,6 +109,12 @@ class SqlAcceptanceStore:
             return None
         return dict(row.previous), row.undo_until
 
+    async def set_remind_on(self, request_id: UUID, on: date) -> None:
+        row = await self._request(request_id)
+        if row is not None:
+            row.remind_on = on
+            await self._session.flush()
+
     async def restore(self, request_id: UUID, previous: dict[str, str | None]) -> None:
         row = await self._request(request_id)
         if row is None:
@@ -178,11 +184,28 @@ class SqlAcceptanceStore:
 class SqlNoticeStore(SqlAcceptanceStore):
     """``NoticeStore`` (connections.application.notices)."""
 
-    async def accepted_unasked(self) -> list[ConnectionView]:
+    async def accepted_unasked(self, today: date) -> list[ConnectionView]:
         return await _views(
             self._session,
             ConnectionRequestRow.status == "accepted",
             ConnectionRequestRow.message_asked_at.is_(None),
+            ConnectionRequestRow.accepted_on >= today - WAIT,  # older ones get the stale notice
+        )
+
+    async def accepted_stale(self, today: date) -> list[ConnectionView]:
+        return await _views(
+            self._session,
+            ConnectionRequestRow.status == "accepted",
+            ConnectionRequestRow.stale_asked_at.is_(None),
+            ConnectionRequestRow.accepted_on < today - WAIT,
+        )
+
+    async def waiting(self, today: date) -> list[ConnectionView]:
+        return await _views(
+            self._session,
+            ConnectionRequestRow.status == "pending",
+            ConnectionRequestRow.remind_on <= today,
+            ConnectionRequestRow.sent_on < today - WAIT,
         )
 
     async def _open_rows(self, *conditions: ColumnElement[bool]) -> list[OpenAcceptance]:
@@ -227,10 +250,9 @@ class SqlNoticeStore(SqlAcceptanceStore):
         row = await self._request(request_id)
         if row is None:
             return False
-        if kind == "accepted":
-            row.message_asked_at = now
-        else:
-            row.stale_asked_at = now
+        if kind == "accepted_stale":
+            row.stale_asked_at = now  # the last ask: the first one is settled with it
+        row.message_asked_at = row.message_asked_at or now
         await self._session.flush()
         return True
 

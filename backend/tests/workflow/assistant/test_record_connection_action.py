@@ -107,8 +107,10 @@ async def test_US1_tell_mikasa_records_a_pending_request_with_undo(
     async with sessions() as session:  # job_details gains the job's requests (actions.md)
         read = await get_job(ActionContext(session=session, now=NOW), JobArgs(job=f"job:{job_id}"))
         assert isinstance(read, ReadResult)
+        [request_ref] = [c["connection"] for c in read.items[0]["connections"]]
         assert read.items[0]["connections"] == [
             {
+                "connection": request_ref,
                 "contact": f"contact:{priya}",
                 "status": "pending",
                 "sent_on": "2026-11-30",

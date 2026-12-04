@@ -154,6 +154,7 @@ async def get_job(ctx: ActionContext, args: JobArgs) -> ReadResult | ActionError
     # 005: the job's connection requests, by contact ref only (002b FR-022: no names)
     item["connections"] = [
         {
+            "connection": str(Ref("connection", r.id)),
             "contact": str(Ref("contact", r.contact_id)) if r.contact_id else None,
             "status": r.status,
             "sent_on": r.sent_on.isoformat(),

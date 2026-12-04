@@ -46,3 +46,13 @@ export function useUndoRecording(jobId: string) {
     onSuccess: refresh,
   })
 }
+
+/** Accepted or Gave up by hand, and Undo of that change (005 FR-006, FR-009). */
+export function useConnectionChange(jobId: string) {
+  const refresh = useRefresh(jobId)
+  return useMutation({
+    mutationFn: ({ id, path, json }: { id: string; path: 'status' | 'undo'; json?: unknown }) =>
+      apiFetch(`/connections/${id}/${path}`, { method: 'POST', json }),
+    onSuccess: refresh,
+  })
+}

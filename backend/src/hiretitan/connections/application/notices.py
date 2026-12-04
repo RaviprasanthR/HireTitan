@@ -1,16 +1,17 @@
 """Home notices for connection requests and acceptance emails, and how the person settles them
 (005 FR-011, FR-014, research R8). Notices are computed from the data, never stored, so they
-cannot drift from it. This task covers ``accepted`` and ``acceptance``; reminders come in T022."""
+cannot drift from it. Reminders (``waiting``, ``accepted_stale``) follow FR-015 and FR-016."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from typing import Protocol
 from uuid import UUID
 
 from hiretitan.connections.application.acceptances import AcceptanceStore, change_to
 from hiretitan.connections.application.requests import (
+    ChangeStore,
     ConnectionView,
     RequestError,
     RequestStore,
@@ -41,13 +42,23 @@ class OpenAcceptance:
 
 @dataclass(frozen=True, slots=True)
 class Notice:
-    kind: str  # accepted | acceptance
+    kind: str  # accepted | accepted_stale | waiting | acceptance
     connection: ConnectionView | None = None
     acceptance: OpenAcceptance | None = None
 
 
-class NoticeStore(AcceptanceStore, Protocol):
-    async def accepted_unasked(self) -> list[ConnectionView]: ...
+class NoticeStore(AcceptanceStore, ChangeStore, Protocol):
+    async def accepted_unasked(self, today: date) -> list[ConnectionView]:
+        """Accepted 7 days ago or less, the message not yet asked about (FR-014)."""
+        ...
+
+    async def accepted_stale(self, today: date) -> list[ConnectionView]:
+        """Accepted more than 7 days ago with no message, not yet asked again (FR-016)."""
+        ...
+
+    async def waiting(self, today: date) -> list[ConnectionView]:
+        """Pending more than 7 days and due to remind (FR-015, SC-004)."""
+        ...
 
     async def open_acceptances(self) -> list[OpenAcceptance]:
         """Ambiguous and unmatched readings not yet settled, newest first, with their candidates."""
@@ -59,13 +70,13 @@ class NoticeStore(AcceptanceStore, Protocol):
 
     async def mark_asked(self, request_id: UUID, kind: str, now: datetime) -> bool: ...
 
-    async def view(self, request_id: UUID) -> ConnectionView | None: ...
 
-
-async def list_notices(store: NoticeStore) -> list[Notice]:
+async def list_notices(store: NoticeStore, today: date) -> list[Notice]:
     return [
         *(Notice("acceptance", acceptance=a) for a in await store.open_acceptances()),
-        *(Notice("accepted", connection=c) for c in await store.accepted_unasked()),
+        *(Notice("accepted", connection=c) for c in await store.accepted_unasked(today)),
+        *(Notice("accepted_stale", connection=c) for c in await store.accepted_stale(today)),
+        *(Notice("waiting", connection=c) for c in await store.waiting(today)),
     ]
 
 

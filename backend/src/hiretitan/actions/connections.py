@@ -7,15 +7,23 @@ request with its outreach record (004 undo).
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date
+from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
 from hiretitan.actions.outreach import RECORD, _current, undo_record
 from hiretitan.actions.refs import Ref
-from hiretitan.actions.spec import ActionContext, ActionError, ActionSpec, Applied
-from hiretitan.connections.application.requests import RequestError, record_request
-from hiretitan.connections_wiring import SqlRequestStore
+from hiretitan.actions.spec import ActionContext, ActionError, ActionSpec, Applied, ChangeView
+from hiretitan.connections.application.requests import (
+    RequestError,
+    record_request,
+    set_status,
+    undo,
+)
+from hiretitan.connections_wiring import SqlNoticeStore, SqlRequestStore
 from hiretitan.drafts.application.sent import NewContact, status_after
 from hiretitan.drafts_wiring import SqlSentStore
 
@@ -82,6 +90,45 @@ async def record_connection_request(
     )
 
 
+class ConnectionStatusArgs(BaseModel):
+    connection: str = Field(description="The request, like connection:<id> from get_job")
+    status: Literal["accepted", "gave_up"]
+
+
+LABEL = {"accepted": "Accepted", "gave_up": "Gave up"}
+
+
+async def set_connection_status(
+    ctx: ActionContext, args: ConnectionStatusArgs
+) -> Applied | ActionError:
+    request_id = Ref.parse(args.connection, expect="connection").id
+    store = SqlNoticeStore(ctx.session)
+    before = await store.dates_of(request_id)
+    if before is None:
+        return ActionError("not_found", "That connection request is not in HireTitan.")
+    try:
+        view = await set_status(store, request_id, args.status, ctx.now)
+    except RequestError as error:
+        return ActionError(error.reason, str(error))
+    return Applied(
+        "connection",
+        request_id,
+        {"status": before.status},
+        {"status": view.status},
+        f"Marked the connection request {LABEL[args.status]}.",
+        [str(Ref("job", view.job_id))],
+    )
+
+
+async def _status(ctx: ActionContext, request_id: UUID) -> Mapping[str, Any] | None:
+    found = await SqlNoticeStore(ctx.session).dates_of(request_id)
+    return None if found is None else {"status": found.status}
+
+
+async def _undo_status(ctx: ActionContext, change: ChangeView) -> None:
+    await undo(SqlNoticeStore(ctx.session), change.target_id, ctx.now)
+
+
 CHANGES: tuple[ActionSpec, ...] = (
     ActionSpec(
         name="record_connection_request",
@@ -96,5 +143,19 @@ CHANGES: tuple[ActionSpec, ...] = (
         current=_current,
         invalidate=("jobs", "pipeline", "connections"),
         mirrors=("POST /jobs/{job_id}/connections",),
+    ),
+    ActionSpec(
+        name="set_connection_status",
+        description=(
+            "Mark a recorded LinkedIn connection request Accepted or Gave up, as the person says. "
+            "Get its connection ref from get_job."
+        ),
+        args=ConnectionStatusArgs,
+        kind="small",
+        handler=set_connection_status,
+        undo=_undo_status,
+        current=_status,
+        invalidate=("jobs", "pipeline", "connections"),
+        mirrors=("POST /connections/{request_id}/status",),
     ),
 )

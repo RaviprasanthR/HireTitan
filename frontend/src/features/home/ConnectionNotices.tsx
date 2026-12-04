@@ -63,9 +63,10 @@ function Unmatched({ acceptance, act }: { acceptance: Acceptance; act: Act }) {
 
 type Act = (call: { path: string; json?: unknown; then?: () => void }) => void;
 
-/** Home notices for connection requests (005 FR-011, FR-014): an accepted request asks to send
- * the message; an acceptance email the check could not match asks which request it was, or for
- * which job. Names and headlines come from an email, so they are shown as plain text only. */
+/** Home notices for connection requests (005 FR-011, FR-014..FR-016): an accepted request asks to
+ * send the message; one Pending more than 7 days asks whether to keep waiting; one Accepted more
+ * than 7 days with no message asks once more; an acceptance email the check could not match asks
+ * which request it was, or for which job. Names and headlines come from an email, so they are shown as plain text only. */
 export function ConnectionNotices() {
   const client = useQueryClient();
   const [error, setError] = useState<string | null>(null);
@@ -144,6 +145,81 @@ export function ConnectionNotices() {
                   }
                 >
                   Not now
+                </Button>
+              </li>
+            );
+          }
+          if (n.kind === "waiting" && c) {
+            const status = (to: "accepted" | "gave_up") =>
+              act({ path: `${c.id}/status`, json: { status: to } });
+            return (
+              <li
+                key={`waiting-${c.id}`}
+                className="flex flex-wrap items-center gap-2"
+              >
+                <span>
+                  {c.contact_name} has not answered your connection request (
+                  {forJob(c)}) for {c.days_since_change} days: still waiting?
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => act({ path: `${c.id}/keep-waiting` })}
+                >
+                  Keep waiting
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => status("accepted")}
+                >
+                  Accepted
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => status("gave_up")}
+                >
+                  Gave up
+                </Button>
+              </li>
+            );
+          }
+          if (n.kind === "accepted_stale" && c) {
+            return (
+              <li
+                key={`stale-${c.id}`}
+                className="flex flex-wrap items-center gap-2"
+              >
+                <span>
+                  {c.contact_name} accepted {c.days_since_change} days ago (
+                  {forJob(c)}) and no message is recorded.
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() =>
+                    act({
+                      path: `${c.id}/notice-answered`,
+                      json: { kind: "accepted_stale" },
+                      then: () => prepareMikasa({ text: messageRequest(c) }),
+                    })
+                  }
+                >
+                  Write the message
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    act({ path: `${c.id}/status`, json: { status: "gave_up" } })
+                  }
+                >
+                  Gave up
                 </Button>
               </li>
             );

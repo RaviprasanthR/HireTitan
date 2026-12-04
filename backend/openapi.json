@@ -3836,6 +3836,8 @@
           "kind": {
             "enum": [
               "accepted",
+              "accepted_stale",
+              "waiting",
               "acceptance"
             ],
             "title": "Kind",
@@ -7286,31 +7288,6 @@
         "title": "StartedOut",
         "type": "object"
       },
-      "StatusIn": {
-        "properties": {
-          "job": {
-            "maxLength": 60,
-            "title": "Job",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "applied",
-              "inquired",
-              "not_applied",
-              "not_inquired"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "job",
-          "status"
-        ],
-        "title": "StatusIn",
-        "type": "object"
-      },
       "StatusOut": {
         "properties": {
           "ai": {
@@ -7944,6 +7921,31 @@
         "title": "PasteIn",
         "type": "object"
       },
+      "hiretitan__assistant__api__quick__StatusIn": {
+        "properties": {
+          "job": {
+            "maxLength": 60,
+            "title": "Job",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "applied",
+              "inquired",
+              "not_applied",
+              "not_inquired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job",
+          "status"
+        ],
+        "title": "StatusIn",
+        "type": "object"
+      },
       "hiretitan__assistant__api__staged__SavedOut": {
         "properties": {
           "summary": {
@@ -7984,6 +7986,23 @@
           "sent"
         ],
         "title": "SentIn",
+        "type": "object"
+      },
+      "hiretitan__connections__api__connections__StatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "gave_up"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusIn",
         "type": "object"
       },
       "hiretitan__drafts__api__drafts__SentIn": {
@@ -8690,7 +8709,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StatusIn"
+                "$ref": "#/components/schemas/hiretitan__assistant__api__quick__StatusIn"
               }
             }
           },
@@ -10014,6 +10033,50 @@
         ]
       }
     },
+    "/api/v1/connections/{request_id}/keep-waiting": {
+      "post": {
+        "description": "Hide the waiting notice for another 7 days (FR-015).",
+        "operationId": "keep_waiting_on_api_v1_connections__request_id__keep_waiting_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Keep Waiting On",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/api/v1/connections/{request_id}/notice-answered": {
       "post": {
         "operationId": "notice_answered_api_v1_connections__request_id__notice_answered_post",
@@ -10055,6 +10118,104 @@
           }
         },
         "summary": "Notice Answered",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/v1/connections/{request_id}/status": {
+      "post": {
+        "description": "The person marks a request Accepted or Gave up (FR-009), today, with Undo for 7 days.",
+        "operationId": "change_status_api_v1_connections__request_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hiretitan__connections__api__connections__StatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Status",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/v1/connections/{request_id}/undo": {
+      "post": {
+        "description": "Undo the request's last status change (FR-006).",
+        "operationId": "undo_change_api_v1_connections__request_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Change",
         "tags": [
           "connections"
         ]

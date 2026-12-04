@@ -16,6 +16,7 @@ REF_KINDS: Final = frozenset(
         "job",
         "company",
         "contact",
+        "connection",
         "note",
         "interview",
         "round",

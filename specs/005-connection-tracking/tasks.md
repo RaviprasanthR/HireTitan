@@ -77,9 +77,9 @@ description: "Task list for 005-connection-tracking"
 
 **Goal**: in-app reminders for requests that wait too long. **Independent test**: quickstart scenario 6.
 
-- [ ] T021 [US3] Status changes in `connections/application/requests.py`: `set_status(id, accepted|gave_up)` (`409 not_allowed` from the state machine), `keep_waiting(id)` (`remind_on = today + 7`), `undo(id)` (`409 undo_expired`, `409 nothing_to_undo`); a hand-marked Accepted behaves like an email one. API `POST /connections/{id}/status`, `/keep-waiting`, `/undo`; Mikasa action `set_connection_status`. Tests `tests/integration/connections/test_status_changes.py`, `tests/api/connections/test_status_api.py`, `tests/workflow/assistant/test_set_connection_status_action.py` (FR-006, FR-007, FR-009, US3-AS2..4, SC-008).
-- [ ] T022 [US3] Notices `waiting` and `accepted_stale` in `connections/application/notices.py` (stale asked once: `stale_asked_at`); requests of a job moved to Rejected or Closed still remind. Tests with the clock at day 7, 8, 14 and 15 in `tests/integration/connections/test_reminders.py` (FR-015, FR-016, SC-004, US3-AS1, US3-AS5, EC job closed).
-- [ ] T023 [US3] Frontend: waiting and stale notices in `features/home/ConnectionNotices.tsx` with Keep waiting, Accepted, Gave up and Write the message. Tests in `ConnectionNotices.test.tsx` (US3-AS1..5).
+- [X] T021 [US3] Status changes in `connections/application/requests.py`: `set_status(id, accepted|gave_up)` (`409 not_allowed` from the state machine), `keep_waiting(id)` (`remind_on = today + 7`), `undo(id)` (`409 undo_expired`, `409 nothing_to_undo`); a hand-marked Accepted behaves like an email one. API `POST /connections/{id}/status`, `/keep-waiting`, `/undo`; Mikasa action `set_connection_status`. Tests `tests/integration/connections/test_status_changes.py`, `tests/api/connections/test_status_api.py`, `tests/workflow/assistant/test_set_connection_status_action.py` (FR-006, FR-007, FR-009, US3-AS2..4, SC-008).
+- [X] T022 [US3] Notices `waiting` and `accepted_stale` in `connections/application/notices.py` (stale asked once: `stale_asked_at`); requests of a job moved to Rejected or Closed still remind. Tests with the clock at day 7, 8, 14 and 15 in `tests/integration/connections/test_reminders.py` (FR-015, FR-016, SC-004, US3-AS1, US3-AS5, EC job closed).
+- [X] T023 [US3] Frontend: waiting and stale notices in `features/home/ConnectionNotices.tsx` with Keep waiting, Accepted, Gave up and Write the message. Tests in `ConnectionNotices.test.tsx` (US3-AS1..5).
 
 **Checkpoint**: rebuild; Ravi reviews US3.
 

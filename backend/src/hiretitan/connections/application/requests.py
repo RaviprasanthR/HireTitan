@@ -12,6 +12,14 @@ from datetime import date, datetime
 from typing import Protocol
 from uuid import UUID
 
+from hiretitan.connections.application.acceptances import (
+    StatusStore,
+    UndoError,
+    change_to,
+    undo_status,
+)
+from hiretitan.connections.domain.status import NotAllowed
+from hiretitan.connections.domain.status import keep_waiting as next_reminder
 from hiretitan.drafts.application.sent import NewContact, SentError, SentStore, record_outreach
 
 
@@ -124,3 +132,57 @@ async def record_request(
     if request_id is None:  # the wiring adds it with the record; nothing else can be open
         raise RequestError("already_recorded", "A request to this person for this job is open.")
     return RecordedRequest(request_id, done.record_id, done.job_state, done.undo_until)
+
+
+class ChangeStore(StatusStore, Protocol):
+    async def set_remind_on(self, request_id: UUID, on: date) -> None: ...
+
+    async def view(self, request_id: UUID) -> ConnectionView | None: ...
+
+
+async def _view(store: ChangeStore, request_id: UUID) -> ConnectionView:
+    view = await store.view(request_id)
+    if view is None:
+        raise RequestError("not_found", "That connection request does not exist.")
+    return view
+
+
+async def set_status(
+    store: ChangeStore, request_id: UUID, to: str, now: datetime
+) -> ConnectionView:
+    """Accepted or Gave up by hand, today (FR-009). A hand-marked Accepted is like an email one:
+    it asks for the message the same way."""
+    await _view(store, request_id)
+    try:
+        await change_to(store, request_id, to, now.date(), now)
+    except NotAllowed as error:
+        raise RequestError("not_allowed", str(error)) from error
+    return await _view(store, request_id)
+
+
+async def keep_waiting(store: ChangeStore, request_id: UUID, today: date) -> ConnectionView:
+    """Hide the waiting notice for another 7 days (FR-015)."""
+    current = await store.dates_of(request_id)
+    if current is None:
+        raise RequestError("not_found", "That connection request does not exist.")
+    if current.status != "pending":
+        raise RequestError("not_allowed", "Only a Pending request can keep waiting.")
+    await store.set_remind_on(request_id, next_reminder(today))
+    return await _view(store, request_id)
+
+
+async def undo(store: ChangeStore, request_id: UUID, now: datetime) -> ConnectionView:
+    """Undo the request's last status change (FR-006). Messaged came from a recorded message, so it
+    is undone with that message; the recording itself is undone as its outreach record (004)."""
+    current = await store.dates_of(request_id)
+    if current is None:
+        raise RequestError("not_found", "That connection request does not exist.")
+    if current.status == "messaged":
+        raise RequestError(
+            "nothing_to_undo", "Undo the message on the job page; the request goes back with it."
+        )
+    try:
+        await undo_status(store, request_id, now)
+    except UndoError as error:
+        raise RequestError(error.reason, str(error)) from error
+    return await _view(store, request_id)

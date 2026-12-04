@@ -579,6 +579,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/connections/{request_id}/keep-waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Waiting On
+         * @description Hide the waiting notice for another 7 days (FR-015).
+         */
+        post: operations["keep_waiting_on_api_v1_connections__request_id__keep_waiting_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/connections/{request_id}/notice-answered": {
         parameters: {
             query?: never;
@@ -590,6 +610,46 @@ export interface paths {
         put?: never;
         /** Notice Answered */
         post: operations["notice_answered_api_v1_connections__request_id__notice_answered_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connections/{request_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Status
+         * @description The person marks a request Accepted or Gave up (FR-009), today, with Undo for 7 days.
+         */
+        post: operations["change_status_api_v1_connections__request_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connections/{request_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Change
+         * @description Undo the request's last status change (FR-006).
+         */
+        post: operations["undo_change_api_v1_connections__request_id__undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3351,7 +3411,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "accepted" | "acceptance";
+            kind: "accepted" | "accepted_stale" | "waiting" | "acceptance";
         };
         /** OnboardingOut */
         OnboardingOut: {
@@ -4435,16 +4495,6 @@ export interface components {
              */
             search_run_id: string;
         };
-        /** StatusIn */
-        StatusIn: {
-            /** Job */
-            job: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "applied" | "inquired" | "not_applied" | "not_inquired";
-        };
         /** StatusOut */
         StatusOut: {
             ai: components["schemas"]["AiOut"];
@@ -4670,6 +4720,16 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** StatusIn */
+        hiretitan__assistant__api__quick__StatusIn: {
+            /** Job */
+            job: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "inquired" | "not_applied" | "not_inquired";
+        };
         /** SavedOut */
         hiretitan__assistant__api__staged__SavedOut: {
             /** Summary */
@@ -4684,6 +4744,14 @@ export interface components {
             purpose?: ("application" | "question") | null;
             /** Sent */
             sent: boolean;
+        };
+        /** StatusIn */
+        hiretitan__connections__api__connections__StatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "accepted" | "gave_up";
         };
         /** SentIn */
         hiretitan__drafts__api__drafts__SentIn: {
@@ -5061,7 +5129,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StatusIn"];
+                "application/json": components["schemas"]["hiretitan__assistant__api__quick__StatusIn"];
             };
         };
         responses: {
@@ -5993,6 +6061,37 @@ export interface operations {
             };
         };
     };
+    keep_waiting_on_api_v1_connections__request_id__keep_waiting_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     notice_answered_api_v1_connections__request_id__notice_answered_post: {
         parameters: {
             query?: never;
@@ -6014,6 +6113,72 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_status_api_v1_connections__request_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["hiretitan__connections__api__connections__StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_change_api_v1_connections__request_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -45,7 +45,11 @@ class AcceptanceResult:
 
 
 class UndoError(Exception):
-    """There is nothing to undo, or its 7 days have passed."""
+    """Nothing to undo (``nothing_to_undo``), or its 7 days have passed (``undo_expired``)."""
+
+    def __init__(self, reason: str, message: str) -> None:
+        super().__init__(message)
+        self.reason = reason
 
 
 class StatusStore(Protocol):
@@ -102,8 +106,10 @@ async def change_to(
 
 async def undo_status(store: StatusStore, request_id: UUID, now: datetime) -> None:
     saved = await store.undoable(request_id)
-    if saved is None or saved[1] < now:
-        raise UndoError("There is nothing to undo.")
+    if saved is None:
+        raise UndoError("nothing_to_undo", "There is nothing to undo.")
+    if saved[1] < now:
+        raise UndoError("undo_expired", "The 7 days to undo this have passed.")
     await store.restore(request_id, saved[0])
 
 
