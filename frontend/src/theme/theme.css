@@ -51,6 +51,15 @@
   --ht-source-pasted: #a8aeb8;
   --ht-source-search: #9ab0c8;
 
+  /* The search overview: outcomes and flow steps. Not pipeline stages, so no stage colour. */
+  --ht-flow-added: #34d399;
+  --ht-flow-merged: #60a5fa;
+  --ht-flow-left-out: #fb7185;
+  --ht-flow-read: #60a5fa;
+  --ht-flow-found: #a78bfa;
+  --ht-flow-rules: #fbbf24;
+  --ht-flow-ai: #f472b6;
+
   /* Shape and motion */
   --ht-radius-control: 8px;
   --ht-radius-card: 12px;

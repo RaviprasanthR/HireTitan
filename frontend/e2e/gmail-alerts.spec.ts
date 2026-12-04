@@ -97,7 +97,8 @@ test('SC001_gmail_alerts_journey', async ({ page, request }) => {
 
   // 4. The summary: emails read, and a job the rules left out can be restored.
   const before = (await exploreJobs(request)).length
-  await page.getByRole('link', { name: 'See the summary' }).click()
+  await page.getByRole('link', { name: 'Search history' }).click()
+  await page.getByRole('link', { name: 'See the summary' }).first().click()
   await page.getByRole('button', { name: 'Show details', exact: true }).click()
   await page.getByText(/^Jobs left out/).click()
   await page.getByRole('button', { name: 'Restore' }).first().click()
@@ -129,6 +130,6 @@ test('SC001_gmail_alerts_journey', async ({ page, request }) => {
   await page.goto('/settings/gmail')
   await page.getByRole('button', { name: 'Disconnect', exact: true }).click()
   await page.getByRole('button', { name: 'Disconnect Gmail' }).click()
-  await expect(page.getByText('Not connected')).toBeVisible()
+  await expect(page.getByLabel('Gmail set-up steps').getByText('Not connected')).toBeVisible()
   expect((await exploreJobs(request)).length).toBe(before + 1)
 })

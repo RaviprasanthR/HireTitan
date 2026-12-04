@@ -64,7 +64,10 @@ export function MailAccounts({ accounts }: { accounts: Accounts }) {
                           >
                             Open the Google consent screen
                           </a>{' '}
-                          and pick the same project you used for the job-search account.
+                          and pick the same project you used for the job-search account. Sign in to
+                          Google Cloud as the account that owns that project, not as the LinkedIn
+                          Gmail (the project is yours; the LinkedIn Gmail only needs permission to
+                          use it).
                         </li>
                         <li>
                           Open <strong>Audience</strong> (older pages call it{' '}
@@ -78,7 +81,7 @@ export function MailAccounts({ accounts }: { accounts: Accounts }) {
                       </ol>
                       <p className="text-muted-small">
                         <a
-                          href={GMAIL_GUIDE}
+                          href={`${GMAIL_GUIDE}#a-second-gmail-account-for-linkedin`}
                           target="_blank"
                           rel="noreferrer"
                           className="text-link underline"

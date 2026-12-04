@@ -5,15 +5,15 @@ import { FlowChart } from '@/components/FlowChart'
 /** Vivid colours for the three outcomes and the flow's steps. They are not pipeline stages, so no
  * stage colour is used here (FR-004). Each is told apart by its label and count too. */
 const OUTCOME_COLOURS = {
-  added: '#34d399',
-  merged: '#60a5fa',
-  leftOut: '#fb7185',
+  added: 'var(--ht-flow-added)',
+  merged: 'var(--ht-flow-merged)',
+  leftOut: 'var(--ht-flow-left-out)',
 } as const
 const TONE = {
-  read: '#60a5fa',
-  found: '#a78bfa',
-  rules: '#fbbf24',
-  ai: '#f472b6',
+  read: 'var(--ht-flow-read)',
+  found: 'var(--ht-flow-found)',
+  rules: 'var(--ht-flow-rules)',
+  ai: 'var(--ht-flow-ai)',
   new: OUTCOME_COLOURS.added,
 } as const
 
