@@ -13,7 +13,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 
 from climb.actions.refs import Ref
 from climb.actions.spec import ActionContext, ActionError, ActionSpec, Applied, ChangeView
@@ -62,9 +62,22 @@ async def _extras(ctx: ActionContext, job_id: UUID) -> int:
         select(func.count())
         .select_from(InterviewRoundRow)
         .where(InterviewRoundRow.job_id == job_id),
+        # a details row alone is the newest resume attached by default (migration 0033); it counts
+        # once the person typed a contact, a source or a firm into it
         select(func.count())
         .select_from(PipelineDetailsRow)
-        .where(PipelineDetailsRow.job_id == job_id),
+        .where(
+            PipelineDetailsRow.job_id == job_id,
+            or_(
+                PipelineDetailsRow.contact_name.is_not(None),
+                PipelineDetailsRow.contact_role.is_not(None),
+                PipelineDetailsRow.contact_email.is_not(None),
+                PipelineDetailsRow.contact_phone.is_not(None),
+                PipelineDetailsRow.contact_linkedin.is_not(None),
+                PipelineDetailsRow.source.is_not(None),
+                PipelineDetailsRow.firm_name.is_not(None),
+            ),
+        ),
     ]
     return sum([await ctx.session.scalar(query) or 0 for query in counts])
 

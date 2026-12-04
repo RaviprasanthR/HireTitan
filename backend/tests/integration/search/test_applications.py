@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime
 from uuid import UUID
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from climb.search.application.applications import (
@@ -279,6 +279,46 @@ async def test_FR016_undo_keeps_a_created_job_the_person_worked_on(
         with pytest.raises(ChangedSinceError):
             await undo_application(store, outcome, confirmation(link=None))
         assert await session.get(JobRow, outcome.job_id) is not None
+
+
+async def test_FR016_the_default_resume_alone_does_not_stop_undo(
+    sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    """The newest resume is attached to a job the moment it is applied (migration 0033). That
+    automatic link is not work the person added, so Undo still removes a job created from a
+    confirmation; a contact the person typed in is work, and keeps it."""
+    from tests.fakes.resume_files import add_resume_file
+
+    async with sessions() as session:
+        store = SqlApplicationStore(session)
+        await add_resume_file(session)
+        outcome = await record_application(store, confirmation(link=None), NOW)
+        await session.commit()
+        assert outcome.job_id is not None
+        has_resume = await session.scalar(
+            text("SELECT resume_name FROM app.job_pipeline_details WHERE job_id = :j"),
+            {"j": outcome.job_id},
+        )
+        assert has_resume == "Backend_2025.pdf"  # the default resume really was attached
+
+        await undo_application(store, outcome, confirmation(link=None))
+        await session.commit()
+        assert await session.get(JobRow, outcome.job_id) is None
+
+        kept = await record_application(
+            store, confirmation(company="Initech", title="Data Engineer", link=None), NOW
+        )
+        await session.execute(
+            text(
+                "UPDATE app.job_pipeline_details SET contact_name = 'Priya Rao' WHERE job_id = :j"
+            ),
+            {"j": kept.job_id},
+        )
+        await session.commit()
+        with pytest.raises(ChangedSinceError):
+            await undo_application(
+                store, kept, confirmation(company="Initech", title="Data Engineer", link=None)
+            )
 
 
 async def test_FR016_undo_puts_back_whether_the_job_was_listed(

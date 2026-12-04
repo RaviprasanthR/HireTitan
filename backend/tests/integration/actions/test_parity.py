@@ -17,7 +17,7 @@ from uuid import UUID
 
 import httpx
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from climb.actions.registry import build_catalogue
@@ -205,6 +205,34 @@ async def test_FR014_undo_of_unmark_keeps_how_the_person_applied(world: World) -
         row = await session.get(JobRow, job_id)
         assert row is not None
         assert (row.state, row.applied_via) == ("applied", "linkedin")
+
+
+async def test_FR014_the_default_resume_alone_does_not_stop_an_unmark(world: World) -> None:
+    """The newest resume is attached to a job the moment it is applied (migration 0033), so a job
+    with only that resume is unmarked by Mikasa; one with a contact the person typed is not."""
+    from tests.fakes.resume_files import add_resume_file
+
+    async with world.sessions() as session:
+        await add_resume_file(session)
+        await session.commit()
+    plain = await world.job("applied", title="Backend Engineer")
+    typed = await world.job("applied", title="Data Engineer")
+    async with world.sessions() as session:
+        await session.execute(
+            text(
+                "UPDATE app.job_pipeline_details SET contact_name = 'Priya Rao' WHERE job_id = :j"
+            ),
+            {"j": typed},
+        )
+        await session.commit()
+
+    done = await world.call("unmark_applied", job=f"job:{plain}")
+    refused = await world.call("unmark_applied", job=f"job:{typed}")
+
+    assert done.change is not None
+    assert (await world.fields(plain))[0] == "explore"
+    assert refused.change is None
+    assert (await world.fields(typed))[0] == "applied"
 
 
 async def test_US2_AS2_link_added_once_and_marked(world: World) -> None:

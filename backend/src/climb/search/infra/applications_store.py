@@ -25,8 +25,24 @@ _WORK_TABLES = (
     "outreach_drafts",
     "outreach_records",
     "tailored_resumes",
-    "job_pipeline_details",
     "interview_rounds",
+)
+# A pipeline details row alone is not work: the newest resume is attached to every job that enters
+# the pipeline (migration 0033). It counts once the person typed something into it.
+_DETAILS_BY_PERSON = (
+    "contact_name",
+    "contact_role",
+    "contact_email",
+    "contact_phone",
+    "contact_linkedin",
+    "source",
+    "firm_name",
+)
+_DETAILS = table(
+    "job_pipeline_details",
+    column("job_id"),
+    *(column(name) for name in _DETAILS_BY_PERSON),
+    schema=APP_SCHEMA,
 )
 
 
@@ -157,7 +173,11 @@ class SqlApplicationStore:
                             table(t, column("job_id"), schema=APP_SCHEMA).c.job_id == job_id
                         )
                         for t in _WORK_TABLES
-                    )
+                    ),
+                    exists().where(
+                        _DETAILS.c.job_id == job_id,
+                        or_(*(_DETAILS.c[name].is_not(None) for name in _DETAILS_BY_PERSON)),
+                    ),
                 )
             )
         )
