@@ -25,12 +25,12 @@ describe('AppName', () => {
   it('test_FR002_favicon_is_the_flat_climb_mark', () => {
     const svg = readFileSync(resolve(process.cwd(), 'public/favicon.svg'), 'utf8').toLowerCase()
     expect(svg).not.toContain('gradient')
-    expect(svg).toContain('#a99ce6') // the accent
+    expect(svg).toContain('#b4a0ff')
   })
 
   it('the logo files use the theme colours, not the original navy', () => {
     const svg = readFileSync(resolve(process.cwd(), 'public/climb-logo-animated.svg'), 'utf8')
-    expect(svg.toLowerCase()).toContain('#e6e8ec')
+    expect(svg.toLowerCase()).toContain('#f4f0ff')
     expect(svg.toLowerCase()).not.toContain('#0e1b33')
   })
 })
