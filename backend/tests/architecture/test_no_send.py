@@ -213,6 +213,24 @@ def test_constitution_VII_careers_pages_fetched_only_through_the_fetcher() -> No
     assert violations == {}
 
 
+def test_005_the_connections_package_is_scanned_and_sends_and_fetches_nothing() -> None:
+    """005 T033: connection tracking only records what the person did by hand. It is read by the
+    scans above, builds no HTTP client, calls no mutating verb and imports no sending module (the
+    "Write the message" text is shown to the person, never sent)."""
+    files = [
+        (p, s)
+        for p, s in _package_sources()
+        if p.relative_to(PACKAGE).is_relative_to("connections")
+    ]
+    assert len(files) >= 5  # the package exists and the scan really reaches it
+    violations = {
+        str(path.relative_to(PACKAGE)): found
+        for path, source in files
+        if (found := sending_violations(source) + search_http_violations(source, is_fetcher=False))
+    }
+    assert violations == {}
+
+
 def test_the_fetcher_is_the_only_outbound_exemption() -> None:
     # A look-alike module elsewhere under search/ must not be mistaken for the exempt one.
     lookalikes = [

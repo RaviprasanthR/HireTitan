@@ -113,8 +113,8 @@ description: "Task list for 005-connection-tracking"
 
 ## Phase 8: Polish & cross-cutting
 
-- [ ] T032 [P] Docs: `docs/user-guide/connection-tracking.md` (recording, reminders, the second account, adding a Google test user, the two workarounds with the forwarding caveat, FR-027), `docs/architecture.md` section, `specs/005-connection-tracking/success-criteria-map.md`, `docs/CONTEXT.md` entry.
-- [ ] T033 [P] The no-outbound architecture test covers the new `connections` package; security test `tests/security/connections/test_no_tokens_leak.py`: no refresh token in the database, logs, API answers or AI requests after connecting two accounts (SC-007, constitution VIII).
+- [x] T032 [P] Docs: `docs/user-guide/connection-tracking.md` (recording, reminders, the second account, adding a Google test user, the two workarounds with the forwarding caveat, FR-027), `docs/architecture.md` section, `specs/005-connection-tracking/success-criteria-map.md`, `docs/CONTEXT.md` entry.
+- [x] T033 [P] The no-outbound architecture test covers the new `connections` package; security test `tests/security/connections/test_no_tokens_leak.py`: no refresh token in the database, logs, API answers or AI requests after connecting two accounts (SC-007, constitution VIII).
 - [ ] T034 Ravi runs `mikasa --models fast` with the new action cases on his key; commit the report.
 - [ ] T035 Final review and gates: reviewer agents (Python/FastAPI, security, database, React) over the branch; full backend suite with the coverage gate; all Playwright journeys twice; rebuild the stack; one manual timed recording from the job page under 30 seconds (SC-001); open the PR when Ravi says so.
 

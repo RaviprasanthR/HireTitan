@@ -77,6 +77,27 @@ environment and does not ask for them.
 - **A wrong redirect address** shows a Google error page (`redirect_uri_mismatch`): fix the address
   in the Google console so it matches Settings exactly.
 
+## A second Gmail account for LinkedIn
+
+By default Climb reads all mail from the one account you connected above. If LinkedIn writes to a
+different Gmail, you can connect that one too. It uses **the same Google client**: you do not
+create another project and you do not enter a client ID or secret again.
+
+1. **Allow the account in Google.** Your app is in Testing mode, so Google only lets listed test
+   users sign in; anyone else sees *Access blocked ... Error 403: access_denied*. Open the Google
+   Cloud console signed in as the account that **owns the project** (the one you used above, not
+   the LinkedIn Gmail), pick the same project, and open **Google Auth Platform → Audience**
+   (older consoles: *APIs & Services → OAuth consent screen*). Under **Test users** choose
+   **Add users**, type the LinkedIn Gmail address and **Save**.
+2. **Sign in with it.** In Climb, go to **Settings → Gmail → Gmail accounts → Use a different
+   account**, click **I have added it**, then **Connect LinkedIn account**. In Google, choose the
+   LinkedIn Gmail account (not the job-search one). Google warns *Google hasn't verified this
+   app*: choose **Advanced**, then **Go to ... (unsafe)**, and allow read-only access.
+
+The two accounts end their Testing-mode access on their own, so each may ask you to reconnect after
+7 days; Settings says which. If you pick the job-search address again, Climb keeps one connection.
+Disconnecting the LinkedIn account returns LinkedIn mail to the job-search account.
+
 ## Disconnecting from Google's side
 
 Disconnect in Climb is enough. To check or remove it from Google too, open

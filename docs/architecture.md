@@ -412,6 +412,28 @@ Later screens, each added by its feature: Search rules · Companies · Jobs (mat
 - **Pasted links**: `search/infra/link_reader.py` checks the link (`search/domain/link_safety.py`: web links only, no credentials, no forbidden job sites), then a vendor's public job API, then the careers-page fetcher (private addresses refused, every redirect re-checked, robots.txt, 2 MB, 10 s) and its JSON-LD. Anything else asks the person to paste the description. `POST /jobs/from-link` and Mikasa's `read_job_link` share it; the job is only shown for the person to add.
 - **Source tags** (`search/domain/source_tag.py`) give each job card a coloured tag for where it came from.
 
+## 10c. Connection tracking (feature 005)
+
+- **Records**: the `connections` module (`connections/`, hexagonal: `domain` status and matching,
+  `application` requests, acceptances and notices, `infra` repos, `api`). A request belongs to a job
+  and a contact, has a status (Pending, Accepted, Messaged, Gave up), and every change keeps the
+  previous state so Undo works for 7 days. It sends nothing; `tests/architecture/test_no_send.py`
+  scans the package (no HTTP client, no mutating verb, no sending module).
+- **Acceptances** are read by the mail check (W10) with a fixed reader (`mail/domain/readers`), no
+  AI, and matched by profile link then exact name; two matches are left to the person.
+  `connections_wiring.py` joins the module to mail and search.
+- **Notices** (waiting more than 7 days, accepted without a message, an unmatched acceptance) are
+  computed on read, so nothing is scheduled and Home shows them.
+- **Two Gmail accounts** (`MailRole`: `job_search`, `linkedin`): one `mail_connections` row per role
+  and role-keyed refresh tokens in `secrets/gmail.json`, with one Google client for both. The
+  one-time OAuth `state` remembers the role, because Google's redirect carries none. A LinkedIn
+  account with no row means "same as the job-search account". The mail check reads each connected
+  account with its own query (LinkedIn senders go to the LinkedIn account, and the job-search query
+  leaves them out), only mail after the account was connected, and records `{role, ended}` per
+  account in `mail_checks.accounts`. A failure marks only that account. A LinkedIn sign-in with the
+  same address is forgotten, never revoked (revoking could end the job-search grant).
+- **Tokens** never leave `mail/` (`tests/security/connections/test_no_tokens_leak.py`).
+
 ## 11. Testing strategy (constitution V)
 
 | Level | What | Tools |
