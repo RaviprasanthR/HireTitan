@@ -147,13 +147,13 @@ describe('PipelineControl resume choice', () => {
     })
   })
 
-  it('US1 AS5 starts on None when the last choice is gone', async () => {
-    renderControl({ last: 'f-removed' })
+  it('starts on the newest resume whatever was chosen last (Ravi, 2026-12-04)', async () => {
+    renderControl({ last: 'f1' })
 
-    expect(await screen.findByRole('combobox', { name: 'Resume used' })).toHaveValue('')
+    expect(await screen.findByRole('combobox', { name: 'Resume used' })).toHaveValue('f2')
   })
 
-  it('US1 AS3 one click still marks the job, recording None when nothing was picked', async () => {
+  it('US1 AS3 one click still marks the job, recording the newest resume', async () => {
     const user = userEvent.setup()
     const calls = renderControl({ last: null })
     await screen.findByRole('combobox', { name: 'Resume used' })
@@ -161,7 +161,7 @@ describe('PipelineControl resume choice', () => {
     await user.click(screen.getByRole('button', { name: 'I applied' }))
 
     await waitFor(() => expect(marks(calls)).toHaveLength(1))
-    expect(marks(calls)[0]?.body).toEqual({ resume_file_id: null })
+    expect(marks(calls)[0]?.body).toEqual({ resume_file_id: 'f2' })
   })
 
   it('US1 AS6 sends no resume field and shows no choice without stored files', async () => {
@@ -261,18 +261,18 @@ describe('PipelineControl resume choice', () => {
     // the file is removed on the Profile page; the shared list refreshes without it
     act(() => calls.client.setQueryData(['resumes'], [NEWER, LETTER]))
     await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Resume used' })).toHaveValue(''),
+      expect(screen.getByRole('combobox', { name: 'Resume used' })).toHaveValue('f2'),
     )
     await user.click(screen.getByRole('button', { name: 'I applied' }))
 
     await waitFor(() => expect(marks(calls)).toHaveLength(1))
-    expect(marks(calls)[0]?.body).toEqual({ resume_file_id: null })
+    expect(marks(calls)[0]?.body).toEqual({ resume_file_id: 'f2' })
   })
 
-  it('still offers the choice, starting on None, when the last choice cannot be read', async () => {
+  it('still offers the choice, on the newest resume, when the last choice cannot be read', async () => {
     renderControl({ lastFails: true })
 
-    expect(await screen.findByRole('combobox', { name: 'Resume used' })).toHaveValue('')
+    expect(await screen.findByRole('combobox', { name: 'Resume used' })).toHaveValue('f2')
   })
 
   it('shows the refusal of a mark, and clears it when the other mark succeeds', async () => {

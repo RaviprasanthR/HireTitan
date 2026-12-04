@@ -67,11 +67,9 @@ export function PipelineControl({
   // The last choice failing to load must not take the choice away: it then starts on None.
   const startKnown = pipeline.isSuccess || pipeline.isError
   const showResume = ownKnown && files.isSuccess && startKnown && offered.length > 0
-  // A removed file's note is the job's resume until the person chooses: the choice starts on
-  // None rather than on the last choice, and untouched it sends nothing, so the note stays.
-  const start = ownRemoved
-    ? ''
-    : (stillStored(ownResumeId) ?? stillStored(pipeline.data?.last_choice) ?? '')
+  // The newest stored resume is the default (Ravi, 2026-12-04). A removed file's note is the job's
+  // resume until the person chooses: the choice starts on None, and untouched it sends nothing.
+  const start = ownRemoved ? '' : (stillStored(ownResumeId) ?? offered[0]?.id ?? '')
   // A picked file that has been removed since is no longer sent: the select shows the start again.
   const resumeValue = picked === '' || stillStored(picked) ? (picked ?? start) : start
   // not shown: leave the field out, so the server changes nothing about the resume

@@ -282,7 +282,7 @@ async def test_FR004_pipeline_cards_carry_the_resume(env: Env) -> None:
     await env.client.post(
         f"/api/v1/jobs/{with_resume}/applied", json={"resume_file_id": str(file_id)}
     )
-    await env.client.post(f"/api/v1/jobs/{without}/applied")
+    await env.client.post(f"/api/v1/jobs/{without}/applied", json={"resume_file_id": None})
 
     cards = await pipeline_cards(env)
 
@@ -514,3 +514,74 @@ async def test_FR011_removing_a_job_removes_its_resume(env: Env) -> None:
 
     assert removed.status_code == 204
     assert await stored(env, job_id) == (None, None)  # not even a removed note remains
+
+
+# The newest resume is the default (Ravi, 2026-12-04): a job that enters the pipeline with no
+# resume chosen records the newest stored file that can be chosen; a choice made with the mark wins.
+
+
+async def add_dated(env: Env, name: str, created_at: str, status: str = "parsed") -> UUID:
+    async with env.sessions() as session:
+        file_id = await add_resume_file(session, name, status, created_at=created_at)
+        await session.commit()
+        return file_id
+
+
+async def test_default_a_mark_with_no_choice_records_the_newest_resume(env: Env) -> None:
+    job_id = await add_job(env)
+    await add_dated(env, "Old.pdf", "2025-01-01T09:00:00+00:00")
+    newest = await add_dated(env, "New.pdf", "2026-10-01T09:00:00+00:00")
+    await add_dated(env, "Cover.pdf", "2026-11-01T09:00:00+00:00", status="not_resume")
+
+    marked = await env.client.post(f"/api/v1/jobs/{job_id}/applied")
+
+    assert marked.status_code == 200
+    assert await stored(env, job_id) == (newest, "New.pdf")
+
+
+async def test_default_a_choice_made_with_the_mark_wins_none_included(env: Env) -> None:
+    old = await add_dated(env, "Old.pdf", "2025-01-01T09:00:00+00:00")
+    await add_dated(env, "New.pdf", "2026-10-01T09:00:00+00:00")
+    chosen, nothing = await add_job(env, "One"), await add_job(env, "Two")
+
+    await env.client.post(f"/api/v1/jobs/{chosen}/applied", json={"resume_file_id": str(old)})
+    await env.client.post(f"/api/v1/jobs/{nothing}/applied", json={"resume_file_id": None})
+
+    assert await stored(env, chosen) == (old, "Old.pdf")
+    assert await stored(env, nothing) == (None, None)
+
+
+async def test_default_a_job_that_has_a_resume_keeps_it(env: Env) -> None:
+    old = await add_dated(env, "Old.pdf", "2025-01-01T09:00:00+00:00")
+    job_id = await add_job(env)
+    await env.client.post(f"/api/v1/jobs/{job_id}/inquired", json={"resume_file_id": str(old)})
+    await add_dated(env, "New.pdf", "2026-10-01T09:00:00+00:00")
+
+    await env.client.post(f"/api/v1/jobs/{job_id}/applied")
+
+    assert await stored(env, job_id) == (old, "Old.pdf")
+
+
+async def test_default_a_job_created_applied_gets_the_newest_resume(env: Env) -> None:
+    """Confirmation emails create the job already applied (004 FR-015)."""
+    newest = await add_dated(env, "New.pdf", "2026-10-01T09:00:00+00:00")
+    async with env.sessions() as session:
+        job = await JobsRepo(session).add(
+            company_name="Acme",
+            title="Platform Engineer",
+            first_seen_at=NOW,
+            last_seen_at=NOW,
+            description="",
+            state="applied",
+            applied_on=TODAY,
+            applied_via="company_site",
+        )
+        await session.commit()
+
+    assert await stored(env, job.id) == (newest, "New.pdf")
+
+
+async def test_default_no_stored_resume_leaves_none(env: Env) -> None:
+    job_id = await add_job(env)
+    await env.client.post(f"/api/v1/jobs/{job_id}/applied")
+    assert await stored(env, job_id) == (None, None)

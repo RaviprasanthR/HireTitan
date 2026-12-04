@@ -41,7 +41,11 @@ def details_sql(cols: str = "", vals: str = "") -> str:
 
 
 async def a_job(session: AsyncSession) -> str:
-    return await job(session, "applied_on", "current_date", state="applied")
+    """An applied job with no details yet. The newest-resume default (trigger, migration 0033) is
+    tested in the API tests; here the tests set resumes themselves."""
+    job_id = await job(session, "applied_on", "current_date", state="applied")
+    await run(session, "DELETE FROM app.job_pipeline_details WHERE job_id = :job", job=job_id)
+    return job_id
 
 
 async def a_file(
