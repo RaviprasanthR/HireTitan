@@ -1,7 +1,0 @@
-/* The brand: the Climb logo, recoloured to the theme (text, blue and green tokens) and drawn
-   straight on the page. Flat: no badge, no glow, no gradient. The animated file plays once when
-   the page loads, so it is used only where the app opens (the setup page). */
-.ht-appname {
-  display: inline-flex;
-  align-items: center;
-}

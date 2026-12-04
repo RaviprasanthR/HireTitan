@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
  *  below for the drop, so it pulls into the bar's padding to keep the bar slim. */
 export function AppName({ className }: { className?: string }) {
   return (
-    <span className="ht-appname">
+    <span className="inline-flex items-center">
       <img
         src="/climb-logo-animated.svg"
         alt="Climb"

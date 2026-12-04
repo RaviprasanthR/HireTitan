@@ -33,9 +33,4 @@ describe('AppName', () => {
     expect(svg.toLowerCase()).toContain('#e6e8ec')
     expect(svg.toLowerCase()).not.toContain('#0e1b33')
   })
-
-  it('test_FR003_the_brand_has_no_glow_and_no_gradient', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/theme/brand.css'), 'utf8')
-    expect(css).not.toMatch(/drop-shadow|box-shadow|text-shadow|gradient\(/)
-  })
 })

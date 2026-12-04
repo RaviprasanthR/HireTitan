@@ -76,11 +76,6 @@ describe('theme', () => {
     expect(css.toLowerCase()).not.toContain('glow')
   })
 
-  it('brand_css_is_loaded', () => {
-    const main = readFileSync(resolve(process.cwd(), 'src/main.tsx'), 'utf8')
-    expect(main).toContain("import './theme/brand.css'")
-  })
-
   it('colour_utilities_are_declared_where_tailwind_reads_them', () => {
     // theme.css is imported next to the Tailwind entry file, not through it, so an @theme
     // block there is never processed. These colours are used as text-success, text-danger,
