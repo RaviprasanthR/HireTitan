@@ -18,8 +18,6 @@ from typing import Final
 from pydantic import BaseModel
 
 import climb.prompts as climb_prompts
-from evals.judge_relevance.cases import POSTINGS, PROFILES, Posting
-from evals.judge_relevance.cases_go import GO_POSTINGS, LEFT_OUT_KINDS, postings_for
 from climb.platform.llm.infra.calls_repo import LlmCallRecord
 from climb.platform.llm.port import LlmPort, LlmRequest
 from climb.platform.llm.prompts import LoadedPrompt, PromptRegistry
@@ -27,6 +25,8 @@ from climb.platform.llm.validation import TaskSpec, ValidatedLlm
 from climb.search.application.judge_prompt import render_judge_prompt
 from climb.search.domain.cards import JobCardInput
 from climb.search.domain.normalize import normalize_job
+from evals.judge_relevance.cases import POSTINGS, PROFILES, Posting
+from evals.judge_relevance.cases_go import GO_POSTINGS, LEFT_OUT_KINDS, postings_for
 
 PROMPT_NAME: Final = "judge_relevance"
 PROVIDER: Final = "openai"

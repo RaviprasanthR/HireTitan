@@ -27,13 +27,7 @@ from climb.search.infra.careerops.boards import provider_id
 
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "careerops"
 RUNNER = (
-    Path(__file__).parents[3]
-    / "src"
-    / "climb"
-    / "search"
-    / "infra"
-    / "careerops"
-    / "runner.mjs"
+    Path(__file__).parents[3] / "src" / "climb" / "search" / "infra" / "careerops" / "runner.mjs"
 )
 PROBE = Path(__file__).with_name("request_probe.cjs")
 CAREER_OPS_DIR = os.environ.get("CAREER_OPS_DIR")

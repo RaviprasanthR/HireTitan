@@ -22,9 +22,6 @@ import yaml
 from pydantic import BaseModel
 
 import climb.prompts as climb_prompts
-from evals.extract_profile.cases import CASES_DIR, EXPECTED_DIR
-from evals.mail_alerts.runner import evaluate as evaluate_mail_alerts
-from evals.mail_alerts.runner import render_report as render_mail_alerts
 from climb.platform.llm.infra.calls_repo import LlmCallRecord
 from climb.platform.llm.models import ModelCatalog, UnknownModelError
 from climb.platform.llm.port import AiUnavailable, LlmPort, LlmRequest
@@ -36,6 +33,9 @@ from climb.platform.untrusted.sanitize import sanitize
 from climb.profile.infra.parsing.docx import parse_docx
 from climb.profile.infra.parsing.pdf import parse_pdf
 from climb.profile.workflow.nodes import PROMPT_NAME, extraction_task_spec
+from evals.extract_profile.cases import CASES_DIR, EXPECTED_DIR
+from evals.mail_alerts.runner import evaluate as evaluate_mail_alerts
+from evals.mail_alerts.runner import render_report as render_mail_alerts
 
 REPORTS_DIR: Final = Path(__file__).resolve().parent / "reports"
 FIELDS: Final = ("employers", "titles", "dates", "skills", "education")

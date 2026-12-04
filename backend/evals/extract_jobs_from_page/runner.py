@@ -17,7 +17,6 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel
 
 import climb.prompts as climb_prompts
-from evals.extract_jobs_from_page.cases import CASES, EVIL, PageCase
 from climb.platform.llm.infra.calls_repo import LlmCallRecord
 from climb.platform.llm.port import LlmPort, LlmRequest
 from climb.platform.llm.prompts import LoadedPrompt, PromptRegistry
@@ -25,6 +24,7 @@ from climb.platform.llm.validation import TaskSpec, ValidatedLlm
 from climb.prompts.extract_jobs_from_page.v1.checks import rule_errors
 from climb.search.application.extract_page_prompt import render_extract_prompt
 from climb.search.infra.careers_page.text import page_links, page_text
+from evals.extract_jobs_from_page.cases import CASES, EVIL, PageCase
 
 PROMPT_NAME: Final = "extract_jobs_from_page"
 PROVIDER: Final = "openai"

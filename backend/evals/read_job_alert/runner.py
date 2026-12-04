@@ -26,7 +26,6 @@ from typing import Any, Final
 import yaml
 
 import climb.prompts as climb_prompts
-from evals.mail_alerts.runner import FIXTURES, EmailScore, score_email
 from climb.mail.application.alert_prompt import shown_links
 from climb.mail.domain.alert_checks import merge
 from climb.mail.domain.alerts import AlertJob, is_boilerplate
@@ -37,6 +36,7 @@ from climb.mail.workflow.ai_read import PROMPT_NAME, ask_alert_ai
 from climb.platform.llm.infra.calls_repo import LlmCallRecord
 from climb.platform.llm.port import LlmPort
 from climb.platform.llm.prompts import PromptRegistry
+from evals.mail_alerts.runner import FIXTURES, EmailScore, score_email
 
 JOB_RECALL_MIN: Final = 0.95
 COMPANY_FILLED_MIN: Final = 0.95

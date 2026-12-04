@@ -20,7 +20,6 @@ from typing import Any, Final
 from pydantic import BaseModel
 
 import climb.prompts as climb_prompts
-from evals.drafts.cases import SEEDED_FABRICATIONS, DraftCase, build_cases
 from climb.drafts.domain.checks import TechTerms, check_text
 from climb.drafts.domain.facts import drafting_facts, years_of_experience
 from climb.drafts.domain.fallback import (
@@ -46,6 +45,7 @@ from climb.prompts.draft_email.v1.checks import assemble as assemble_email
 from climb.prompts.draft_email.v1.checks import rule_errors as email_rules
 from climb.prompts.draft_referral_message.v1.checks import rule_errors as referral_rules
 from climb.prompts.tailor_resume.v1.checks import choice_of
+from evals.drafts.cases import SEEDED_FABRICATIONS, DraftCase, build_cases
 
 OUTREACH: Final = "outreach_drafts"
 TAILOR: Final = "tailor_resume"
