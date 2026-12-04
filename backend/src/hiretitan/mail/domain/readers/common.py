@@ -30,8 +30,11 @@ CARD_WORDS_MAX: Final = 8
 Assign = Callable[[list[str], Link], tuple[str | None, str | None]]
 
 
-def read_cards(site: str, flat: Flat, alert_date: datetime, assign: Assign) -> list[AlertJob]:
-    """One job per distinct posting link, in the order the email lists them."""
+def read_cards(
+    site: str, flat: Flat, alert_date: datetime, assign: Assign, *, muted_too: bool = False
+) -> list[AlertJob]:
+    """One job per distinct posting link, in the order the email lists them. ``muted_too`` keeps
+    the small-print lines in the card, for a site whose company line is small print."""
     if flat.source != "html":
         return []  # a text part has no layout to rely on; the AI fallback reads it
     job_links = [link for link in flat.links if is_job_link(site, link.href)]
@@ -52,7 +55,7 @@ def read_cards(site: str, flat: Flat, alert_date: datetime, assign: Assign) -> l
         card = [
             line.text
             for line in flat.lines[link.line + 1 : max(end, link.line + 1)][:CARD_LINES_MAX]
-            if not line.muted
+            if muted_too or not line.muted
         ]
         company, location = (_plausible(value) for value in assign(card, link))
         jobs.append(

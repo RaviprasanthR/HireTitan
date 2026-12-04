@@ -17,6 +17,7 @@ type Connection = {
   last_check_started_at: string | null
   last_error: string | null
   window_hours: number
+  accounts?: unknown[]
 }
 
 const base: Connection = {
@@ -305,10 +306,29 @@ describe('GmailSection', () => {
     ['wrong_scope', /more than read-only/i],
     ['state', /took too long|try again/i],
     ['exchange_failed', /could not finish/i],
+    ['same_account', /same gmail account/i],
   ])('reads ?gmail=error&reason=%s', async (reason, text) => {
     renderSection(`/settings?gmail=error&reason=${reason}`)
 
     expect(await screen.findByRole('alert', { name: /gmail result/i })).toHaveTextContent(text)
+  })
+
+  it('US5 AS4 explains the same account even while the job-search account is connected', async () => {
+    connection = {
+      ...base,
+      state: 'connected',
+      address: 'jobseeker@example.invalid',
+      credentials_set: true,
+      accounts: [
+        { role: 'job_search', state: 'connected', address: 'jobseeker@example.invalid' },
+        { role: 'linkedin', state: 'same_as_job_search', address: null },
+      ],
+    }
+    renderSection('/settings?gmail=error&reason=same_account')
+
+    expect(await screen.findByRole('alert', { name: /gmail result/i })).toHaveTextContent(
+      /same gmail account/i,
+    )
   })
 
   it('an unknown reason is shown plainly, not as raw text from the address', async () => {

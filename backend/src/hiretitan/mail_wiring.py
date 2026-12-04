@@ -25,6 +25,7 @@ from hiretitan.mail.application.ports import (
     GoogleAuth,
     MailboxProfile,
     MailReader,
+    MailRole,
     NotACandidateError,
     ReadEmail,
     ReadingChangedSinceError,
@@ -58,7 +59,12 @@ from hiretitan.platform.config.settings import Settings
 from hiretitan.platform.runtime.domain.run_state import RunStatus
 from hiretitan.platform.runtime.infra.runs_repo import Run, RunsRepo
 from hiretitan.platform.runtime.runner import Notify
-from hiretitan.search.api.runs import MailPipelineOut, MailRunOut, MailUnreadableOut
+from hiretitan.search.api.runs import (
+    MailAccountOut,
+    MailPipelineOut,
+    MailRunOut,
+    MailUnreadableOut,
+)
 from hiretitan.search.application.alerts import AlertPosting, store_alert_postings
 from hiretitan.search.application.applications import (
     ApplicationInput,
@@ -107,18 +113,42 @@ def build_reader(
         if settings.fake_gmail_dir is None:
             raise ValueError("HIRETITAN_MAIL=fake needs HIRETITAN_FAKE_GMAIL_DIR.")
         return FakeGmail(settings.fake_gmail_dir)
+    return _gmail_client(settings, sessions, publish, "job_search")
+
+
+def _gmail_client(
+    settings: Settings,
+    sessions: async_sessionmaker[AsyncSession],
+    publish: Publish,
+    role: MailRole,
+) -> GmailClient:
     store = SqlMailStore(sessions)
 
     async def access_ended(message: str) -> None:
-        await store.set_state("needs_reconnect", message[:300])
+        await store.set_state("needs_reconnect", message[:300], role)
         try:
             await publish("mail.connection_changed", {"state": "needs_reconnect"})
         except Exception:  # an event only refreshes the page
             return
 
     return GmailClient(
-        auth=GoogleOAuth(), secrets=_secrets_file(settings), on_access_ended=access_ended
+        auth=GoogleOAuth(),
+        secrets=_secrets_file(settings),
+        on_access_ended=access_ended,
+        role=role,
     )
+
+
+def build_linkedin_reader(
+    settings: Settings,
+    sessions: async_sessionmaker[AsyncSession],
+    publish: Publish,
+) -> MailReader | None:
+    """The LinkedIn account's mailbox: the e2e stack's second scripted folder, if it has one."""
+    if settings.mail == "fake":
+        folder = settings.fake_linkedin_gmail_dir
+        return None if folder is None else FakeGmail(folder)
+    return _gmail_client(settings, sessions, publish, "linkedin")
 
 
 def build_check_deps(
@@ -135,6 +165,7 @@ def build_check_deps(
     return CheckDeps(
         sessions=sessions,
         reader=build_reader(settings, sessions, publish),
+        linkedin_reader=build_linkedin_reader(settings, sessions, publish),
         sink=SqlAlertSink(sessions, synonyms, tech_names, SqlAcceptanceSink()),
         runs=SqlCheckRuns(sessions, enqueue),
         clock=clock,
@@ -249,7 +280,7 @@ class SqlAlertSink:
     ) -> SinkCounts:
         async with self._sessions() as session:
             run = await SearchRunsRepo(session).get(search_run_id)
-            if run is None or await ConnectionRepo(session).get_for_share() is None:
+            if run is None or await ConnectionRepo(session).get_for_share() is None:  # any account
                 # Delete all my data or Disconnect happened while this check was running: nothing
                 # may be written back (the read-email records, the jobs) after the person said no
                 raise CheckAbandonedError
@@ -516,10 +547,11 @@ class SqlCheckRuns:
 
     async def start(self, *, trigger: str, now: datetime, reread: bool = False) -> StartedCheck:
         async with self._sessions() as session:
-            connection = await ConnectionRepo(session).get()
-            if connection is None:
+            links = ConnectionRepo(session)
+            found = [c for c in (await links.get(), await links.get("linkedin")) if c]
+            if not found:
                 raise CheckNotReadyError("not_connected")
-            if connection.state != "connected":
+            if not any(c.state == "connected" for c in found):  # one working account is enough
                 raise CheckNotReadyError("needs_reconnect")
             approved = await RuleSetsRepo(session).approved()
             if approved is None:
@@ -654,4 +686,5 @@ async def mail_run_details(session: AsyncSession, search_run_id: UUID) -> MailRu
         already_in_pipeline=[
             MailPipelineOut(job_id=r.id, title=r.title, company=r.company_name) for r in pipeline
         ],
+        accounts=[MailAccountOut(role=a["role"], ended=a["ended"]) for a in check.accounts],
     )

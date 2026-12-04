@@ -1,0 +1,17 @@
+From: LinkedIn Job Alerts <jobalerts-noreply@linkedin.com>
+To: Synthetic Person <person@example.invalid>
+Subject: Your job alert for backend developer
+Date: Tue, 17 Nov 2026 08:00:00 +0530
+Message-ID: <digest01@example.invalid>
+X-LinkedIn-Class: SAVEDSEARCH
+X-LinkedIn-Template: email_job_alert_digest_01
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><div style="display:none;max-height:0">New jobs for backend developer</div>
+<table><tr><td>
+<a href="https://www.linkedin.com/comm/jobs/search?keywords=backend&trackingId=abc">Your job alert for backend developer in Chennai</a>
+<table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000001/?trackingId=t3900000001&refId=r">Senior Backend Engineer</a><p style="color:#6a6a6a;font-size:12px">Northwind Labs · Chennai, Tamil Nadu, India (Hybrid)</p><p style="color:#6a6a6a;font-size:12px">Actively recruiting</p></td></tr></table>
+<table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000002/?trackingId=t3900000002&refId=r">Platform Engineer - Payments</a><p style="color:#6a6a6a;font-size:12px">Contoso Systems · Bengaluru, Karnataka, India</p><p style="color:#6a6a6a;font-size:12px">Actively recruiting</p></td></tr></table>
+<table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000003/?trackingId=t3900000003&refId=r">Python Developer</a><p style="color:#6a6a6a;font-size:12px">Fabrikam Works · India (Remote)</p><p style="color:#6a6a6a;font-size:12px">Actively recruiting</p></td></tr></table>
+<p>This email was intended for Synthetic Person (Backend Developer).</p><p>You are receiving job alert emails.</p><p><a href="https://www.linkedin.com/comm/psettings/email">Unsubscribe</a> · <a href="https://www.linkedin.com/help/linkedin">Help</a></p><p>© 2026 Example Network, 1 Example Way, Example City. Synthetic fixture.</p></td></tr></table></body></html>

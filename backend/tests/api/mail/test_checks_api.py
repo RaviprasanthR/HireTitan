@@ -139,6 +139,7 @@ async def test_FR021_post_check_202(env: Env) -> None:
         "ended": None,
         "unreadable": [],
         "already_in_pipeline": [],
+        "accounts": [],
     }
 
 

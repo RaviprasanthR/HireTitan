@@ -204,11 +204,20 @@ export function RunSummaryPage() {
         </p>
       )}
       {mail?.ended === 'access_ended' && (
-        <p className="text-sm">
-          <Link to="/settings/gmail" className="text-link underline">
-            Open Settings to connect Gmail again
-          </Link>
-        </p>
+        <div className="space-y-1 text-sm">
+          {(mail.accounts ?? [])
+            .filter((account) => account.ended === 'access_ended')
+            .map((account) => (
+              <p key={account.role} className="text-warning">
+                {`${account.role === 'linkedin' ? 'LinkedIn' : 'Job-search'} account: Gmail access has ended.`}
+              </p>
+            ))}
+          <p>
+            <Link to="/settings/gmail" className="text-link underline">
+              Open Settings to connect Gmail again
+            </Link>
+          </p>
+        </div>
       )}
 
       {(data.ai_note || data.stop_message) && (

@@ -155,7 +155,7 @@ class _Flattener(HTMLParser):
         self._tags += 1
         if self._tags > MAX_TAGS or len(self._stack) >= MAX_DEPTH:
             raise UnreadableMessageError("The email's layout is too deep or too large to read.")
-        if tag in _SELF_CLOSING and any(entry[0] == tag for entry in self._stack):
+        if tag in _SELF_CLOSING and self._open_in_this_table(tag):
             self._close(tag)
         values = {name: (value or "") for name, value in attrs}
         style = values.get("style", "")
@@ -198,6 +198,16 @@ class _Flattener(HTMLParser):
             self._line_muted = False
         if self._anchor is not None:
             self._anchor_pieces.append(data)
+
+    def _open_in_this_table(self, tag: str) -> bool:
+        """Is ``tag`` still open, looking back no further than the nearest table? A nested table's
+        cells never close the cells around it (005 R10: a link around a table ended too early)."""
+        for entry in reversed(self._stack):
+            if entry[0] == tag:
+                return True
+            if entry[0] == "table":
+                return False
+        return False
 
     def _close(self, tag: str) -> None:
         index = next(

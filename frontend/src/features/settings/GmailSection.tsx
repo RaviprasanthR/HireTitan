@@ -1,18 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertDialog } from 'radix-ui'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ApiError, apiFetch } from '@/api/client'
+import { apiFetch } from '@/api/client'
 import type { components } from '@/api/schema'
 import { Button } from '@/components/ui/button'
 import { formatDate, useStartMailCheck } from '../explore/api'
 import { type GmailStep, type StepId, type StepState, gmailSteps } from './gmailSteps'
+import { ConnectButton, CONNECTION_KEY, Disconnect, GMAIL_GUIDE, messageOf } from './gmailActions'
+import { MailAccounts } from './MailAccounts'
 import { MailSenders } from './MailSenders'
 
 type Connection = components['schemas']['ConnectionModel']
-
-const GMAIL_GUIDE = 'https://github.com/RaviprasanthR/HireTitan/blob/master/docs/gmail-setup.md'
-const CONNECTION_KEY = ['mail', 'connection'] as const
 
 const REASONS: Record<string, string> = {
   denied: 'You did not allow access in Google, so nothing was connected.',
@@ -21,17 +19,18 @@ const REASONS: Record<string, string> = {
   state: 'The sign-in took too long or did not start here. Please try again.',
   exchange_failed:
     'HireTitan could not finish connecting. Check the client ID and secret, then try again.',
+  same_account:
+    'That is the same Gmail account as your job-search account, so nothing changed. Pick a different one.',
 }
 const UNKNOWN_REASON = 'Connecting did not work. Please try again.'
 
 const FIELD = 'w-full rounded-md border border-muted-foreground bg-background px-3 py-2 text-sm'
 
-function messageOf(error: unknown): string {
-  return error instanceof ApiError ? error.detail : 'Something went wrong. Please try again.'
-}
-
 /** What Google's redirect left in the address: `?gmail=connected` or `?gmail=error&reason=…`. */
-function Result({ state }: { state: Connection['state'] | undefined }) {
+function Result({ data }: { data: Connection | undefined }) {
+  const state = data?.state
+  // a failed LinkedIn sign-in leaves the job-search account connected: its own state counts too
+  const linkedinOff = data?.accounts?.some((a) => a.role === 'linkedin' && a.state !== 'connected')
   const [params] = useSearchParams()
   const outcome = params.get('gmail')
   // a stale address (after a reload, Back, or a later Disconnect) must not contradict the page
@@ -42,7 +41,7 @@ function Result({ state }: { state: Connection['state'] | undefined }) {
       </p>
     )
   }
-  if (outcome === 'error' && state !== 'connected') {
+  if (outcome === 'error' && (state !== 'connected' || linkedinOff)) {
     const reason = params.get('reason') ?? ''
     // only known reasons are shown; anything else in the address is never echoed back
     const text = Object.hasOwn(REASONS, reason) ? REASONS[reason] : UNKNOWN_REASON
@@ -259,110 +258,6 @@ function Credentials({
   )
 }
 
-function Disconnect({ onDone }: { onDone: (revoked: boolean) => void }) {
-  const queryClient = useQueryClient()
-  const [open, setOpen] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const disconnect = useMutation({
-    mutationFn: () => apiFetch<{ revoked: boolean }>('/mail/connection', { method: 'DELETE' }),
-    onSuccess: async (result) => {
-      onDone(result?.revoked !== false)
-      setOpen(false)
-      await queryClient.invalidateQueries({ queryKey: CONNECTION_KEY })
-    },
-    onError: (e) => setError(messageOf(e)),
-  })
-
-  return (
-    <AlertDialog.Root
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next)
-        setError(null)
-      }}
-    >
-      <AlertDialog.Trigger asChild>
-        <Button type="button" variant="outline">
-          Disconnect
-        </Button>
-      </AlertDialog.Trigger>
-      <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 bg-black/60" />
-        <AlertDialog.Content className="fixed top-1/2 left-1/2 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-lg bg-surface p-6">
-          <AlertDialog.Title className="text-lg font-semibold">Disconnect Gmail?</AlertDialog.Title>
-          <AlertDialog.Description className="text-sm text-muted-small">
-            HireTitan hands its access back to Google and forgets which emails it has read. Jobs it
-            already found stay in Explore.
-          </AlertDialog.Description>
-          {error && (
-            <p role="alert" className="text-sm text-danger">
-              {error}
-            </p>
-          )}
-          <div className="flex gap-3">
-            <Button
-              type="button"
-              variant="danger"
-              disabled={disconnect.isPending}
-              onClick={(event) => {
-                event.preventDefault() // stay open until the server answers
-                disconnect.mutate()
-              }}
-            >
-              Disconnect Gmail
-            </Button>
-            <AlertDialog.Cancel asChild>
-              <Button type="button" variant="cancel">
-                Cancel
-              </Button>
-            </AlertDialog.Cancel>
-          </div>
-        </AlertDialog.Content>
-      </AlertDialog.Portal>
-    </AlertDialog.Root>
-  )
-}
-
-const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
-
-function safeSignInAddress(url: URL): boolean {
-  return url.protocol === 'https:' || (url.protocol === 'http:' && LOOPBACK.has(url.hostname))
-}
-
-function ConnectButton({ label }: { label: string }) {
-  const [error, setError] = useState<string | null>(null)
-  const connect = useMutation({
-    mutationFn: () => apiFetch<{ authorize_url: string }>('/mail/connect', { method: 'POST' }),
-    onSuccess: (started) => {
-      // only ever navigate to a secure web address, whatever the server answered; plain http only
-      // to this computer (the scripted Google of the demo and e2e stack answers there)
-      if (!safeSignInAddress(new URL(started.authorize_url, window.location.origin)))
-        return setError('Google sign-in could not be started. Please try again.')
-      window.location.assign(started.authorize_url)
-    },
-    onError: (e) => setError(messageOf(e)),
-  })
-  return (
-    <div className="space-y-2">
-      <Button
-        type="button"
-        disabled={connect.isPending}
-        onClick={() => {
-          setError(null)
-          connect.mutate()
-        }}
-      >
-        {label}
-      </Button>
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
-
 function formatTime(value: string): string {
   return new Date(value).toLocaleTimeString('en-GB', {
     hour: '2-digit',
@@ -569,7 +464,7 @@ export function GmailSection() {
           .
         </p>
       </header>
-      <Result state={data?.state} />
+      <Result data={data} />
       {revokeFailed && data?.state === 'not_connected' && (
         <p role="alert" aria-label="Disconnect result" className="text-sm text-danger">
           Gmail is disconnected here, but Google could not be reached to take the access back.
@@ -611,6 +506,9 @@ export function GmailSection() {
             )
           })}
         </ol>
+      )}
+      {data?.accounts && (data.credentials_set || data.credentials_from_environment) && (
+        <MailAccounts accounts={data.accounts} />
       )}
     </section>
   )

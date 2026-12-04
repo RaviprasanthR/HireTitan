@@ -23,6 +23,7 @@ from hiretitan.mail.application.ports import (
     GoogleAuth,
     MailAccessEndedError,
     MailMessageNotFoundError,
+    MailRole,
     MailUnavailableError,
     MessagePage,
     RawMessage,
@@ -93,7 +94,9 @@ class GmailClient:
         secrets: SecretsStore,
         on_access_ended: Callable[[str], Awaitable[None]],
         sleep: Sleep = asyncio.sleep,
+        role: MailRole = "job_search",
     ) -> None:
+        self._role = role
         self._auth = auth
         self._secrets = secrets
         self._on_access_ended = on_access_ended
@@ -109,7 +112,7 @@ class GmailClient:
         if self._access_token is not None and not fresh:
             return self._access_token
         try:
-            known = await asyncio.to_thread(self._secrets.read)
+            known = await asyncio.to_thread(self._secrets.read, self._role)
         except SecretsFileError:
             raise await self._end_access() from None
         if not (known.client_id and known.client_secret and known.refresh_token):

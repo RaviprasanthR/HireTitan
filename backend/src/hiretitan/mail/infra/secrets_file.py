@@ -26,6 +26,7 @@ from typing import Any, Final
 from hiretitan.mail.application.ports import (
     CredentialsFromEnvironmentError,
     GoogleSecrets,
+    MailRole,
     SecretsFileError,
 )
 from hiretitan.platform.security.logging import register_secret
@@ -37,6 +38,11 @@ ENV_CLIENT_SECRET: Final = "GOOGLE_OAUTH_CLIENT_SECRET"  # noqa: S105  (a variab
 LOCK_WAIT_SECONDS: Final = 5.0
 LOCK_STALE_SECONDS: Final = 15.0
 
+# the job-search key is the one older installs already have, so they need no change (R6)
+TOKEN_KEY: Final[dict[str, str]] = {
+    "job_search": "refresh_token",
+    "linkedin": "linkedin_refresh_token",
+}
 _log = logging.getLogger(__name__)
 _WARNED: set[str] = set()
 _THREAD_LOCKS: dict[str, threading.RLock] = {}
@@ -135,14 +141,14 @@ class SecretsFile:
             raise SecretsFileError("The Google secrets file is damaged.")
         return data
 
-    def read(self) -> GoogleSecrets:
+    def read(self, role: MailRole = "job_search") -> GoogleSecrets:
         data = self._load()
         client_id = _text(data.get("client_id"))
         client_secret = _text(data.get("client_secret"))
         if self.credentials_from_environment:
             client_id = self._environ[ENV_CLIENT_ID].strip()
             client_secret = self._environ[ENV_CLIENT_SECRET].strip()
-        refresh = _text(data.get("refresh_token"))
+        refresh = _text(data.get(TOKEN_KEY[role]))
         register_secret(client_secret, refresh)  # whoever reads them keeps them out of its logs
         return GoogleSecrets(client_id, client_secret, refresh)
 
@@ -156,21 +162,22 @@ class SecretsFile:
         with self._locked():
             data = self._load()
             if _text(data.get("client_id")) != client_id:
-                data.pop("refresh_token", None)  # a token belongs to the client that issued it
+                for key in TOKEN_KEY.values():  # a token belongs to the client that issued it
+                    data.pop(key, None)
             data.update(client_id=client_id, client_secret=client_secret)
             self._write(data)
 
-    def save_refresh_token(self, token: str) -> None:
+    def save_refresh_token(self, token: str, role: MailRole = "job_search") -> None:
         register_secret(token)
         with self._locked():
             data = self._load()
-            data["refresh_token"] = token
+            data[TOKEN_KEY[role]] = token
             self._write(data)
 
-    def clear_token(self) -> None:
+    def clear_token(self, role: MailRole = "job_search") -> None:
         with self._locked():
             data = self._load()
-            data.pop("refresh_token", None)
+            data.pop(TOKEN_KEY[role], None)
             self._write(data)
 
     def clear_all(self) -> None:

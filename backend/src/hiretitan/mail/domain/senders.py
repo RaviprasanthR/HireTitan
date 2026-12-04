@@ -140,6 +140,7 @@ def build_query(
     now: datetime,
     domains: Sequence[str] = (),
     window: timedelta = WINDOW,
+    not_before: datetime | None = None,
 ) -> str:
     """The Gmail search: ``from:(a OR b OR site.com) after:<epoch>`` and nothing else (FR-009).
 
@@ -156,6 +157,8 @@ def build_query(
         raise SenderError("There is no sender to look for.")
     # a check always reads 24 hours (FR-011); only the layout tool looks further back
     since = window_start(now) + WINDOW - window
+    if not_before is not None:  # an account connected recently: nothing from before it (005 R6)
+        since = max(since, not_before)
     return f"from:({' OR '.join(parts)}) after:{int(since.timestamp())}"
 
 

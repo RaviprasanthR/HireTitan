@@ -41,7 +41,7 @@ class Secrets:
     def __init__(self, refresh_token: str | None = "1//the-refresh-token") -> None:
         self._refresh = refresh_token
 
-    def read(self) -> GoogleSecrets:
+    def read(self, role: str = "job_search") -> GoogleSecrets:
         return GoogleSecrets("client-id-1234567890", "client-secret-1234567890", self._refresh)
 
 

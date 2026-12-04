@@ -118,6 +118,22 @@ async def test_US1_AS1_not_connected_state(env: Env) -> None:
         "last_check_started_at": None,
         "last_error": None,
         "window_hours": 24,
+        "accounts": [
+            {
+                "role": "job_search",
+                "state": "not_connected",
+                "address": None,
+                "connected_at": None,
+                "last_error": None,
+            },
+            {
+                "role": "linkedin",
+                "state": "same_as_job_search",
+                "address": None,
+                "connected_at": None,
+                "last_error": None,
+            },
+        ],
     }
 
 

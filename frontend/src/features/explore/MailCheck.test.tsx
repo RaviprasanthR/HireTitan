@@ -444,6 +444,28 @@ describe('RunSummaryPage: mail run', () => {
     )
   })
 
+  it('FR024 names the account that failed when the other was read', async () => {
+    renderSummary(
+      mailRun(
+        {
+          outcome: 'failed',
+          stop_message: 'Gmail access has ended.',
+          finished_at: '2026-11-18T09:02:00Z',
+        },
+        {
+          ended: 'access_ended',
+          accounts: [
+            { role: 'job_search', ended: 'finished' },
+            { role: 'linkedin', ended: 'access_ended' },
+          ],
+        },
+      ),
+    )
+
+    expect(await screen.findByText(/LinkedIn account: Gmail access has ended/i)).toBeInTheDocument()
+    expect(screen.queryByText(/job-search account: Gmail access has ended/i)).not.toBeInTheDocument()
+  })
+
   it('a company search keeps its own summary', async () => {
     renderSummary({
       ...mailRun({

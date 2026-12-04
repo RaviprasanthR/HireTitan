@@ -21,6 +21,7 @@ import logging
 import traceback
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from functools import partial
 from pathlib import Path
 from typing import Any, Final, TypedDict
@@ -92,6 +93,10 @@ class CheckDeps:
     publish: Publish | None = None
     # told when Gmail refuses the saved access (the connection is then marked "reconnect")
     on_access_ended: Callable[[str], Awaitable[None]] | None = None
+    # 005: the LinkedIn Gmail account, when it is a different one (None: LinkedIn mail is read
+    # from the job-search account, as before)
+    linkedin_reader: MailReader | None = None
+    on_linkedin_access_ended: Callable[[str], Awaitable[None]] | None = None
     # reads an email no fixed reader can (FR-013a); None: such an email is only counted
     ai: MailAiDeps | None = None
 
@@ -112,6 +117,19 @@ class _Totals:
     confirmation_senders: frozenset[str] = frozenset()  # addresses of confirmation senders (004)
     connection_senders: frozenset[str] = frozenset()  # addresses that send acceptances (005)
     acceptances: int = 0  # acceptance emails taken so far in this check
+    accounts: list[dict[str, Any]] = field(default_factory=list)  # {role, ended} per account read
+
+
+@dataclass(frozen=True)
+class _Account:
+    """One Gmail account a check reads, with only the senders that belong to it."""
+
+    role: str
+    reader: MailReader
+    site_of: dict[str, str]
+    sites: frozenset[str]
+    not_before: datetime | None
+    on_ended: Callable[[str], Awaitable[None]] | None
 
 
 class _Nothing(Exception):
@@ -329,28 +347,33 @@ async def _flush(deps: CheckDeps, state: _Totals, search_run_id: UUID, check_id:
     )
 
 
-async def _list_ids(deps: CheckDeps, query: str, totals: _Totals) -> list[str]:
+async def _list_ids(reader: MailReader, query: str, totals: _Totals) -> list[str]:
     """The ids to look at: at most 200, in order, each once (a page can repeat an id when mail
     arrives meanwhile), and never more than a few pages (a broken answer cannot loop forever)."""
     ids: list[str] = []
     token: str | None = None
     for _page in range(PAGES_MAX):
-        page = await deps.reader.list_ids(query, page_token=token, max_results=LIST_PAGE)
+        page = await reader.list_ids(query, page_token=token, max_results=LIST_PAGE)
         ids = list(dict.fromkeys([*ids, *page.ids]))
         token = page.next_page_token
         if token is None or len(ids) >= MESSAGES_MAX:
             break
-    totals.more_remaining = token is not None or len(ids) > MESSAGES_MAX
+    totals.more_remaining |= token is not None or len(ids) > MESSAGES_MAX
     return ids[:MESSAGES_MAX]
 
 
 async def _read_one(
-    deps: CheckDeps, totals: _Totals, message_id: str, site_of: dict[str, str], now: Any
+    deps: CheckDeps,
+    reader: MailReader,
+    totals: _Totals,
+    message_id: str,
+    site_of: dict[str, str],
+    now: Any,
 ) -> None:
     """Fetch and read one email. Only Gmail refusing or not answering stops the check; anything
     that goes wrong with this one email only makes it "could not be read"."""
     try:
-        raw = await deps.reader.get_raw(message_id)
+        raw = await reader.get_raw(message_id)
     except MailMessageNotFoundError:
         totals.unreadable += 1  # deleted since it was listed
         return
@@ -421,6 +444,7 @@ async def _finish(
             more_remaining=totals.more_remaining,
             acceptances=totals.acceptances,
             ended=ended,
+            accounts=totals.accounts,
         )
         await session.commit()
     await deps.runs.finish(search_run_id, outcome=outcome, message=message, now=deps.clock.now())
@@ -444,38 +468,31 @@ async def run_check(deps: CheckDeps, state: CheckState) -> CheckState:
     try:
         async with deps.sessions() as session:
             senders = [s for s in await SendersRepo(session).list_all() if s.enabled]
-            site_of = {s.address: s.site for s in senders}
             totals.confirmation_senders = frozenset(
                 s.address for s in senders if s.purpose == "application_update"
             )
             totals.connection_senders = frozenset(
                 s.address for s in senders if s.purpose == "connection_update"
             )
-            totals.sites = frozenset(s.site for s in senders if s.built_in)
-            await ConnectionRepo(session).mark_check_started(now)
+            links = ConnectionRepo(session)
+            job_row, linkedin_row = await links.get(), await links.get("linkedin")
+            await links.mark_check_started(now)
             await session.commit()
-        if not site_of:
+        if job_row is None and linkedin_row is None:
+            raise CheckAbandonedError  # Disconnect or Delete all came first
+        accounts = _accounts(deps, senders, job_row, linkedin_row)
+        if not accounts:
             raise _Nothing
-        query = build_query(sorted(site_of), now, domains_of(totals.sites))
-        ids = await _list_ids(deps, query, totals)
-        totals.listed = len(ids)
-        async with deps.sessions() as session:
-            done = await ReadMessagesRepo(session).already_read(ids)
-        totals.skipped = len(done)
-        wanted = [i for i in ids if i not in done]
-
-        for number, message_id in enumerate(wanted):
-            if number % BATCH_SIZE == 0:  # a new batch: store the last one, then look for Stop
-                await _flush(deps, totals, search_run_id, check_id)
-                if await deps.runs.stop_requested(search_run_id):
-                    ended, outcome = "stopped", "stopped_by_user"
-                    totals.more_remaining = True
-                    break
-            await _read_one(deps, totals, message_id, site_of, now)
-        else:
-            await _flush(deps, totals, search_run_id, check_id)
-            if await deps.runs.stop_requested(search_run_id):  # Stop during the last batch
+        for account in accounts:
+            result = await _read_account(deps, totals, account, search_run_id, check_id, now)
+            totals.accounts.append({"role": account.role, "ended": result})
+            if result == "stopped":
                 ended, outcome = "stopped", "stopped_by_user"
+                break
+        else:
+            failed = next((a["ended"] for a in totals.accounts if a["ended"] != "finished"), None)
+            if failed is not None:
+                ended, outcome, message = failed, "failed", _FAILURES[failed]
     except _Nothing:
         pass
     except CheckAbandonedError:
@@ -483,20 +500,6 @@ async def run_check(deps: CheckDeps, state: CheckState) -> CheckState:
         ended, outcome, message = "stopped", "stopped_by_user", None
         totals.emails = []
         totals.read = totals.unreadable = 0
-    except MailAccessEndedError as error:
-        ended, outcome, message = "access_ended", "failed", "Gmail access has ended."
-        _log.warning("A mail check ended: Gmail access has ended.")
-        if deps.on_access_ended is not None:
-            await deps.on_access_ended(str(error))
-    except MailUnavailableError:
-        ended, outcome, message = "gmail_unavailable", "failed", "Gmail did not answer."
-        _log.warning("A mail check ended: Gmail did not answer.")
-    except Exception as error:
-        # whatever else went wrong: the check ends as failed (never left "running", never retried
-        # into the same failure) and the next one can start
-        _log.error("A mail check failed (%s).", _where(error))
-        ended, outcome, message = "failed", "failed", ERROR_MESSAGE
-
     try:
         await _flush(deps, totals, search_run_id, check_id)
     except Exception as error:
@@ -504,6 +507,97 @@ async def run_check(deps: CheckDeps, state: CheckState) -> CheckState:
         ended, outcome, message = "failed", "failed", ERROR_MESSAGE
     await _finish(deps, totals, search_run_id, check_id, ended, outcome, message)
     return {}
+
+
+_FAILURES: Final = {
+    "access_ended": "Gmail access has ended.",
+    "gmail_unavailable": "Gmail did not answer.",
+    "failed": ERROR_MESSAGE,
+}
+
+
+def _accounts(deps: CheckDeps, senders: list[Any], job: Any, linkedin: Any) -> list[_Account]:
+    """The accounts this check reads. A LinkedIn account of its own takes the LinkedIn senders
+    away from the job-search account, and is read only while it works and only for mail from after
+    it was connected (FR-023, FR-024, R6)."""
+    own = linkedin is not None
+    wanted: list[tuple[str, MailReader, list[Any], Any, Any]] = []
+    if job is not None and job.state == "connected":
+        mine = [s for s in senders if not (own and s.site == "linkedin")]
+        wanted.append(("job_search", deps.reader, mine, None, deps.on_access_ended))
+    if own and linkedin.state == "connected" and deps.linkedin_reader is not None:
+        theirs = [s for s in senders if s.site == "linkedin"]
+        wanted.append(
+            (
+                "linkedin",
+                deps.linkedin_reader,
+                theirs,
+                linkedin.connected_at,
+                deps.on_linkedin_access_ended,
+            )
+        )
+    return [
+        _Account(
+            role,
+            reader,
+            {s.address: s.site for s in chosen},
+            frozenset(s.site for s in chosen if s.built_in),
+            not_before,
+            on_ended,
+        )
+        for role, reader, chosen, not_before, on_ended in wanted
+        if chosen
+    ]
+
+
+async def _read_account(
+    deps: CheckDeps,
+    totals: _Totals,
+    account: _Account,
+    search_run_id: UUID,
+    check_id: UUID,
+    now: Any,
+) -> str:
+    """One account's mail: how it ended. Only Gmail refusing or not answering stops it, and only
+    this account (FR-024); Disconnect or Delete all (CheckAbandonedError) stops the whole check."""
+    totals.sites = account.sites
+    try:
+        query = build_query(
+            sorted(account.site_of), now, domains_of(account.sites), not_before=account.not_before
+        )
+        ids = await _list_ids(account.reader, query, totals)
+        totals.listed += len(ids)
+        async with deps.sessions() as session:
+            done = await ReadMessagesRepo(session).already_read(ids)
+        totals.skipped += len(done)
+        wanted = [i for i in ids if i not in done]
+
+        for number, message_id in enumerate(wanted):
+            if number % BATCH_SIZE == 0:  # a new batch: store the last one, then look for Stop
+                await _flush(deps, totals, search_run_id, check_id)
+                if await deps.runs.stop_requested(search_run_id):
+                    totals.more_remaining = True
+                    return "stopped"
+            await _read_one(deps, account.reader, totals, message_id, account.site_of, now)
+        await _flush(deps, totals, search_run_id, check_id)
+        if await deps.runs.stop_requested(search_run_id):  # Stop during the last batch
+            return "stopped"
+        return "finished"
+    except MailAccessEndedError as error:
+        _log.warning("A mail check ended for one account: Gmail access has ended.")
+        if account.on_ended is not None:
+            await account.on_ended(str(error))
+        return "access_ended"
+    except MailUnavailableError:
+        _log.warning("A mail check ended for one account: Gmail did not answer.")
+        return "gmail_unavailable"
+    except CheckAbandonedError:
+        raise
+    except Exception as error:
+        # whatever else went wrong: this account's check ends as failed (never retried into the
+        # same failure) and the next one can start
+        _log.error("A mail check failed (%s).", _where(error))
+        return "failed"
 
 
 def mail_check_workflow(deps: CheckDeps) -> WorkflowDef:

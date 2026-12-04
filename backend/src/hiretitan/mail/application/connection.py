@@ -23,6 +23,7 @@ from hiretitan.mail.application.ports import (
     GoogleSecrets,
     MailAccessEndedError,
     MailboxProfile,
+    MailRole,
     MailStore,
     MailUnavailableError,
     SecretsFileError,
@@ -36,9 +37,18 @@ _log = logging.getLogger(__name__)
 WINDOW_HOURS: Final = 24
 MAX_QUERY_VALUE: Final = 2048  # a longer code or state is not Google's
 ConnectionState = Literal["not_connected", "connected", "needs_reconnect"]
-Outcome = Literal["connected", "denied", "wrong_scope", "state", "exchange_failed"]
+# a LinkedIn account with no connection of its own reads from the job-search account (FR-021)
+AccountState = Literal["not_connected", "connected", "needs_reconnect", "same_as_job_search"]
+Outcome = Literal["connected", "denied", "wrong_scope", "state", "exchange_failed", "same_account"]
 Publish = Callable[[str, dict[str, Any]], Awaitable[None]]
 StopCheck = Callable[[], Awaitable[None]]
+
+
+ROLES: Final[tuple[MailRole, ...]] = ("job_search", "linkedin")
+
+
+def _state_of(state: str) -> ConnectionState:
+    return "connected" if state == "connected" else "needs_reconnect"
 
 
 class NoCredentialsError(Exception):
@@ -46,7 +56,20 @@ class NoCredentialsError(Exception):
 
 
 @dataclass(frozen=True, slots=True)
+class AccountView:
+    """One Gmail account as Settings shows it (005 FR-021)."""
+
+    role: MailRole
+    state: AccountState
+    address: str | None
+    connected_at: datetime | None
+    last_error: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class ConnectionView:
+    """The top-level fields are the job-search account's, as before; ``accounts`` lists both."""
+
     state: ConnectionState
     address: str | None
     credentials_set: bool
@@ -55,6 +78,7 @@ class ConnectionView:
     last_check_started_at: datetime | None
     last_error: str | None
     window_hours: int = WINDOW_HOURS
+    accounts: tuple[AccountView, ...] = ()
 
 
 class ConnectionService:
@@ -82,8 +106,8 @@ class ConnectionService:
         self._publish = publish
         self._changing = asyncio.Lock()
 
-    async def _read(self) -> GoogleSecrets:
-        return await asyncio.to_thread(self._secrets.read)
+    async def _read(self, role: MailRole = "job_search") -> GoogleSecrets:
+        return await asyncio.to_thread(self._secrets.read, role)
 
     async def view(self) -> ConnectionView:
         problem: str | None = None
@@ -94,19 +118,44 @@ class ConnectionService:
         except SecretsFileError:
             problem = "The Google secrets file cannot be read."
         row = await self._store.connection()
+        linkedin = await self._store.connection("linkedin")
         from_env = self._secrets.credentials_from_environment
+        accounts = (
+            AccountView(
+                "job_search",
+                "not_connected" if row is None else _state_of(row.state),
+                None if row is None else row.address,
+                None if row is None else row.connected_at,
+                None if row is None else row.last_error,
+            ),
+            AccountView(
+                "linkedin",
+                "same_as_job_search" if linkedin is None else _state_of(linkedin.state),
+                None if linkedin is None else linkedin.address,
+                None if linkedin is None else linkedin.connected_at,
+                None if linkedin is None else linkedin.last_error,
+            ),
+        )
         if row is None:
             return ConnectionView(
-                "not_connected", None, credentials_set, from_env, self._redirect_uri, None, problem
+                "not_connected",
+                None,
+                credentials_set,
+                from_env,
+                self._redirect_uri,
+                None,
+                problem,
+                accounts=accounts,
             )
         return ConnectionView(
-            "connected" if row.state == "connected" else "needs_reconnect",
+            _state_of(row.state),
             row.address,
             credentials_set,
             from_env,
             self._redirect_uri,
             row.last_check_started_at,
             row.last_error or problem,
+            accounts=accounts,
         )
 
     async def save_credentials(self, client_id: str, client_secret: str) -> None:
@@ -114,23 +163,24 @@ class ConnectionService:
         ``SecretsFileError`` when the file cannot be used. A token belongs to the client that
         issued it, so a different client id hands the old token back and asks to reconnect."""
         async with self._changing:
-            before = await self._read()
+            before = {role: await self._read(role) for role in ROLES}
             await asyncio.to_thread(self._secrets.save_credentials, client_id, client_secret)
-            if before.client_id and before.client_id != client_id.strip() and before.refresh_token:
-                await self._revoke_quietly(before.refresh_token)
-                if await self._store.connection() is not None:
-                    await self._store.set_state(
-                        "needs_reconnect", "Connect again with the new Google client."
-                    )
-                    await self._publish_quietly("needs_reconnect")
+            for role, known in before.items():
+                if known.client_id and known.client_id != client_id.strip() and known.refresh_token:
+                    await self._revoke_quietly(known.refresh_token)
+                    if await self._store.connection(role) is not None:
+                        await self._store.set_state(
+                            "needs_reconnect", "Connect again with the new Google client.", role
+                        )
+                        await self._publish_quietly("needs_reconnect")
 
-    async def start_consent(self) -> str:
+    async def start_consent(self, role: MailRole = "job_search") -> str:
         """The Google address the browser goes to. ``NoCredentialsError`` without credentials."""
-        known = await self._read()
+        known = await self._read(role)
         if not known.client_id or not known.client_secret:
             raise NoCredentialsError
         verifier = new_verifier()
-        state = self._consents.start(verifier)
+        state = self._consents.start(verifier, role)
         return self._auth.authorize_url(
             client_id=known.client_id,
             redirect_uri=self._redirect_uri,
@@ -146,15 +196,16 @@ class ConnectionService:
         if (state and len(state) > MAX_QUERY_VALUE) or (code and len(code) > MAX_QUERY_VALUE):
             return "state"
         async with self._changing:
-            verifier = self._consents.take(state)
-            if verifier is None:
+            taken = self._consents.take(state)
+            if taken is None:
                 return "state"
+            verifier, role = taken
             if error is not None or not code:
                 return "denied"
             held: str | None = None
             saved = False
             try:
-                known = await self._read()
+                known = await self._read(role)
                 if not known.client_id or not known.client_secret:
                     return "exchange_failed"
                 grant = await self._auth.exchange_code(
@@ -172,25 +223,34 @@ class ConnectionService:
                     await self._give_back(held)
                     return "exchange_failed"
                 address = await self._profile.address_for(grant.access_token)
-                await asyncio.to_thread(self._secrets.save_refresh_token, grant.refresh_token)
+                if role == "linkedin" and await self._is_job_search_address(address):
+                    # Not revoked: for the same Google user and client, revoking this token can
+                    # end the job-search grant too. It was never saved, so it is simply dropped.
+                    return "same_account"
+                await asyncio.to_thread(self._secrets.save_refresh_token, grant.refresh_token, role)
                 saved = True
-                await self._store.connect(address, self._clock.now())
+                await self._store.connect(address, self._clock.now(), role)
             except (MailAccessEndedError, MailUnavailableError):
-                await self._give_back(held, forget=saved)
+                await self._give_back(held, role, forget=saved)
                 return "exchange_failed"
             except Exception:
                 # a damaged file, a database error: whatever was granted must not stay live
                 # at Google without being kept here
                 _log.exception("Connecting Gmail failed after Google answered.")
-                await self._give_back(held, forget=saved)
+                await self._give_back(held, role, forget=saved)
                 return "exchange_failed"
             if known.refresh_token and known.refresh_token != grant.refresh_token:
                 await self._revoke_quietly(known.refresh_token)  # a reconnect replaces the old one
         await self._publish_quietly("connected")
         return "connected"
 
-    async def disconnect(self) -> bool:
-        """Stop a running check, forget everything kept, hand the access back to Google.
+    async def _is_job_search_address(self, address: str) -> bool:
+        job_search = await self._store.connection("job_search")
+        return job_search is not None and job_search.address.casefold() == address.casefold()
+
+    async def disconnect(self, role: MailRole = "job_search") -> bool:
+        """Stop a running check, forget what is kept for this account, hand its access back to
+        Google. The other account is left alone (FR-025).
 
         Returns whether Google confirmed the revoke (a failed revoke is reported, the local data
         is removed anyway). Jobs stay."""
@@ -199,33 +259,36 @@ class ConnectionService:
             await self._stop_check()
             token: str | None = None
             try:
-                token = (await self._read()).refresh_token
+                token = (await self._read(role)).refresh_token
             except SecretsFileError:
                 _log.warning("The Google secrets file is damaged; removing it.")
             revoked = True
             if token is not None:
                 revoked = await self._revoke_quietly(token)
-            await self._store.erase_all()
+            await self._store.erase(role)
             try:
-                await asyncio.to_thread(self._secrets.clear_token)
+                await asyncio.to_thread(self._secrets.clear_token, role)
             except SecretsFileError:
                 await asyncio.to_thread(self._secrets.clear_all)
         await self._publish_quietly("not_connected")
         return revoked
 
-    async def mark_needs_reconnect(self, error: str) -> None:
-        """Gmail refused the saved access (FR-005): say so on the Settings page."""
-        await self._store.set_state("needs_reconnect", error[:300])
+    async def mark_needs_reconnect(self, error: str, role: MailRole = "job_search") -> None:
+        """Gmail refused the saved access (FR-005, FR-024): say so on the Settings page, for that
+        account only."""
+        await self._store.set_state("needs_reconnect", error[:300], role)
         await self._publish_quietly("needs_reconnect")
 
-    async def _give_back(self, token: str | None, *, forget: bool = False) -> None:
+    async def _give_back(
+        self, token: str | None, role: MailRole = "job_search", *, forget: bool = False
+    ) -> None:
         """Hand a just-granted token back to Google; ``forget`` also drops it from the secrets
         file (only once it was saved there: a failed reconnect keeps an earlier working token)."""
         if token is not None:
             await self._revoke_quietly(token)
         if forget:
             try:
-                await asyncio.to_thread(self._secrets.clear_token)
+                await asyncio.to_thread(self._secrets.clear_token, role)
             except SecretsFileError:
                 _log.warning("The Google secrets file cannot be changed.")
 

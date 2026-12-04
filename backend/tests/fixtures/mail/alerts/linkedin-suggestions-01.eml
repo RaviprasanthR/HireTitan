@@ -1,0 +1,18 @@
+From: LinkedIn Job Alerts <jobs-noreply@linkedin.com>
+To: Synthetic Person <person@example.invalid>
+Subject: Backend roles are hiring
+Date: Tue, 17 Nov 2026 08:00:00 +0530
+Message-ID: <suggest01@example.invalid>
+X-LinkedIn-Class: JOBS-TO-MBR
+X-LinkedIn-Template: email_jobs_facet_suggestions
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><table><tr><td>
+<h1>Jobs that fit your profile</h1><p>Recommended based on your profile.</p>
+<a href="https://www.linkedin.com/comm/jobs/search?keywords=backend">See all jobs</a>
+<table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000011/?trackingId=t3900000011&refId=r"><table><tr><td><img src="https://media.example.invalid/3900000011.png" width="48"></td><td><div>Staff Software Engineer</div><p style="color:#6a6a6a;font-size:12px">Wingtip Toys · Pune, Maharashtra, India</p></td></tr></table></a></td><td><a href="https://www.linkedin.com/comm/jobs/view/3900000012/?trackingId=t3900000012&refId=r"><table><tr><td><img src="https://media.example.invalid/3900000012.png" width="48"></td><td><div>Java Backend Developer</div><p style="color:#6a6a6a;font-size:12px">Tailspin Digital · Chennai, Tamil Nadu, India (On-site)</p></td></tr></table></a></td></tr></table>
+<a href="https://www.linkedin.com/comm/jobs/search?keywords=more">See more jobs</a>
+<table><tr><td><a href="https://www.linkedin.com/comm/jobs/view/3900000013/?trackingId=t3900000013&refId=r"><table><tr><td><img src="https://media.example.invalid/3900000013.png" width="48"></td><td><div>Data Platform Engineer</div><p style="color:#6a6a6a;font-size:12px">Adventure Works · India (Remote)</p></td></tr></table></a></td><td><a href="https://www.linkedin.com/comm/jobs/view/3900000014/?trackingId=t3900000014&refId=r"><table><tr><td><img src="https://media.example.invalid/3900000014.png" width="48"></td><td><div>QA Automation Lead</div><p style="color:#6a6a6a;font-size:12px">Litware Cloud · Hyderabad, Telangana, India (Hybrid)</p></td></tr></table></a></td></tr></table>
+<a href="https://www.linkedin.com/comm/jobs/search?keywords=more">See more jobs</a>
+<p>This email was intended for Synthetic Person.</p><p><a href="https://www.linkedin.com/comm/psettings/email">Unsubscribe</a></p><p>© 2026 Example Network, 1 Example Way, Example City. Synthetic fixture.</p></td></tr></table></body></html>

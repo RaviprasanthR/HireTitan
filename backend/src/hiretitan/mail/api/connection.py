@@ -4,26 +4,50 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from hiretitan.mail.application.connection import (
+    AccountView,
     ConnectionService,
     ConnectionView,
     NoCredentialsError,
 )
-from hiretitan.mail.application.ports import CredentialsFromEnvironmentError, SecretsFileError
+from hiretitan.mail.application.ports import (
+    CredentialsFromEnvironmentError,
+    MailRole,
+    SecretsFileError,
+)
 from hiretitan.platform.web.problems import ProblemError
 
 SETTINGS_PAGE = "/settings"
+RoleQuery = Annotated[MailRole, Query(description="Which Gmail account")]
 
 
 @dataclass(frozen=True)
 class MailApiDeps:
     service: ConnectionService
+
+
+class AccountModel(BaseModel):
+    role: MailRole
+    state: Literal["not_connected", "connected", "needs_reconnect", "same_as_job_search"]
+    address: str | None
+    connected_at: datetime | None
+    last_error: str | None
+
+    @classmethod
+    def of(cls, view: AccountView) -> AccountModel:
+        return cls(
+            role=view.role,
+            state=view.state,
+            address=view.address,
+            connected_at=view.connected_at,
+            last_error=view.last_error,
+        )
 
 
 class ConnectionModel(BaseModel):
@@ -35,6 +59,7 @@ class ConnectionModel(BaseModel):
     last_check_started_at: datetime | None
     last_error: str | None
     window_hours: int
+    accounts: list[AccountModel]  # both Gmail accounts; the fields above are the job-search one
 
     @classmethod
     def of(cls, view: ConnectionView) -> ConnectionModel:
@@ -47,6 +72,7 @@ class ConnectionModel(BaseModel):
             last_check_started_at=view.last_check_started_at,
             last_error=view.last_error,
             window_hours=view.window_hours,
+            accounts=[AccountModel.of(a) for a in view.accounts],
         )
 
 
@@ -95,9 +121,9 @@ def create_connection_router(deps: MailApiDeps) -> APIRouter:
         return ConnectionModel.of(await service.view())
 
     @router.post("/connect")
-    async def connect() -> AuthorizeModel:
+    async def connect(role: RoleQuery = "job_search") -> AuthorizeModel:
         try:
-            return AuthorizeModel(authorize_url=await service.start_consent())
+            return AuthorizeModel(authorize_url=await service.start_consent(role))
         except NoCredentialsError as error:
             raise ProblemError(
                 409, "Save your Google client id and secret first.", reason="no_credentials"
@@ -120,7 +146,7 @@ def create_connection_router(deps: MailApiDeps) -> APIRouter:
         return RedirectResponse(target, status_code=302, headers={"Cache-Control": "no-store"})
 
     @router.delete("/connection")
-    async def disconnect() -> DisconnectModel:
-        return DisconnectModel(revoked=await service.disconnect())
+    async def disconnect(role: RoleQuery = "job_search") -> DisconnectModel:
+        return DisconnectModel(revoked=await service.disconnect(role))
 
     return router

@@ -152,3 +152,97 @@ test('US2_acceptance_email_to_messaged', async ({ page, request }) => {
   await page.goto(`/jobs/${job.id}`)
   await expect(page.getByRole('region', { name: 'Connection requests' })).toContainText('Messaged')
 })
+
+// Quickstart 7 of feature 005 (US5): LinkedIn mail from a second Gmail account. Two fake inboxes:
+// LinkedIn mail is read only from the LinkedIn account's folder, a Naukri alert only from the
+// job-search account's folder; the same mail in the other folder is never looked at.
+const linkedinMessages = `${root}/.e2e/fake_gmail_linkedin/messages`
+const profileFile = `${root}/.e2e/fake_gmail/profile.json`
+const alerts = `${root}/backend/tests/fixtures/mail`
+const redated = (path: string, when: Date) =>
+  readFileSync(path, 'utf8').replace(
+    /^Date: .*$/m,
+    `Date: ${when.toUTCString().replace('GMT', '+0000')}`,
+  )
+
+test('US5_linkedin_mail_from_a_second_gmail_account', async ({ page, request }) => {
+  test.setTimeout(300_000)
+
+  writeFileSync(keyStatusFile, 'working\n')
+  expect(
+    (await request.post('/api/v1/data/delete-all', { data: { confirm: 'DELETE' } })).status(),
+  ).toBe(204)
+  restartWorker()
+  for (const folder of [messages, linkedinMessages]) {
+    rmSync(folder, { recursive: true, force: true })
+    mkdirSync(folder, { recursive: true })
+  }
+  writeFileSync(profileFile, JSON.stringify({ address: 'jane@example.invalid' }))
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000)
+  // job-search inbox: a Naukri alert (read), and a LinkedIn alert (not looked at once LinkedIn has
+  // an account of its own)
+  writeFileSync(`${messages}/naukriAlert.eml`, redated(`${alerts}/eml/naukri-01.eml`, hourAgo))
+  writeFileSync(`${messages}/linkedinDecoy.eml`, redated(`${alerts}/eml/linkedin-01.eml`, hourAgo))
+
+  await page.goto('/')
+  await page.getByLabel('Your name').fill('Jane')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.locator('input[type="file"]').setInputFiles(resume)
+  await expect(page.getByRole('heading', { name: 'Check your profile' })).toBeVisible({
+    timeout: 90_000,
+  })
+  await page.getByRole('button', { name: 'Confirm profile' }).click()
+  await page.getByLabel('Target roles').fill('Backend Engineer')
+  await page.getByLabel('Target roles').press('Enter')
+  await page.getByRole('button', { name: 'Finish setup' }).click()
+  await expect(page.getByRole('heading', { name: 'Jobs', level: 1 })).toBeVisible()
+
+  // The job-search account, then a different account for LinkedIn.
+  await page.goto('/settings/gmail')
+  await page.getByLabel('Client ID').fill('demo-client.apps.example.invalid')
+  await page.getByLabel('Client secret').fill('demo-client-secret-0123456789')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByRole('button', { name: 'Connect Gmail' }).click()
+  await expect(page.getByText('Connected as jane@example.invalid')).toBeVisible()
+
+  const accounts = page.getByRole('region', { name: 'Gmail accounts' })
+  await expect(accounts).toContainText('Same as job-search account')
+  writeFileSync(profileFile, JSON.stringify({ address: 'social@example.invalid' })) // who signs in
+  await accounts.getByRole('button', { name: 'Use a different account' }).click()
+  await expect(accounts).toContainText(/test user/i)
+  await accounts.getByRole('button', { name: 'I have added it' }).click()
+  await accounts.getByRole('button', { name: 'Connect LinkedIn account' }).click()
+  await expect(accounts).toContainText('social@example.invalid')
+  writeFileSync(profileFile, JSON.stringify({ address: 'jane@example.invalid' }))
+
+  // LinkedIn's own inbox: a LinkedIn alert (read) and a Naukri alert (not looked at). Only mail
+  // from after the account was connected is read, so these are dated now.
+  await page.waitForTimeout(2000)
+  const now = new Date()
+  writeFileSync(
+    `${linkedinMessages}/linkedinDigest.eml`,
+    redated(`${alerts}/alerts/linkedin-digest-01.eml`, now),
+  )
+  writeFileSync(`${linkedinMessages}/naukriDecoy.eml`, redated(`${alerts}/eml/naukri-02.eml`, now))
+
+  await page.goto('/explore')
+  await page.getByRole('button', { name: 'Check job-alert mail' }).click()
+  await expect(page.getByText('Mail check finished.')).toBeVisible({ timeout: 120_000 })
+
+  // Exactly the two right emails were read: the Naukri alert and the LinkedIn digest.
+  const runs = await (await request.get('/api/v1/search/runs')).json()
+  const mail = runs.items[0].mail
+  expect([mail.emails_listed, mail.emails_read, mail.ended]).toEqual([2, 2, 'finished'])
+  expect(mail.accounts).toEqual([
+    { role: 'job_search', ended: 'finished' },
+    { role: 'linkedin', ended: 'finished' },
+  ])
+  await expect(page.getByText('Senior Backend Engineer').first()).toBeVisible()
+
+  // Disconnecting the LinkedIn account leaves the job-search account as it was.
+  await page.goto('/settings/gmail')
+  await accounts.getByRole('button', { name: 'Disconnect' }).click()
+  await page.getByRole('button', { name: 'Disconnect LinkedIn account' }).click()
+  await expect(accounts).toContainText('Same as job-search account')
+  await expect(page.getByText('Connected as jane@example.invalid')).toBeVisible()
+})
